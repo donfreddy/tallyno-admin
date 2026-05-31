@@ -143,20 +143,6 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/marketing/': RouteRecordInfo<
-      '/marketing/',
-      '/marketing',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/marketing/hello': RouteRecordInfo<
-      '/marketing/hello',
-      '/marketing/hello',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
     '/settings/': RouteRecordInfo<
       '/settings/',
       '/settings',
@@ -315,18 +301,6 @@ declare module 'vue-router/auto-routes' {
     'src/pages/help-center.vue': {
       routes:
         | '/help-center'
-      views:
-        | never
-    }
-    'src/pages/marketing/index.vue': {
-      routes:
-        | '/marketing/'
-      views:
-        | never
-    }
-    'src/pages/marketing/hello.vue': {
-      routes:
-        | '/marketing/hello'
       views:
         | never
     }
