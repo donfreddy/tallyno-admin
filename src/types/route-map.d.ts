@@ -45,31 +45,14 @@ declare module 'vue-router/auto-routes' {
       { path: ParamValue<false> },
       | never
     >,
-    '/ai-talk/': RouteRecordInfo<
-      '/ai-talk/',
-      '/ai-talk',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/apps/': RouteRecordInfo<
-      '/apps/',
-      '/apps',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
     '/auth': RouteRecordInfo<
       '/auth',
       '/auth',
       Record<never, never>,
       Record<never, never>,
       | '/auth/'
-      | '/auth/forgot-password'
-      | '/auth/otp'
-      | '/auth/sign-in'
-      | '/auth/sign-in-2'
-      | '/auth/sign-up'
+      | '/auth/otp-request'
+      | '/auth/otp-verify'
     >,
     '/auth/': RouteRecordInfo<
       '/auth/',
@@ -78,44 +61,16 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/auth/forgot-password': RouteRecordInfo<
-      '/auth/forgot-password',
-      '/auth/forgot-password',
+    '/auth/otp-request': RouteRecordInfo<
+      '/auth/otp-request',
+      '/auth/otp-request',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
-    '/auth/otp': RouteRecordInfo<
-      '/auth/otp',
-      '/auth/otp',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/auth/sign-in': RouteRecordInfo<
-      '/auth/sign-in',
-      '/auth/sign-in',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/auth/sign-in-2': RouteRecordInfo<
-      '/auth/sign-in-2',
-      '/auth/sign-in-2',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/auth/sign-up': RouteRecordInfo<
-      '/auth/sign-up',
-      '/auth/sign-up',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/billing/': RouteRecordInfo<
-      '/billing/',
-      '/billing',
+    '/auth/otp-verify': RouteRecordInfo<
+      '/auth/otp-verify',
+      '/auth/otp-verify',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -202,13 +157,6 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/prop-components/': RouteRecordInfo<
-      '/prop-components/',
-      '/prop-components',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
     '/settings/': RouteRecordInfo<
       '/settings/',
       '/settings',
@@ -283,27 +231,12 @@ declare module 'vue-router/auto-routes' {
       views:
         | never
     }
-    'src/pages/ai-talk/index.vue': {
-      routes:
-        | '/ai-talk/'
-      views:
-        | never
-    }
-    'src/pages/apps/index.vue': {
-      routes:
-        | '/apps/'
-      views:
-        | never
-    }
     'src/pages/auth.vue': {
       routes:
         | '/auth'
         | '/auth/'
-        | '/auth/forgot-password'
-        | '/auth/otp'
-        | '/auth/sign-in'
-        | '/auth/sign-in-2'
-        | '/auth/sign-up'
+        | '/auth/otp-request'
+        | '/auth/otp-verify'
       views:
         | 'default'
     }
@@ -313,39 +246,15 @@ declare module 'vue-router/auto-routes' {
       views:
         | never
     }
-    'src/pages/auth/forgot-password.vue': {
+    'src/pages/auth/otp-request.vue': {
       routes:
-        | '/auth/forgot-password'
+        | '/auth/otp-request'
       views:
         | never
     }
-    'src/pages/auth/otp.vue': {
+    'src/pages/auth/otp-verify.vue': {
       routes:
-        | '/auth/otp'
-      views:
-        | never
-    }
-    'src/pages/auth/sign-in.vue': {
-      routes:
-        | '/auth/sign-in'
-      views:
-        | never
-    }
-    'src/pages/auth/sign-in-2.vue': {
-      routes:
-        | '/auth/sign-in-2'
-      views:
-        | never
-    }
-    'src/pages/auth/sign-up.vue': {
-      routes:
-        | '/auth/sign-up'
-      views:
-        | never
-    }
-    'src/pages/billing/index.vue': {
-      routes:
-        | '/billing/'
+        | '/auth/otp-verify'
       views:
         | never
     }
@@ -418,12 +327,6 @@ declare module 'vue-router/auto-routes' {
     'src/pages/marketing/hello.vue': {
       routes:
         | '/marketing/hello'
-      views:
-        | never
-    }
-    'src/pages/prop-components/index.vue': {
-      routes:
-        | '/prop-components/'
       views:
         | never
     }

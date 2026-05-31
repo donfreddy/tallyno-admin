@@ -4,8 +4,8 @@ import { useSidebarConfigStore } from '@/stores/sidebar-config'
 
 import type { NavGroup } from './types'
 
-import NavTeamCollapsible from './nav-team-collapsible.vue'
-import NavTeamVercel from './nav-team-vercel.vue'
+import NavItemsCollapsible from './nav-items-collapsible.vue'
+import NavItemsVercel from './nav-items-vercel.vue'
 
 const { navMain } = defineProps<{
   navMain: NavGroup[]
@@ -30,6 +30,6 @@ const effectiveMode = computed(() => {
 </script>
 
 <template>
-  <NavTeamVercel v-if="effectiveMode === 'vercel'" :nav-main="navMain" />
-  <NavTeamCollapsible v-else :nav-main="navMain" />
+  <NavItemsVercel v-if="effectiveMode === 'vercel'" :nav-main="navMain" />
+  <NavItemsCollapsible v-else :nav-main="navMain" />
 </template>

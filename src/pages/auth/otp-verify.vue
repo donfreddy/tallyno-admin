@@ -15,10 +15,10 @@ function handleComplete(e: string[]) {
       <UiCard class="w-full max-w-sm">
         <UiCardHeader>
           <UiCardTitle class="text-2xl">
-            Two-Factor Authentication
+            OTP Verification
           </UiCardTitle>
           <UiCardDescription>
-            Please enter the authentication code.We have sent the authentication code to your email.
+            Enter the verification code sent to your phone number.
           </UiCardDescription>
         </UiCardHeader>
         <UiCardContent class="grid gap-4">

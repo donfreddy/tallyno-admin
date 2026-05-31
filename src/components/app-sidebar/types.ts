@@ -26,7 +26,7 @@ export interface NavGroup {
 export interface User {
   name: string
   avatar: string
-  email: string
+  phone: string
 }
 
 export interface Team {
@@ -37,6 +37,5 @@ export interface Team {
 
 export interface SidebarData {
   user: User
-  teams: Team[]
   navMain: NavGroup[]
 }
