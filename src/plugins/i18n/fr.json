@@ -1,0 +1,113 @@
+{
+  "premium": {
+    "premium": "Premium",
+    "UpgradeNow": "Mettre à niveau"
+  },
+  "marketing": {
+    "hero": {
+      "learnPeople": "Plus de 1000 personnes nous ont rejoints",
+      "getMore": "En savoir plus",
+      "title": "Osez-vous utiliser 365 jours pour témoigner d'une transformation complète ?",
+      "subtitle": "Le sablier du temps gronde. Quand le changement quantitatif franchit le point critique, chaque matin et chaque soir de travail acharné se transformera en un ciel étoilé !"
+    },
+    "features": {
+      "title": "Fonctionnalités",
+      "feature1": {
+        "title": "Technologies modernes",
+        "description": "Une bibliothèque de composants moderne, personnalisable librement"
+      },
+      "feature2": {
+        "title": "Déploiement simplifié",
+        "description": "Déployez en un clic sur votre serveur, sans configuration complexe"
+      },
+      "feature3": {
+        "title": "Code open source",
+        "description": "Chaque ligne de code est open source, modifiable et extensible librement"
+      },
+      "feature4": {
+        "title": "Support communautaire",
+        "description": "Trouvez de l'aide dans la communauté et partagez votre expérience"
+      }
+    },
+    "evaluation": {
+      "title": "Avis",
+      "subtitle": "Ces avis sont des données simulées, pas des données réelles"
+    },
+    "pricingPlans": {
+      "title": "Nos Offres",
+      "subtitle": "Choisissez l'offre qui vous convient",
+      "buy": "Obtenir maintenant",
+      "hobby": {
+        "title": "Découverte",
+        "description": "Idéal pour débuter",
+        "price": "399",
+        "discount": "599",
+        "unit": "$",
+        "billing": {
+          "cycle": "",
+          "period": ""
+        },
+        "features": {
+          "feature1": "Accès partiel au code du site",
+          "feature2": "Mises à jour technologiques incluses",
+          "feature3": "Plus de 100 composants",
+          "feature4": "Plus de 100 pages"
+        }
+      },
+      "starter": {
+        "title": "Essentiel",
+        "description": "Idéal pour débuter",
+        "price": "599",
+        "discount": "899",
+        "unit": "$",
+        "billing": {
+          "cycle": "",
+          "period": ""
+        },
+        "features": {
+          "feature1": "Accès complet au code du site",
+          "feature2": "Documentation en ligne complète",
+          "feature3": "Mises à jour technologiques incluses",
+          "feature4": "Plus de 200 composants",
+          "feature5": "Plus de 200 pages"
+        }
+      },
+      "business": {
+        "title": "Business",
+        "description": "Idéal pour les entreprises",
+        "price": "199",
+        "discount": "399",
+        "unit": "$",
+        "billing": {
+          "cycle": "",
+          "period": ""
+        },
+        "features": {
+          "feature1": "Accès complet au code du site",
+          "feature2": "Documentation en ligne complète",
+          "feature3": "Mises à jour technologiques incluses",
+          "feature4": "Plus de 200 composants",
+          "feature5": "Plus de 200 pages",
+          "feature6": "Assistance personnalisée dédiée"
+        }
+      }
+    },
+    "setup": {
+      "title": "Installation",
+      "subtitle": "Prêt en 3 minutes seulement"
+    }
+  },
+  "login": "Connexion",
+  "email": "E-mail",
+  "password": "Mot de passe",
+  "download": "Télécharger",
+  "logout": "Déconnexion",
+  "forgotPassword": "Mot de passe oublié ?",
+  "register": "S'inscrire",
+  "forgotPasswordPage": {
+    "continue": "Continuer"
+  },
+  "homePage": {
+    "searchKeyWords": "Rechercher dans le menu"
+  }
+}

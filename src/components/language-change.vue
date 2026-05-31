@@ -48,9 +48,9 @@ function handleLocaleChange(val: AcceptableValue) {
           <Icon icon="flag:us-4x3" />
           <span>English</span>
         </UiDropdownMenuRadioItem>
-        <UiDropdownMenuRadioItem value="zh">
-          <Icon icon="flag:cn-4x3" />
-          <span>中文</span>
+        <UiDropdownMenuRadioItem value="fr">
+          <Icon icon="flag:fr-4x3" />
+          <span>French</span>
         </UiDropdownMenuRadioItem>
       </UiDropdownMenuRadioGroup>
     </UiDropdownMenuContent>
