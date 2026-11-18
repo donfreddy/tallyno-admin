@@ -66,9 +66,29 @@ async function toggleSuspension(reason: string) {
   }
 }
 
-async function grantRole() {
+// Granting, changing or removing a role asks for a reason first (audited by the API).
+const roleAction = ref<'grant' | 'remove' | null>(null)
+const roleDialogOpen = computed({
+  get: () => roleAction.value !== null,
+  set: (open) => {
+    if (!open) {
+      roleAction.value = null
+    }
+  },
+})
+
+async function confirmRole(reason: string) {
+  if (roleAction.value === 'grant') {
+    await grantRole(reason)
+  }
+  else if (roleAction.value === 'remove') {
+    await removeRole(reason)
+  }
+}
+
+async function grantRole(reason: string) {
   try {
-    await setRole({ userId: userId.value, role: roleChoice.value })
+    await setRole({ userId: userId.value, role: roleChoice.value, reason })
     toast.success('Rôle enregistré.')
   }
   catch (e) {
@@ -76,9 +96,9 @@ async function grantRole() {
   }
 }
 
-async function removeRole() {
+async function removeRole(reason: string) {
   try {
-    await revokeRole(userId.value)
+    await revokeRole({ userId: userId.value, reason })
     toast.success('Accès retiré.')
   }
   catch (e) {
@@ -249,10 +269,10 @@ const errorText = computed(() => {
                   </UiNativeSelectOption>
                 </UiNativeSelect>
               </div>
-              <UiButton :disabled="settingRole || Boolean(user.suspended_at)" @click="grantRole">
+              <UiButton :disabled="settingRole || Boolean(user.suspended_at)" @click="roleAction = 'grant'">
                 {{ user.admin_role ? 'Changer le rôle' : 'Donner l\'accès' }}
               </UiButton>
-              <UiButton v-if="user.admin_role" variant="outline" :disabled="revokingRole" @click="removeRole">
+              <UiButton v-if="user.admin_role" variant="outline" :disabled="revokingRole" @click="roleAction = 'remove'">
                 Retirer l'accès
               </UiButton>
             </UiCardContent>
@@ -274,6 +294,16 @@ const errorText = computed(() => {
       </UiTabs>
 
       <RevealPhoneDialog v-model:open="revealOpen" :user-id="user.id" @revealed="revealedPhone = $event" />
+      <ReasonDialog
+        v-model:open="roleDialogOpen"
+        :title="roleAction === 'remove' ? 'Retirer l\'accès à l\'administration ?' : 'Enregistrer ce rôle ?'"
+        :description="roleAction === 'remove'
+          ? 'Il perd son rôle et ses sessions d\'administration sont fermées. Action enregistrée dans le journal d\'audit.'
+          : 'Un rôle d\'administration donne accès à des données personnelles. Action enregistrée dans le journal d\'audit.'"
+        :confirm-text="roleAction === 'remove' ? 'Retirer l\'accès' : 'Enregistrer'"
+        :loading="settingRole || revokingRole"
+        @confirm="confirmRole"
+      />
       <ReasonDialog
         v-model:open="suspendOpen"
         :title="user.suspended_at ? 'Lever la suspension ?' : 'Suspendre ce compte ?'"

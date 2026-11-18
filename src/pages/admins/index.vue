@@ -4,8 +4,8 @@ import { toast } from 'vue-sonner'
 import type { AdminRole } from '@/constants/permissions'
 import type { AdminEntry } from '@/services/api/admins.api'
 
-import ConfirmDialog from '@/components/confirm-dialog.vue'
 import { BasicPage } from '@/components/global-layout'
+import ReasonDialog from '@/components/reason-dialog.vue'
 import { ADMIN_ROLE_HINTS, ADMIN_ROLE_LABELS } from '@/constants/permissions'
 import { ApiError } from '@/services/api-client'
 import { useAdminsQuery, useRevokeAdminRole } from '@/services/api/admins.api'
@@ -24,13 +24,13 @@ const open = computed({
   },
 })
 
-async function run() {
+async function run(reason: string) {
   const entry = target.value
   if (!entry?.user_id) {
     return
   }
   try {
-    await revoke(entry.user_id)
+    await revoke({ userId: entry.user_id, reason })
     toast.success('Accès retiré. Ses sessions d\'administration sont fermées.')
   }
   catch (e) {
@@ -132,21 +132,14 @@ const roles = Object.keys(ADMIN_ROLE_LABELS) as AdminRole[]
       </UiCard>
     </div>
 
-    <ConfirmDialog
+    <ReasonDialog
       v-model:open="open"
-      destructive
-      :is-loading="isPending"
-      cancel-button-text="Annuler"
-      confirm-button-text="Retirer l'accès"
+      :title="`Retirer l'accès de ${target?.name ?? 'cet administrateur'} ?`"
+      description="Il perd son rôle et ses sessions d'administration sont fermées. Son compte Tallyno reste inchangé. Action enregistrée dans le journal d'audit."
+      confirm-text="Retirer l'accès"
+      :loading="isPending"
       @confirm="run"
-    >
-      <template #title>
-        Retirer l'accès de {{ target?.name ?? 'cet administrateur' }} ?
-      </template>
-      <template #description>
-        <p>Il perd son rôle et ses sessions d'administration sont fermées. Son compte Tallyno reste inchangé. Action enregistrée dans le journal d'audit.</p>
-      </template>
-    </ConfirmDialog>
+    />
   </BasicPage>
 </template>
 

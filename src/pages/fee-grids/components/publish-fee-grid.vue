@@ -16,7 +16,8 @@ import { localToIso, MAX_BRACKETS, toBrackets, validateRows } from '../utils/bra
 const props = defineProps<{ current?: FeeGridSet | null }>()
 const emit = defineEmits<{ (e: 'done'): void }>()
 
-const COUNTRIES: CountryCode[] = ['CM', 'CI', 'SN', 'GA', 'GH', 'NG']
+// Only the countries the app displays in CFA francs today: GH and NG fees would be shown as XAF.
+const COUNTRIES: CountryCode[] = ['CM', 'CI', 'SN', 'GA']
 const OPERATORS: FeeOperator[] = ['ORANGE', 'MTN', 'WAVE', 'EXPRESS_UNION']
 
 function rowsFrom(set?: FeeGridSet | null): BracketRow[] {
@@ -170,7 +171,7 @@ async function publish() {
         </UiButton>
       </div>
       <p class="text-xs text-muted-foreground">
-        100 points de base = 1 %. La dernière tranche n'a pas de limite haute.
+        100 points de base = 1 %, 10 % au maximum. Les frais ne peuvent pas baisser d'une tranche à l'autre. La dernière tranche n'a pas de limite haute.
       </p>
     </fieldset>
 

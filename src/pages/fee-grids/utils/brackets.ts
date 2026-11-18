@@ -10,7 +10,8 @@ export interface BracketRow {
 
 export const MAX_BRACKETS = 20
 export const MAX_FIXED_FEE = 10_000_000
-export const MAX_BASIS_POINTS = 10_000
+/** 10 %: above it the fee calculator no longer converges on the net amount a member asked to receive. */
+export const MAX_BASIS_POINTS = 1000
 
 /** Rows to the API shape: first bracket starts at 0, each next one at previous max + 1, the last is open ended. */
 export function toBrackets(rows: BracketRow[]): Omit<FeeBracket, 'id'>[] {
@@ -59,9 +60,35 @@ export function validateRows(rows: BracketRow[]): string[] {
       errors.push(`${label} : frais fixe de ${MAX_FIXED_FEE.toLocaleString('fr-FR')} au maximum.`)
     }
     else if (row.type === 'PERCENTAGE' && (row.value < 1 || row.value > MAX_BASIS_POINTS)) {
-      errors.push(`${label} : pourcentage entre 0,01 % et 100 % (1 à ${MAX_BASIS_POINTS} points de base).`)
+      errors.push(`${label} : pourcentage entre 0,01 % et ${formatBasisPoints(MAX_BASIS_POINTS)} (1 à ${MAX_BASIS_POINTS} points de base).`)
     }
   })
+  if (errors.length === 0) {
+    errors.push(...monotonicErrors(rows))
+  }
+  return errors
+}
+
+/** Fee owed on `amount` for a bracket, rounded down (same rule as the API check). */
+export function feeAt(row: Pick<BracketRow, 'type' | 'value'>, amount: number): number {
+  return row.type === 'FIXED' ? row.value : Math.floor((amount * row.value) / 10_000)
+}
+
+/**
+ * The fee must never drop from one bracket to the next: the top of a bracket is compared with the
+ * bottom of the following one. A grid that drops makes the "net amount" calculation show members a
+ * wrong figure, so the API refuses it too.
+ */
+export function monotonicErrors(rows: BracketRow[]): string[] {
+  const errors: string[] = []
+  const brackets = toBrackets(rows)
+  for (let i = 0; i < rows.length - 1; i++) {
+    const top = feeAt(rows[i], brackets[i].max_amount ?? 0)
+    const bottom = feeAt(rows[i + 1], brackets[i + 1].min_amount)
+    if (top > bottom) {
+      errors.push(`Tranche ${i + 2} : les frais ne peuvent pas baisser d'une tranche à l'autre (${top.toLocaleString('fr-FR')} en haut de la tranche ${i + 1}, ${bottom.toLocaleString('fr-FR')} au début de celle-ci).`)
+    }
+  }
   return errors
 }
 

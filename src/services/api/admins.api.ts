@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 
 import type { AdminRole } from '@/constants/permissions'
 
+import { ADMIN_REASON_HEADER, toHeaderValue } from '@/utils/admin-reason'
+
 import { http } from '../http'
 
 export interface AdminEntry {
@@ -28,8 +30,13 @@ export function useAdminsQuery() {
 export function useSetAdminRole() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: async ({ userId, role }: { userId: string, role: AdminRole }) =>
-      (await http.request<{ user_id: string, role: AdminRole }>(`/admin/admins/${userId}/role`, { method: 'PUT', body: { role } })).data,
+    // A role change is the most sensitive action of the admin: the API requires a reason and audits it.
+    mutationFn: async ({ userId, role, reason }: { userId: string, role: AdminRole, reason: string }) =>
+      (await http.request<{ user_id: string, role: AdminRole }>(`/admin/admins/${userId}/role`, {
+        method: 'PUT',
+        body: { role },
+        headers: { [ADMIN_REASON_HEADER]: toHeaderValue(reason) },
+      })).data,
     onSuccess: () => client.invalidateQueries({ queryKey: ['admin'] }),
   })
 }
@@ -37,8 +44,8 @@ export function useSetAdminRole() {
 export function useRevokeAdminRole() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: async (userId: string) => {
-      await http.delete<void>(`/admin/admins/${userId}`)
+    mutationFn: async ({ userId, reason }: { userId: string, reason: string }) => {
+      await http.request<void>(`/admin/admins/${userId}`, { method: 'DELETE', headers: { [ADMIN_REASON_HEADER]: toHeaderValue(reason) } })
     },
     onSuccess: () => client.invalidateQueries({ queryKey: ['admin'] }),
   })
