@@ -142,7 +142,7 @@ Each row opens the relevant detail in a side sheet so the admin never loses the 
 
 Table (TanStack, template `data-table` reused). Columns: name or alias, phone (masked in the table, unmasked on the detail page and logged), country, plan (FREE | PRO | PASS holder), groups count, joined at, last seen, status (active | deleted).
 
-Filters: free text on phone (last digits work), country, plan, "never created a group", "never seen for 30d", deleted. Row click opens a **quick-peek sheet**, "Ouvrir" goes to the full page.
+Filters: free text (a phone number is an exact match on the FULL number, with the country code; a suffix search would let an admin rebuild numbers digit by digit without the audited reveal, so it was dropped; phone searches are audited without the digits) or a name, country, plan, "never created a group", "never seen for 30d", deleted. Row click opens a **quick-peek sheet**, "Ouvrir" goes to the full page.
 
 Deleted accounts are anonymised in the API (`deletedAt`), show them greyed with no personal data and no actions.
 
@@ -263,7 +263,7 @@ Legend: **exists** / **new**.
 | Dashboard | `GET /admin/stats/tontine-health?from&to`              | new    | Round status distribution, debts, fines                                                                                |
 | Dashboard | `GET /admin/stats/account-deletions`                   | new    | Reason counts (table has no user id by design)                                                                         |
 | Inbox     | `GET /admin/inbox`                                     | new    | Counts plus top N items per category                                                                                   |
-| Users     | `GET /admin/users`                                     | new    | Filters: `q` (phone suffix or name), `country`, `plan`, `deleted`, `last_seen_before`                                  |
+| Users     | `GET /admin/users`                                     | new    | Filters: `q` (full phone number, exact, or name), `country`, `plan`, `deleted`, `last_seen_before`                     |
 | Users     | `GET /admin/users/:id`                                 | new    | Profile, phones, subscription, counters                                                                                |
 | Users     | `GET /admin/users/:id/groups`                          | new    | Memberships with roles                                                                                                 |
 | Users     | `GET /admin/users/:id/sessions`                        | new    | Devices                                                                                                                |

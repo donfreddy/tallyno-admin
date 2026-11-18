@@ -66,9 +66,17 @@ const errorText = computed(() => {
     : e instanceof ApiError ? e.message : 'Chargement impossible.'
 })
 
+// A phone search is an exact match on the full number (no suffix: it would let a digit-by-digit walk
+// rebuild numbers without the audited reveal). Tell the admin instead of showing an empty list.
 const searchHint = computed(() => {
   const q = search.value.trim()
-  return q.length > 0 && /^\+?\d{1,2}$/.test(q) ? 'Saisissez au moins 3 chiffres pour chercher par fin de numéro.' : ''
+  if (!q || /[a-z]/i.test(q)) {
+    return ''
+  }
+  const digits = q.replace(/\D/g, '')
+  return digits.length > 0 && digits.length < 8
+    ? 'Pour chercher par numéro, saisissez-le en entier avec l\'indicatif (+237...).'
+    : ''
 })
 
 function open(id: string) {
@@ -79,7 +87,7 @@ function open(id: string) {
 <template>
   <BasicPage
     title="Utilisateurs"
-    description="Le numéro de téléphone est la clé du compte. Il est masqué dans la liste."
+    description="Le numéro de téléphone est la clé du compte. Il est masqué dans la liste, et la recherche par numéro exige le numéro entier."
     sticky
   >
     <UiCard>
@@ -89,7 +97,7 @@ function open(id: string) {
             <UiLabel for="user-search">
               Recherche
             </UiLabel>
-            <UiInput id="user-search" v-model="search" placeholder="Fin de numéro (3 chiffres ou plus) ou nom" />
+            <UiInput id="user-search" v-model="search" placeholder="Numéro complet (+237...) ou nom" />
             <p v-if="searchHint" class="text-xs text-muted-foreground">
               {{ searchHint }}
             </p>

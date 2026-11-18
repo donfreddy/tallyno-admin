@@ -105,7 +105,7 @@ function onCountryChange(event: Event) {
         <KpiTile
           label="Utilisateurs actifs"
           :value="overview.data.value?.active_users.current"
-          hint="Vus sur la période"
+          hint="Sessions ouvertes vues sur la période"
           :loading="overview.isLoading.value"
         />
         <KpiTile
@@ -280,7 +280,7 @@ function onCountryChange(event: Event) {
       >
         <template v-if="overview.data.value">
           <p v-if="!overview.data.value.pricing_enforced" class="mb-3 text-sm text-muted-foreground">
-            Tarification désactivée sur la plateforme (FEATURE_PRICING). Les montants ci-dessous viennent de paiements manuels éventuels.
+            Tarification désactivée sur la plateforme (FEATURE_PRICING). Les montants ci-dessous viennent de paiements manuels éventuels, datés de leur dernière mise à jour.
           </p>
           <ul v-if="overview.data.value.revenue.length" class="grid gap-1 text-sm">
             <li v-for="r in overview.data.value.revenue" :key="r.currency" class="flex justify-between">
