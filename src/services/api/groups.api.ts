@@ -1,0 +1,276 @@
+import type { MaybeRefOrGetter } from 'vue'
+
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+
+import { ADMIN_REASON_HEADER, toHeaderValue } from '@/utils/admin-reason'
+
+import type { PaginationMeta } from '../types/response.type'
+import type { CountryCode } from './stats.api'
+
+import { http } from '../http'
+
+export type GroupType = 'SPLIT_BILL' | 'TONTINE'
+export type GroupSort = 'created_at:desc' | 'created_at:asc' | 'last_activity:desc'
+export type CycleStatus = 'ACTIVE' | 'PAUSED' | 'COMPLETED'
+export type RoundStatus = 'PENDING' | 'OPEN' | 'SETTLED' | 'SETTLED_WITH_DEFAULT'
+
+export interface PersonRef {
+  id: string
+  name: string | null
+}
+
+/** Item of GET /admin/groups. created_by is null when the creator deleted their account. */
+export interface AdminGroupListItem {
+  id: string
+  name: string
+  type: GroupType
+  base_currency: string
+  members_count: number
+  created_by: PersonRef | null
+  created_at: string
+  last_activity: string
+  is_founder: boolean
+  is_archived: boolean
+  active_cycle: { id: string, cycle_number: number } | null
+  has_active_debt: boolean
+}
+
+export interface GroupsQuery {
+  q?: string
+  type?: GroupType
+  country?: CountryCode
+  is_founder?: boolean
+  is_archived?: boolean
+  dormant_days?: 7 | 30 | 90
+  has_active_debt?: boolean
+  sort: GroupSort
+  page: number
+  page_size: number
+}
+
+export interface GroupsPage {
+  items: AdminGroupListItem[]
+  pagination: PaginationMeta | undefined
+}
+
+export interface AdminGroupDetail {
+  id: string
+  name: string
+  description: string | null
+  category: string | null
+  type: GroupType
+  base_currency: string
+  created_by: PersonRef | null
+  created_at: string
+  last_activity: string
+  is_founder: boolean
+  is_archived: boolean
+  archived_at: string | null
+  counters: {
+    members_count: number
+    ghosts_count: number
+    expenses_count: number
+    cycles_count: number
+    active_invite_tokens: number
+    sms_sent: number
+  }
+}
+
+export interface GroupMember {
+  membership_id: string
+  kind: 'USER' | 'GHOST'
+  user_id: string | null
+  display_name: string | null
+  phone_masked: string | null
+  role: 'ADMIN' | 'MEMBER'
+  tontine_role: 'PRESIDENT' | 'TREASURER' | 'MEMBER' | null
+  tontine_member_status: 'ACTIVE' | 'BANNED' | 'LEFT' | null
+  joined_at: string
+}
+
+export interface ExpensesSummary {
+  /** The group's base currency: `by_status` only counts expenses in this currency. */
+  currency: string
+  by_status: { status: 'OPEN' | 'LOCKED' | 'CANCELLED', count: number, total_amount: number }[]
+  /** Expenses recorded in another currency (a group can change currency): never added to the totals above. */
+  other_currencies: { currency: string, status: 'OPEN' | 'LOCKED' | 'CANCELLED', count: number, total_amount: number }[]
+  amendments_count: number
+}
+
+export interface GroupExpense {
+  id: string
+  description: string
+  category: string
+  total_amount: number
+  currency: string
+  status: 'OPEN' | 'LOCKED' | 'CANCELLED'
+  created_at: string
+  payer_label: string | null
+  participants_count: number
+  settled_count: number
+}
+
+export interface CycleListItem {
+  id: string
+  cycle_number: number
+  status: CycleStatus
+  collection_type: 'DIRECT_P2P' | 'MAMBO'
+  cycle_amount: number
+  frequency_type: string
+  start_date: string
+  ended_at: string | null
+  closed_with_strategy: string | null
+  secured_order: boolean
+  rounds_total: number
+  rounds_settled: number
+  rounds_settled_with_default: number
+}
+
+export interface CycleRound {
+  id: string
+  round_number: number
+  beneficiary_label: string | null
+  due_date: string
+  pot_amount: number
+  status: RoundStatus
+  paid_count: number
+  expected_count: number
+}
+
+export interface CycleDetail extends Omit<CycleListItem, 'rounds_total' | 'rounds_settled' | 'rounds_settled_with_default'> {
+  group_id: string
+  day_of_week: number | null
+  week_order: string | null
+  day_of_month: number | null
+  grace_period_days: number
+  late_fine_amount: number | null
+  late_fine_delay_days: number
+  open_days_before: number
+  treasurer: PersonRef | null
+  rounds: CycleRound[]
+  debts: {
+    /** Unsettled debts that count against this cycle: born here and not carried away, or carried in. */
+    active_count: number
+    active_amount: number
+    /** Subset of active: debts carried over from an earlier cycle. */
+    carried_in_count: number
+    carried_in_amount: number
+    /** Unsettled debts born here and now carried to the next cycle. */
+    carried_out_count: number
+  }
+  fines: { due_count: number }
+  contract: { signed_count: number, members_count: number }
+  draw: { secured_order: boolean, seed_hash: string | null, is_seed_revealed: boolean }
+  /** True when the cycle has more rounds than the API returns (cap of 500). */
+  rounds_truncated: boolean
+}
+
+export interface TruncatedList<T> {
+  items: T[]
+  /** True when the real number of rows is above the API cap of 500. */
+  truncated: boolean
+}
+
+export interface MemberDetail {
+  member_label: string | null
+  user_id: string | null
+  tontine_member_status: 'ACTIVE' | 'BANNED' | 'LEFT' | null
+  rounds_paid: number
+  rounds_total: number
+  debts_active_amount: number
+  fines_due_count: number
+  contract_signed: boolean
+}
+
+const GROUPS_KEY = ['admin', 'groups'] as const
+
+function reasonHeaders(reason: string) {
+  return { [ADMIN_REASON_HEADER]: toHeaderValue(reason) }
+}
+
+export function useGroupsQuery(params: MaybeRefOrGetter<GroupsQuery>) {
+  return useQuery({
+    queryKey: computed(() => [...GROUPS_KEY, 'list', toValue(params)]),
+    queryFn: async (): Promise<GroupsPage> => {
+      const { data, meta } = await http.get<AdminGroupListItem[]>('/admin/groups', toValue(params))
+      return { items: data, pagination: meta?.pagination }
+    },
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useGroupQuery(id: MaybeRefOrGetter<string>) {
+  return useQuery({
+    queryKey: computed(() => [...GROUPS_KEY, 'detail', toValue(id)]),
+    queryFn: async () => (await http.get<AdminGroupDetail>(`/admin/groups/${toValue(id)}`)).data,
+  })
+}
+
+export function useGroupMembersQuery(id: MaybeRefOrGetter<string>) {
+  return useQuery({
+    queryKey: computed(() => [...GROUPS_KEY, 'members', toValue(id)]),
+    queryFn: async () => (await http.get<TruncatedList<GroupMember>>(`/admin/groups/${toValue(id)}/members`)).data,
+  })
+}
+
+export function useExpensesSummaryQuery(id: MaybeRefOrGetter<string>) {
+  return useQuery({
+    queryKey: computed(() => [...GROUPS_KEY, 'expenses-summary', toValue(id)]),
+    queryFn: async () => (await http.get<ExpensesSummary>(`/admin/groups/${toValue(id)}/expenses-summary`)).data,
+  })
+}
+
+export function useGroupCyclesQuery(id: MaybeRefOrGetter<string>) {
+  return useQuery({
+    queryKey: computed(() => [...GROUPS_KEY, 'cycles', toValue(id)]),
+    queryFn: async () => (await http.get<{ items: CycleListItem[] }>(`/admin/groups/${toValue(id)}/cycles`)).data.items,
+  })
+}
+
+export function useCycleQuery(groupId: MaybeRefOrGetter<string>, cycleId: MaybeRefOrGetter<string>) {
+  return useQuery({
+    queryKey: computed(() => [...GROUPS_KEY, 'cycle', toValue(groupId), toValue(cycleId)]),
+    queryFn: async () => (await http.get<CycleDetail>(`/admin/groups/${toValue(groupId)}/cycles/${toValue(cycleId)}`)).data,
+  })
+}
+
+export function useSetFounder(id: MaybeRefOrGetter<string>) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ isFounder, reason }: { isFounder: boolean, reason?: string }) =>
+      (await http.request<{ id: string, is_founder: boolean }>(`/admin/groups/${toValue(id)}`, {
+        method: 'PATCH',
+        body: { is_founder: isFounder },
+        headers: reason ? reasonHeaders(reason) : undefined,
+      })).data,
+    onSuccess: () => client.invalidateQueries({ queryKey: GROUPS_KEY }),
+  })
+}
+
+/**
+ * Sensitive reads (expense rows, per-member cycle detail): the API needs a reason, audits the
+ * consultation before answering, and forbids caching. They are mutations here so nothing is
+ * fetched or cached until an admin explicitly asks and gives a reason.
+ */
+export function useGroupExpensesRead(id: MaybeRefOrGetter<string>) {
+  return useMutation({
+    mutationFn: async ({ reason, page }: { reason: string, page: number }) => {
+      const { data, meta } = await http.request<GroupExpense[]>(`/admin/groups/${toValue(id)}/expenses`, {
+        method: 'GET',
+        query: { page, page_size: 20 },
+        headers: reasonHeaders(reason),
+      })
+      return { items: data, pagination: meta?.pagination }
+    },
+  })
+}
+
+export function useMembersDetailRead(groupId: MaybeRefOrGetter<string>, cycleId: MaybeRefOrGetter<string>) {
+  return useMutation({
+    mutationFn: async ({ reason }: { reason: string }) =>
+      (await http.request<TruncatedList<MemberDetail>>(
+        `/admin/groups/${toValue(groupId)}/cycles/${toValue(cycleId)}/members-detail`,
+        { method: 'GET', headers: reasonHeaders(reason) },
+      )).data,
+  })
+}

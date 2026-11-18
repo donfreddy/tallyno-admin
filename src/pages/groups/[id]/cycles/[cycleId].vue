@@ -1,0 +1,290 @@
+<script setup lang="ts">
+import { ArrowLeftIcon } from '@lucide/vue'
+import { toast } from 'vue-sonner'
+
+import type { MemberDetail } from '@/services/api/groups.api'
+
+import { BasicPage } from '@/components/global-layout'
+import ReasonDialog from '@/components/reason-dialog.vue'
+import { tontineStatusLabel } from '@/pages/users/utils/labels'
+import { ApiError } from '@/services/api-client'
+import { useCycleQuery, useGroupQuery, useMembersDetailRead } from '@/services/api/groups.api'
+import { formatAmount, formatDate } from '@/utils/format'
+
+import { COLLECTION_LABELS, CYCLE_STATUS_LABELS, describeSchedule, paidShare, ROUND_STATUS_LABELS, STRATEGY_LABELS } from '../../utils/labels'
+
+const route = useRoute('/groups/[id]/cycles/[cycleId]')
+const groupId = computed(() => route.params.id)
+const cycleId = computed(() => route.params.cycleId)
+
+const { data: cycle, isLoading, error } = useCycleQuery(groupId, cycleId)
+// Amounts are in the group's currency (not always XAF).
+const { data: group } = useGroupQuery(groupId)
+const currency = computed(() => group.value?.base_currency ?? 'XAF')
+const { mutateAsync, isPending } = useMembersDetailRead(groupId, cycleId)
+
+// Per-member data is personal: memory only, behind a reason, gone when the page is left.
+const reasonOpen = ref(false)
+const members = ref<MemberDetail[] | null>(null)
+const membersTruncated = ref(false)
+watch([groupId, cycleId], () => {
+  members.value = null
+})
+
+async function reveal(reason: string) {
+  try {
+    const result = await mutateAsync({ reason })
+    members.value = result.items
+    membersTruncated.value = result.truncated
+  }
+  catch (e) {
+    toast.error(e instanceof ApiError ? e.message : 'Affichage impossible.')
+  }
+}
+
+const errorText = computed(() => {
+  const e = error.value
+  if (!e) {
+    return null
+  }
+  return e instanceof ApiError && e.status === 404 ? 'Cycle introuvable.' : e instanceof ApiError ? e.message : 'Chargement impossible.'
+})
+</script>
+
+<template>
+  <BasicPage
+    :title="cycle ? `Cycle ${cycle.cycle_number}` : 'Cycle'"
+    :description="cycle ? `${formatAmount(cycle.cycle_amount, currency)} par membre et par tour, ${describeSchedule(cycle).toLowerCase()}` : ''"
+    sticky
+  >
+    <template #actions>
+      <UiButton variant="outline" as-child>
+        <RouterLink :to="`/groups/${groupId}?tab=cycles`">
+          <ArrowLeftIcon />Groupe
+        </RouterLink>
+      </UiButton>
+    </template>
+
+    <p v-if="isLoading" class="text-muted-foreground">
+      Chargement...
+    </p>
+    <p v-else-if="errorText" class="text-destructive" role="alert">
+      {{ errorText }}
+    </p>
+
+    <div v-else-if="cycle" class="grid gap-4">
+      <div class="flex flex-wrap items-center gap-2 text-sm">
+        <UiBadge :variant="CYCLE_STATUS_LABELS[cycle.status].variant">
+          {{ CYCLE_STATUS_LABELS[cycle.status].label }}
+        </UiBadge>
+        <UiBadge variant="outline">
+          {{ COLLECTION_LABELS[cycle.collection_type] }}
+        </UiBadge>
+        <span v-if="cycle.treasurer" class="text-muted-foreground">Trésorier : {{ cycle.treasurer.name ?? 'Sans nom' }}</span>
+        <span class="text-muted-foreground">Début le {{ formatDate(cycle.start_date) }}<template v-if="cycle.ended_at">, fin le {{ formatDate(cycle.ended_at) }}</template></span>
+        <span v-if="cycle.closed_with_strategy" class="text-muted-foreground">Clôture : {{ STRATEGY_LABELS[cycle.closed_with_strategy] ?? cycle.closed_with_strategy }}</span>
+      </div>
+
+      <UiCard>
+        <UiCardHeader>
+          <UiCardTitle class="text-base">
+            Tours
+          </UiCardTitle>
+          <UiCardDescription>Comptes et statuts. Les montants par membre demandent un motif.</UiCardDescription>
+        </UiCardHeader>
+        <UiCardContent class="px-0 overflow-x-auto">
+          <UiTable>
+            <UiTableHeader>
+              <UiTableRow>
+                <UiTableHead>#</UiTableHead>
+                <UiTableHead>Bénéficiaire</UiTableHead>
+                <UiTableHead>Échéance</UiTableHead>
+                <UiTableHead class="text-right">
+                  Cagnotte
+                </UiTableHead>
+                <UiTableHead class="min-w-40">
+                  Paiements
+                </UiTableHead>
+                <UiTableHead>Statut</UiTableHead>
+              </UiTableRow>
+            </UiTableHeader>
+            <UiTableBody>
+              <UiTableRow v-for="r in cycle.rounds" :key="r.id">
+                <UiTableCell class="tabular-nums">
+                  {{ r.round_number }}
+                </UiTableCell>
+                <UiTableCell class="font-medium">
+                  {{ r.beneficiary_label ?? 'Compte supprimé' }}
+                </UiTableCell>
+                <UiTableCell class="whitespace-nowrap">
+                  {{ formatDate(r.due_date) }}
+                </UiTableCell>
+                <UiTableCell class="text-right tabular-nums whitespace-nowrap">
+                  {{ formatAmount(r.pot_amount, currency) }}
+                </UiTableCell>
+                <UiTableCell>
+                  <div class="flex items-center gap-2">
+                    <UiProgress :model-value="paidShare(r.paid_count, r.expected_count) ?? 0" class="h-2 flex-1" :aria-label="`${r.paid_count} paiements sur ${r.expected_count}`" />
+                    <span class="text-xs tabular-nums text-muted-foreground">{{ r.paid_count }}/{{ r.expected_count }}</span>
+                  </div>
+                </UiTableCell>
+                <UiTableCell>
+                  <UiBadge :variant="ROUND_STATUS_LABELS[r.status].variant">
+                    {{ ROUND_STATUS_LABELS[r.status].label }}
+                  </UiBadge>
+                </UiTableCell>
+              </UiTableRow>
+            </UiTableBody>
+          </UiTable>
+          <p v-if="cycle.rounds_truncated" class="px-6 pt-2 text-sm text-muted-foreground">
+            Liste coupée à 500 tours.
+          </p>
+        </UiCardContent>
+      </UiCard>
+
+      <div class="grid gap-4 md:grid-cols-3">
+        <UiCard>
+          <UiCardHeader>
+            <UiCardTitle class="text-base">
+              Dettes actives
+            </UiCardTitle>
+          </UiCardHeader>
+          <UiCardContent>
+            <div class="text-3xl font-semibold tabular-nums">
+              {{ cycle.debts.active_count }}
+            </div>
+            <div class="text-sm text-muted-foreground">
+              {{ formatAmount(cycle.debts.active_amount, currency) }} suivis
+            </div>
+            <div v-if="cycle.debts.carried_in_count" class="text-sm text-muted-foreground">
+              dont {{ cycle.debts.carried_in_count }} reportée(s) d'un cycle précédent ({{ formatAmount(cycle.debts.carried_in_amount, currency) }})
+            </div>
+            <div v-if="cycle.debts.carried_out_count" class="text-sm text-muted-foreground">
+              {{ cycle.debts.carried_out_count }} reportée(s) vers le cycle suivant
+            </div>
+          </UiCardContent>
+        </UiCard>
+        <UiCard>
+          <UiCardHeader>
+            <UiCardTitle class="text-base">
+              Amendes dues
+            </UiCardTitle>
+          </UiCardHeader>
+          <UiCardContent>
+            <div class="text-3xl font-semibold tabular-nums">
+              {{ cycle.fines.due_count }}
+            </div>
+            <div v-if="cycle.late_fine_amount" class="text-sm text-muted-foreground">
+              Amende de retard : {{ formatAmount(cycle.late_fine_amount, currency) }} après {{ cycle.late_fine_delay_days }} j
+            </div>
+          </UiCardContent>
+        </UiCard>
+        <UiCard>
+          <UiCardHeader>
+            <UiCardTitle class="text-base">
+              Contrat d'honneur
+            </UiCardTitle>
+          </UiCardHeader>
+          <UiCardContent>
+            <div class="text-3xl font-semibold tabular-nums">
+              {{ cycle.contract.signed_count }} / {{ cycle.contract.members_count }}
+            </div>
+            <div class="text-sm text-muted-foreground">
+              acceptations par code SMS
+            </div>
+          </UiCardContent>
+        </UiCard>
+      </div>
+
+      <div class="grid gap-4 md:grid-cols-2">
+        <UiCard>
+          <UiCardHeader>
+            <UiCardTitle class="text-base">
+              Tirage
+            </UiCardTitle>
+          </UiCardHeader>
+          <UiCardContent class="grid gap-2 text-sm">
+            <template v-if="cycle.draw.secured_order">
+              <div>Tirage sécurisé, empreinte SHA-256 publiée :</div>
+              <div class="font-mono text-xs break-all">
+                {{ cycle.draw.seed_hash ?? 'Non disponible' }}
+              </div>
+              <div class="text-muted-foreground">
+                {{ cycle.draw.is_seed_revealed ? 'Graine révélée.' : 'Graine non révélée. Elle n\'est jamais affichée ici.' }}
+              </div>
+            </template>
+            <div v-else class="text-muted-foreground">
+              Ordre non sécurisé par un tirage.
+            </div>
+          </UiCardContent>
+        </UiCard>
+
+        <UiCard class="border-dashed border-amber-500/60">
+          <UiCardHeader>
+            <UiCardTitle class="text-base">
+              Zone sensible
+            </UiCardTitle>
+            <UiCardDescription>Paiements, dettes et amendes par membre.</UiCardDescription>
+          </UiCardHeader>
+          <UiCardContent class="grid gap-3">
+            <div v-if="!members">
+              <UiButton variant="outline" @click="reasonOpen = true">
+                Voir le détail par membre (motif requis)
+              </UiButton>
+            </div>
+            <div v-else class="overflow-x-auto">
+              <UiTable>
+                <UiTableHeader>
+                  <UiTableRow>
+                    <UiTableHead>Membre</UiTableHead>
+                    <UiTableHead>Statut</UiTableHead>
+                    <UiTableHead class="text-right">
+                      Tours payés
+                    </UiTableHead>
+                    <UiTableHead class="text-right">
+                      Dette
+                    </UiTableHead>
+                    <UiTableHead class="text-right">
+                      Amendes
+                    </UiTableHead>
+                    <UiTableHead>Contrat</UiTableHead>
+                  </UiTableRow>
+                </UiTableHeader>
+                <UiTableBody>
+                  <UiTableRow v-for="(m, i) in members" :key="m.user_id ?? i">
+                    <UiTableCell class="font-medium">
+                      {{ m.member_label ?? 'Sans nom' }}
+                    </UiTableCell>
+                    <UiTableCell>{{ tontineStatusLabel(m.tontine_member_status) }}</UiTableCell>
+                    <UiTableCell class="text-right tabular-nums">
+                      {{ m.rounds_paid }} / {{ m.rounds_total }}
+                    </UiTableCell>
+                    <UiTableCell class="text-right tabular-nums whitespace-nowrap">
+                      {{ formatAmount(m.debts_active_amount, currency) }}
+                    </UiTableCell>
+                    <UiTableCell class="text-right tabular-nums">
+                      {{ m.fines_due_count }}
+                    </UiTableCell>
+                    <UiTableCell>{{ m.contract_signed ? 'Signé' : 'Non signé' }}</UiTableCell>
+                  </UiTableRow>
+                </UiTableBody>
+              </UiTable>
+              <p v-if="membersTruncated" class="mt-2 text-sm text-muted-foreground">
+                Liste coupée à 500 membres.
+              </p>
+            </div>
+          </UiCardContent>
+        </UiCard>
+      </div>
+
+      <ReasonDialog
+        v-model:open="reasonOpen"
+        title="Afficher le détail par membre ?"
+        description="Ces données nomment des personnes et leurs dettes. Votre motif est enregistré avec votre identité."
+        confirm-text="Afficher"
+        :loading="isPending"
+        @confirm="reveal"
+      />
+    </div>
+  </BasicPage>
+</template>

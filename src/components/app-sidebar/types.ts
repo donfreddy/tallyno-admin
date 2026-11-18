@@ -6,6 +6,8 @@ type NavIcon = FunctionalComponent<LucideProps, Record<any, any>, any, Record<an
 interface BaseNavItem {
   title: string
   icon?: NavIcon
+  /** Count shown next to the title (for example items waiting in the inbox). Hidden when 0 or missing. */
+  badge?: number
 }
 
 export type NavItem
