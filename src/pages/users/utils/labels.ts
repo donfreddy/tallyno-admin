@@ -11,6 +11,15 @@ const AUDIT_LABELS: Record<string, string> = {
   VOUCHER_DELETE: 'Code promo supprimé',
   SESSION_REVOKE: 'Appareil déconnecté',
   USER_PHONE_REVEAL: 'Numéro complet affiché',
+  USER_SEARCH: 'Recherche par numéro',
+  USER_SUSPEND: 'Compte suspendu',
+  USER_UNSUSPEND: 'Suspension levée',
+  ADMIN_ROLE_SET: 'Rôle d\'administrateur accordé',
+  ADMIN_ROLE_REVOKE: 'Accès à l\'administration retiré',
+  GROUP_FOUNDER_SET: 'Statut fondateur modifié',
+  GROUP_EXPENSES_VIEW: 'Dépenses d\'un groupe consultées',
+  GROUP_CYCLE_DETAIL_VIEW: 'Détail par membre d\'un cycle consulté',
+  FEE_GRID_PUBLISH: 'Grille de frais publiée',
 }
 
 /** Readable name of an audit action, the raw code when it is not known yet. */

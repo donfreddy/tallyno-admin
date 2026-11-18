@@ -9,6 +9,7 @@ import { useRevokeSession, useUserSessionsQuery } from '@/services/api/users.api
 import { formatDateTime } from '@/utils/format'
 
 const props = defineProps<{ userId: string }>()
+const auth = useAuthStore()
 const { data, isLoading, error } = useUserSessionsQuery(() => props.userId)
 const { mutateAsync: revoke, isPending } = useRevokeSession(() => props.userId)
 
@@ -83,7 +84,7 @@ async function run() {
               {{ s.expires_at ? formatDateTime(s.expires_at) : 'Jamais' }}
             </UiTableCell>
             <UiTableCell class="text-right">
-              <UiButton size="sm" variant="outline" @click="target = s">
+              <UiButton v-if="auth.can('users.revoke_session')" size="sm" variant="outline" @click="target = s">
                 Déconnecter
               </UiButton>
             </UiTableCell>

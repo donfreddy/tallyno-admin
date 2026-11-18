@@ -182,6 +182,9 @@ function open(id: string) {
               >
                 <UiTableCell class="font-medium whitespace-nowrap">
                   {{ displayName(u) }}
+                  <UiBadge v-if="u.suspended_at" variant="destructive" class="ml-2">
+                    Suspendu
+                  </UiBadge>
                 </UiTableCell>
                 <UiTableCell class="font-mono text-xs whitespace-nowrap">
                   {{ u.phone_masked ?? 'Anonymisé' }}
@@ -223,3 +226,8 @@ function open(id: string) {
     </UiCard>
   </BasicPage>
 </template>
+
+<route lang="yaml">
+meta:
+  requires: users.read
+</route>
