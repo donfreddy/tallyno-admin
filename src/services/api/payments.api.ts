@@ -36,6 +36,8 @@ export interface AdminPayment {
 
 export interface PaymentsQuery {
   status?: PaymentStatus
+  /** Only the payments of this user (user detail page). */
+  user_id?: string
   page: number
   page_size: number
 }
