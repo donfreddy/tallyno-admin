@@ -7,19 +7,21 @@ import ConfirmDialog from '@/components/confirm-dialog.vue'
 import { BasicPage } from '@/components/global-layout'
 import { ApiError } from '@/services/api-client'
 import { usePaymentsQuery, useResolvePayment } from '@/services/api/payments.api'
+import { isValidReason } from '@/utils/admin-reason'
 import { formatAmount, formatDateTime } from '@/utils/format'
 
 import { describePayment, STATUS_LABELS } from './utils/labels'
 
 const PAGE_SIZE = 20
 
-const tab = ref<'pending' | 'all'>('pending')
+const tab = ref<'pending' | 'failed' | 'all'>('pending')
 const page = ref(1)
 watch(tab, () => {
   page.value = 1
 })
 
-const status = computed<PaymentStatus | undefined>(() => (tab.value === 'pending' ? 'PENDING' : undefined))
+const TAB_STATUS: Record<typeof tab.value, PaymentStatus | undefined> = { pending: 'PENDING', failed: 'FAILED', all: undefined }
+const status = computed(() => TAB_STATUS[tab.value])
 const { data, isLoading, isFetching, error, refetch } = usePaymentsQuery(() => ({
   status: status.value,
   page: page.value,
@@ -38,6 +40,15 @@ watch(pagination, (p) => {
 })
 
 const target = ref<{ payment: AdminPayment, outcome: 'confirm' | 'fail' } | null>(null)
+const reason = ref('')
+// A failed or expired payment can still be confirmed (the user paid after all), with a reason for the audit log.
+const isReopen = computed(() => target.value !== null && target.value.outcome === 'confirm' && target.value.payment.status !== 'PENDING')
+const canSubmit = computed(() => !isReopen.value || isValidReason(reason.value))
+
+function ask(payment: AdminPayment, outcome: 'confirm' | 'fail') {
+  reason.value = ''
+  target.value = { payment, outcome }
+}
 const dialogOpen = computed({
   get: () => target.value !== null,
   set: (open) => {
@@ -63,7 +74,11 @@ async function run() {
     return
   }
   try {
-    await resolve({ id: current.payment.id, outcome: current.outcome })
+    await resolve({
+      id: current.payment.id,
+      outcome: current.outcome,
+      reason: isReopen.value ? reason.value : undefined,
+    })
     toast.success(current.outcome === 'confirm' ? 'Paiement confirmé.' : 'Paiement marqué en échec.')
   }
   catch (e) {
@@ -82,6 +97,9 @@ async function run() {
       <UiTabsList>
         <UiTabsTrigger value="pending">
           À confirmer
+        </UiTabsTrigger>
+        <UiTabsTrigger value="failed">
+          Échecs
         </UiTabsTrigger>
         <UiTabsTrigger value="all">
           Tous
@@ -155,13 +173,16 @@ async function run() {
               </UiTableCell>
               <UiTableCell class="text-right whitespace-nowrap">
                 <template v-if="p.status === 'PENDING'">
-                  <UiButton size="sm" @click="target = { payment: p, outcome: 'confirm' }">
+                  <UiButton size="sm" @click="ask(p, 'confirm')">
                     Confirmer
                   </UiButton>
-                  <UiButton size="sm" variant="outline" class="ml-2" @click="target = { payment: p, outcome: 'fail' }">
+                  <UiButton size="sm" variant="outline" class="ml-2" @click="ask(p, 'fail')">
                     Échec
                   </UiButton>
                 </template>
+                <UiButton v-else-if="p.status === 'FAILED' || p.status === 'EXPIRED'" size="sm" variant="outline" @click="ask(p, 'confirm')">
+                  Rouvrir et confirmer
+                </UiButton>
               </UiTableCell>
             </UiTableRow>
           </UiTableBody>
@@ -186,21 +207,34 @@ async function run() {
       v-model:open="dialogOpen"
       :destructive="target?.outcome === 'fail'"
       :is-loading="isResolving"
+      :disabled="!canSubmit"
       cancel-button-text="Annuler"
-      :confirm-button-text="target?.outcome === 'confirm' ? 'Confirmer le paiement' : 'Marquer en échec'"
+      :confirm-button-text="isReopen ? 'Rouvrir et confirmer' : target?.outcome === 'confirm' ? 'Confirmer le paiement' : 'Marquer en échec'"
       @confirm="run"
     >
       <template #title>
-        {{ target?.outcome === 'confirm' ? 'Confirmer ce paiement ?' : 'Marquer ce paiement en échec ?' }}
+        {{ isReopen ? 'Rouvrir et confirmer ce paiement ?' : target?.outcome === 'confirm' ? 'Confirmer ce paiement ?' : 'Marquer ce paiement en échec ?' }}
       </template>
       <template #description>
         <p v-if="target">
           {{ formatAmount(target.payment.amount, target.payment.currency) }} de
           {{ target.payment.user_name ?? 'cet utilisateur' }} ({{ target.payment.user_phone_masked }}),
           référence {{ target.payment.provider_ref ?? 'aucune' }}.
-          {{ target.outcome === 'confirm' ? 'Le Pass ou l\'abonnement sera activé. Action enregistrée dans le journal d\'audit.' : 'Rien ne sera activé. L\'utilisateur pourra réessayer.' }}
+          <template v-if="isReopen">
+            Ce paiement est marqué « {{ STATUS_LABELS[target.payment.status].label.toLowerCase() }} ». Ne le rouvrez que si l'argent a bien été reçu : le Pass ou l'abonnement sera activé.
+          </template>
+          <template v-else>
+            {{ target.outcome === 'confirm' ? 'Le Pass ou l\'abonnement sera activé. Action enregistrée dans le journal d\'audit.' : 'Rien ne sera activé. L\'utilisateur pourra réessayer.' }}
+          </template>
         </p>
       </template>
+
+      <div v-if="isReopen" class="grid gap-2">
+        <UiLabel for="reopen-reason">
+          Motif (obligatoire, enregistré dans le journal d'audit)
+        </UiLabel>
+        <UiInput id="reopen-reason" v-model="reason" placeholder="Ex. paiement MoMo reçu, ticket 118" />
+      </div>
     </ConfirmDialog>
   </BasicPage>
 </template>

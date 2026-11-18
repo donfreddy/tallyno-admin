@@ -112,7 +112,7 @@ export function createApiClient(options: ApiClientOptions) {
   return {
     request,
     get: <T>(path: string, query?: RequestOptions['query']) => request<T>(path, { method: 'GET', query }),
-    post: <T>(path: string, body?: RequestOptions['body']) => request<T>(path, { method: 'POST', body }),
+    post: <T>(path: string, body?: RequestOptions['body'], headers?: RequestOptions['headers']) => request<T>(path, { method: 'POST', body, headers }),
     patch: <T>(path: string, body?: RequestOptions['body']) => request<T>(path, { method: 'PATCH', body }),
     delete: <T>(path: string) => request<T>(path, { method: 'DELETE' }),
   }

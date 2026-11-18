@@ -2,6 +2,8 @@ import type { MaybeRefOrGetter } from 'vue'
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 
+import { ADMIN_REASON_HEADER, toHeaderValue } from '@/utils/admin-reason'
+
 import type { PaginationMeta } from '../types/response.type'
 
 import { http } from '../http'
@@ -64,8 +66,10 @@ export function usePaymentsQuery(params: MaybeRefOrGetter<PaymentsQuery>) {
 export function useResolvePayment() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: async ({ id, outcome }: { id: string, outcome: 'confirm' | 'fail' }) => {
-      await http.post<void>(`/admin/payments/${id}/${outcome}`)
+    mutationFn: async ({ id, outcome, reason }: { id: string, outcome: 'confirm' | 'fail', reason?: string }) => {
+      // Reopening a failed or expired payment needs a reason: it is stored in the audit log.
+      const headers = reason ? { [ADMIN_REASON_HEADER]: toHeaderValue(reason) } : undefined
+      await http.post<void>(`/admin/payments/${id}/${outcome}`, undefined, headers)
     },
     // Also on error: a 409 means the row is stale, refresh it.
     onSettled: () => client.invalidateQueries({ queryKey: PAYMENTS_KEY }),
