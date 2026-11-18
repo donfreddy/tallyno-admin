@@ -1,50 +1,36 @@
 <script lang="ts" setup>
-import { toast } from 'vue-sonner'
+import { CreditCardIcon, TicketIcon } from '@lucide/vue'
 
 import { BasicPage } from '@/components/global-layout'
-import { Button } from '@/components/ui/button'
-
-import OverviewContent from './components/overview-content.vue'
-
-const tabs = ref([
-  { name: 'Overview', value: 'overview' },
-  { name: 'Analytics', value: 'analytics', disabled: true },
-  { name: 'Reports', value: 'reports', disabled: true },
-  { name: 'Notifications', value: 'notifications', disabled: true },
-])
-
-const activeTab = ref(tabs.value[0].value)
 </script>
 
 <template>
   <BasicPage
-    title="workspace"
-    description="workspace description"
+    title="Dashboard"
+    description="Les indicateurs arrivent avec la phase suivante. En attendant, les outils de finance sont disponibles."
     sticky
   >
-    <template #actions>
-      <Button
-        @click="() => toast('hello', {
-          position: 'top-center',
-        })"
-      >
-        {{ $t('download') }}
-      </Button>
-    </template>
-
-    <UiTabs :default-value="activeTab" class="w-full">
-      <UiTabsList>
-        <UiTabsTrigger
-          v-for="tab in tabs" :key="tab.value"
-          :value="tab.value"
-          :disabled="tab.disabled"
-        >
-          {{ tab.name }}
-        </UiTabsTrigger>
-      </UiTabsList>
-      <UiTabsContent value="overview" class="space-y-4">
-        <OverviewContent />
-      </UiTabsContent>
-    </UiTabs>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <RouterLink to="/payments">
+        <UiCard class="transition-colors hover:bg-muted/50">
+          <UiCardHeader>
+            <UiCardTitle class="flex items-center gap-2">
+              <CreditCardIcon class="size-4" />Paiements
+            </UiCardTitle>
+            <UiCardDescription>Confirmer ou refuser les paiements manuels en attente.</UiCardDescription>
+          </UiCardHeader>
+        </UiCard>
+      </RouterLink>
+      <RouterLink to="/vouchers">
+        <UiCard class="transition-colors hover:bg-muted/50">
+          <UiCardHeader>
+            <UiCardTitle class="flex items-center gap-2">
+              <TicketIcon class="size-4" />Codes promo
+            </UiCardTitle>
+            <UiCardDescription>Créer, activer et tester les remises.</UiCardDescription>
+          </UiCardHeader>
+        </UiCard>
+      </RouterLink>
+    </div>
   </BasicPage>
 </template>
