@@ -55,7 +55,7 @@ export function describeSettleResult(result: SettleResult | undefined, outcome: 
     notices.push({ type: 'warning', message: 'Le Pass était déjà actif : cet utilisateur a payé deux fois, un remboursement lui est dû.' })
   }
   if (result.credit_not_consumed) {
-    notices.push({ type: 'warning', message: 'Le crédit de parrainage de ce paiement avait été libéré : il reste dépensable par l\'utilisateur.' })
+    notices.push({ type: 'warning', message: 'Ce paiement n\'a pas consommé son crédit de parrainage (libéré lors de l\'échec). Vérifiez ce qu\'il est devenu avant de rassurer l\'utilisateur.' })
   }
   return notices
 }
