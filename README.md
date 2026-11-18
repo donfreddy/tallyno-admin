@@ -72,6 +72,8 @@ docs/                 design proposal
 
 Conventions: lists keep their filters in the URL, money is shown from the integer smallest unit with its currency, French UI copy, English code and comments.
 
+Fonts, shared with the other Tallyno projects and self-hosted (the CSP only allows font files from this origin): DM Sans for text, Space Grotesk for figures, DM Mono for identifiers and references. DM Sans has no tabular figures, so anything that must line up (amounts, counts in tables) uses Tailwind's `tabular-nums`, which `src/assets/index.css` maps to Space Grotesk. Do not rely on `tabular-nums` with DM Sans alone.
+
 ## Tests
 
 Unit tests cover the API client, the session and permission guards, the route table (the exact list of public routes), the auth store, form validation and the formatting helpers. The Firebase flow and the API itself are not covered here.
