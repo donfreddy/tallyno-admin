@@ -4,7 +4,7 @@ export {}
 
 declare module 'vue-router' {
   interface RouteMeta {
-    // if true, need user login
-    auth?: boolean
+    // Routes need an admin session unless this is true (sign-in, error pages).
+    public?: boolean
   }
 }

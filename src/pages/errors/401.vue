@@ -15,4 +15,5 @@ import Error from '@/components/custom-error.vue'
 <route lang="yaml">
 meta:
   layout: blank
+  public: true
 </route>

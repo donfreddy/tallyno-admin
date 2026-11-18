@@ -1,19 +1,42 @@
-export interface IResponse<T, E = Record<string, any>> {
+/**
+ * Envelope returned by tallyno-api (see ApiResponseInterceptor).
+ * Keys are snake_case on the wire; bodies sent to the API may also be
+ * snake_case (the API camelizes them).
+ */
+export interface PaginationMeta {
+  current_page: number
+  page_size: number
+  total_items: number
+  total_pages: number
+  has_next: boolean
+  has_previous: boolean
+}
+
+export interface ResponseMeta {
+  pagination?: PaginationMeta
+}
+
+export interface SuccessEnvelope<T> {
+  status: 'success'
   data: T
-  extra: E
-  code: number
-  message: string
-  success: boolean
+  meta?: ResponseMeta
 }
 
-export interface IPaginationRequestQuery {
-  page?: number
-  pageSize?: number
+export interface ErrorEnvelope {
+  status: 'error'
+  error: {
+    code: string
+    message: string
+    details?: unknown
+  }
 }
 
-export type IRequestQuery<T extends Record<string, any>> = {
+export interface Page<T> {
+  items: T[]
+  pagination?: PaginationMeta
+}
+
+export interface PageQuery {
   page?: number
-  pageSize?: number
-} & {
-  [K in keyof T]?: T[K]
+  page_size?: number
 }
