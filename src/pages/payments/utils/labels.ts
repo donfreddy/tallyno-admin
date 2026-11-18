@@ -1,4 +1,4 @@
-import type { AdminPayment, PaymentKind, PaymentStatus } from '@/services/api/payments.api'
+import type { AdminPayment, PaymentKind, PaymentStatus, SettleResult } from '@/services/api/payments.api'
 
 type BadgeVariant = 'default' | 'secondary' | 'destructive' | 'outline'
 
@@ -27,4 +27,35 @@ export function describePayment(p: Pick<AdminPayment, 'kind' | 'duration'>): str
   const kind = KIND_LABELS[p.kind] ?? p.kind
   // A Pass is bought once per cycle: its duration column carries no meaning for the admin.
   return p.kind === 'SUBSCRIPTION' ? `${kind}, ${DURATION_LABELS[p.duration] ?? p.duration}` : kind
+}
+
+export interface SettleNotice {
+  type: 'success' | 'info' | 'warning'
+  message: string
+}
+
+/** What to tell the admin after a confirm or fail call, from the API's answer. */
+export function describeSettleResult(result: SettleResult | undefined, outcome: 'confirm' | 'fail'): SettleNotice[] {
+  if (!result) {
+    return [{ type: 'success', message: outcome === 'confirm' ? 'Paiement confirmé.' : 'Paiement marqué en échec.' }]
+  }
+  if (!result.changed) {
+    return [{
+      type: 'info',
+      message: result.status === 'PENDING'
+        ? 'Ce paiement est en cours de traitement par un autre administrateur. Rafraîchissez dans un instant.'
+        : `Ce paiement était déjà « ${STATUS_LABELS[result.status].label.toLowerCase()} », rien n'a changé.`,
+    }]
+  }
+  const notices: SettleNotice[] = [{
+    type: 'success',
+    message: outcome === 'confirm' ? 'Paiement confirmé.' : 'Paiement marqué en échec.',
+  }]
+  if (result.needs_refund) {
+    notices.push({ type: 'warning', message: 'Le Pass était déjà actif : cet utilisateur a payé deux fois, un remboursement lui est dû.' })
+  }
+  if (result.credit_not_consumed) {
+    notices.push({ type: 'warning', message: 'Le crédit de parrainage de ce paiement avait été libéré : il reste dépensable par l\'utilisateur.' })
+  }
+  return notices
 }

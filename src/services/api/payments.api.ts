@@ -45,6 +45,18 @@ export interface PaymentsPage {
   pagination: PaginationMeta | undefined
 }
 
+/** Answer of POST /admin/payments/:id/confirm|fail. */
+export interface SettleResult {
+  id: string
+  status: PaymentStatus
+  /** False when this call changed nothing (already settled, or another admin is on it). */
+  changed: boolean
+  /** The payment succeeded but the Pass was already active: money is owed back to the user. */
+  needs_refund?: boolean
+  /** Reopened payment whose referral credit had been released: the credit is free to spend again. */
+  credit_not_consumed?: boolean
+}
+
 const PAYMENTS_KEY = ['admin', 'payments'] as const
 
 export function usePaymentsQuery(params: MaybeRefOrGetter<PaymentsQuery>) {
@@ -69,7 +81,7 @@ export function useResolvePayment() {
     mutationFn: async ({ id, outcome, reason }: { id: string, outcome: 'confirm' | 'fail', reason?: string }) => {
       // Reopening a failed or expired payment needs a reason: it is stored in the audit log.
       const headers = reason ? { [ADMIN_REASON_HEADER]: toHeaderValue(reason) } : undefined
-      await http.post<void>(`/admin/payments/${id}/${outcome}`, undefined, headers)
+      return (await http.post<SettleResult>(`/admin/payments/${id}/${outcome}`, undefined, headers)).data
     },
     // Also on error: a 409 means the row is stale, refresh it.
     onSettled: () => client.invalidateQueries({ queryKey: PAYMENTS_KEY }),

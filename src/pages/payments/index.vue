@@ -10,7 +10,7 @@ import { usePaymentsQuery, useResolvePayment } from '@/services/api/payments.api
 import { isValidReason } from '@/utils/admin-reason'
 import { formatAmount, formatDateTime } from '@/utils/format'
 
-import { describePayment, STATUS_LABELS } from './utils/labels'
+import { describePayment, describeSettleResult, STATUS_LABELS } from './utils/labels'
 
 const PAGE_SIZE = 20
 
@@ -74,12 +74,15 @@ async function run() {
     return
   }
   try {
-    await resolve({
+    const result = await resolve({
       id: current.payment.id,
       outcome: current.outcome,
       reason: isReopen.value ? reason.value : undefined,
     })
-    toast.success(current.outcome === 'confirm' ? 'Paiement confirmé.' : 'Paiement marqué en échec.')
+    for (const notice of describeSettleResult(result, current.outcome)) {
+      // Warnings stay on screen long enough to be read: they mean money is owed or a credit is free.
+      toast[notice.type](notice.message, { duration: notice.type === 'warning' ? 15000 : 4000 })
+    }
   }
   catch (e) {
     toast.error(e instanceof ApiError ? e.message : 'Action impossible.')
