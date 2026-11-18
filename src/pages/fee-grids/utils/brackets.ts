@@ -69,9 +69,12 @@ export function validateRows(rows: BracketRow[]): string[] {
   return errors
 }
 
-/** Fee owed on `amount` for a bracket, rounded down (same rule as the API check). */
+/**
+ * Fee owed on `amount` for a bracket, rounded like the fee calculator and like the API check
+ * (rounding down could miss a real drop of one unit).
+ */
 export function feeAt(row: Pick<BracketRow, 'type' | 'value'>, amount: number): number {
-  return row.type === 'FIXED' ? row.value : Math.floor((amount * row.value) / 10_000)
+  return row.type === 'FIXED' ? row.value : Math.round((amount * row.value) / 10_000)
 }
 
 /**

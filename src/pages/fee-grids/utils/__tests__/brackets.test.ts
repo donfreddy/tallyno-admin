@@ -71,13 +71,19 @@ describe('fee never drops between brackets', () => {
     expect(validateRows(ok)).toEqual([])
   })
 
+  it('refuses the API examples: 1.5 % up to 20000 then 1 % (300 falls to 200)', () => {
+    expect(validateRows([{ max: 20000, type: 'PERCENTAGE', value: 150 }, { max: null, type: 'PERCENTAGE', value: 100 }])).toHaveLength(1)
+    expect(validateRows([{ max: 5000, type: 'FIXED', value: 100 }, { max: null, type: 'PERCENTAGE', value: 250 }])).toEqual([])
+  })
+
   it('accepts equal fees across the edge and increasing grids', () => {
     expect(validateRows([{ max: 5000, type: 'FIXED', value: 100 }, { max: null, type: 'FIXED', value: 100 }])).toEqual([])
     expect(validateRows([{ max: 5000, type: 'FIXED', value: 100 }, { max: 50000, type: 'FIXED', value: 300 }, { max: null, type: 'PERCENTAGE', value: 100 }])).toEqual([])
   })
 
-  it('computes the fee with the API rounding', () => {
+  it('computes the fee with the API rounding (to nearest, like the calculator)', () => {
     expect(feeAt({ type: 'PERCENTAGE', value: 150 }, 5001)).toBe(75)
+    expect(feeAt({ type: 'PERCENTAGE', value: 150 }, 5034)).toBe(76)
     expect(feeAt({ type: 'FIXED', value: 100 }, 123456)).toBe(100)
   })
 })
