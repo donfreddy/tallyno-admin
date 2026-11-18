@@ -115,4 +115,12 @@ describe('createApiClient', () => {
     const [, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit]
     expect(new Headers(init.headers).get('x-custom-lang')).toBe('fr')
   })
+
+  it('records the API path on an error so callers can tell which request failed', async () => {
+    const { client } = makeClient(jsonResponse({ status: 'error', error: { code: 'FORBIDDEN', message: 'no' } }, 403))
+
+    const error = await client.get('/admin/me').then(() => null, (e: unknown) => e as ApiError)
+
+    expect(error).toMatchObject({ status: 403, path: '/admin/me' })
+  })
 })

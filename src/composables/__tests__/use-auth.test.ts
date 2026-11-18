@@ -39,7 +39,7 @@ describe('useAuth.verifyCode', () => {
     firebase.sendOtp.mockResolvedValue({ confirm: vi.fn() })
     firebase.confirmOtp.mockResolvedValue('firebase-id-token')
     authApi.verifyFirebase.mockResolvedValue({ token: 'api-token', session: { id: 's', device_id: 'd' } })
-    authApi.assertAdmin.mockResolvedValue({ id: 'u', phone: '+237671842701', role: 'ADMIN' })
+    authApi.assertAdmin.mockResolvedValue({ id: 'u', phone: '+237671842701', role: 'SUPER_ADMIN', source: 'env', permissions: ['users.read'], expires_at: null })
     authApi.logout.mockResolvedValue(undefined)
   })
 
@@ -59,6 +59,9 @@ describe('useAuth.verifyCode', () => {
 
     expect(useAuthStore().token).toBe('api-token')
     expect(useAuthStore().phone).toBe('+237671842701')
+    expect(useAuthStore().role).toBe('SUPER_ADMIN')
+    expect(useAuthStore().can('users.read')).toBe(true)
+    expect(useAuthStore().can('payments.write')).toBe(false)
     expect(queryClient.clear).toHaveBeenCalled()
     expect(firebase.signOutFirebase).toHaveBeenCalled()
     expect(router.replace).toHaveBeenCalledWith('/vouchers')
