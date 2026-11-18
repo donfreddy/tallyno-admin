@@ -52,7 +52,8 @@ const { data, isLoading, isFetching, error, refetch } = useGroupsQuery(() => ({
   country: country.value || undefined,
   is_founder: founder.value === '' ? undefined : founder.value === 'true',
   is_archived: archived.value === 'true',
-  dormant_days: dormant.value ? (Number(dormant.value) as 7 | 30 | 90) : undefined,
+  // "Inactive" only makes sense for live groups: the API refuses it together with archived.
+  dormant_days: dormant.value && archived.value !== 'true' ? (Number(dormant.value) as 7 | 30 | 90) : undefined,
   has_active_debt: debt.value === 'true' ? true : undefined,
   sort: sort.value,
   page: page.value,
@@ -123,7 +124,7 @@ const errorText = computed(() => {
               Non fondateurs
             </UiNativeSelectOption>
           </UiNativeSelect>
-          <UiNativeSelect aria-label="Inactivité" :model-value="dormant" @change="reset(() => dormant = select($event) as (typeof DORMANT)[number])">
+          <UiNativeSelect aria-label="Inactivité" :disabled="archived === 'true'" :model-value="dormant" @change="reset(() => dormant = select($event) as (typeof DORMANT)[number])">
             <UiNativeSelectOption value="">
               Toute activité
             </UiNativeSelectOption>
@@ -141,7 +142,7 @@ const errorText = computed(() => {
             Avec dette active
           </label>
           <label class="flex items-center gap-2 text-sm">
-            <UiCheckbox :model-value="archived === 'true'" @update:model-value="reset(() => archived = $event === true ? 'true' : '')" />
+            <UiCheckbox :model-value="archived === 'true'" @update:model-value="reset(() => { archived = $event === true ? 'true' : ''; if ($event === true) dormant = '' })" />
             Archivés
           </label>
         </div>

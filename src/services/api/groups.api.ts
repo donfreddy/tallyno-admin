@@ -89,8 +89,11 @@ export interface GroupMember {
 }
 
 export interface ExpensesSummary {
+  /** The group's base currency: `by_status` only counts expenses in this currency. */
   currency: string
   by_status: { status: 'OPEN' | 'LOCKED' | 'CANCELLED', count: number, total_amount: number }[]
+  /** Expenses recorded in another currency (a group can change currency): never added to the totals above. */
+  other_currencies: { currency: string, status: 'OPEN' | 'LOCKED' | 'CANCELLED', count: number, total_amount: number }[]
   amendments_count: number
 }
 
@@ -145,10 +148,27 @@ export interface CycleDetail extends Omit<CycleListItem, 'rounds_total' | 'round
   open_days_before: number
   treasurer: PersonRef | null
   rounds: CycleRound[]
-  debts: { active_count: number, active_amount: number }
+  debts: {
+    /** Unsettled debts that count against this cycle: born here and not carried away, or carried in. */
+    active_count: number
+    active_amount: number
+    /** Subset of active: debts carried over from an earlier cycle. */
+    carried_in_count: number
+    carried_in_amount: number
+    /** Unsettled debts born here and now carried to the next cycle. */
+    carried_out_count: number
+  }
   fines: { due_count: number }
   contract: { signed_count: number, members_count: number }
   draw: { secured_order: boolean, seed_hash: string | null, is_seed_revealed: boolean }
+  /** True when the cycle has more rounds than the API returns (cap of 500). */
+  rounds_truncated: boolean
+}
+
+export interface TruncatedList<T> {
+  items: T[]
+  /** True when the real number of rows is above the API cap of 500. */
+  truncated: boolean
 }
 
 export interface MemberDetail {
@@ -189,7 +209,7 @@ export function useGroupQuery(id: MaybeRefOrGetter<string>) {
 export function useGroupMembersQuery(id: MaybeRefOrGetter<string>) {
   return useQuery({
     queryKey: computed(() => [...GROUPS_KEY, 'members', toValue(id)]),
-    queryFn: async () => (await http.get<{ items: GroupMember[] }>(`/admin/groups/${toValue(id)}/members`)).data.items,
+    queryFn: async () => (await http.get<TruncatedList<GroupMember>>(`/admin/groups/${toValue(id)}/members`)).data,
   })
 }
 
@@ -248,9 +268,9 @@ export function useGroupExpensesRead(id: MaybeRefOrGetter<string>) {
 export function useMembersDetailRead(groupId: MaybeRefOrGetter<string>, cycleId: MaybeRefOrGetter<string>) {
   return useMutation({
     mutationFn: async ({ reason }: { reason: string }) =>
-      (await http.request<{ items: MemberDetail[] }>(
+      (await http.request<TruncatedList<MemberDetail>>(
         `/admin/groups/${toValue(groupId)}/cycles/${toValue(cycleId)}/members-detail`,
         { method: 'GET', headers: reasonHeaders(reason) },
-      )).data.items,
+      )).data,
   })
 }

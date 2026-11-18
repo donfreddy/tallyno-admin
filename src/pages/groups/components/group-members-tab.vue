@@ -32,7 +32,7 @@ const { data, isLoading, error } = useGroupMembersQuery(() => props.groupId)
               Chargement impossible.
             </UiTableCell>
           </UiTableRow>
-          <UiTableRow v-for="m in data" :key="m.membership_id">
+          <UiTableRow v-for="m in data?.items" :key="m.membership_id">
             <UiTableCell class="font-medium whitespace-nowrap">
               <RouterLink v-if="m.user_id" :to="`/users/${m.user_id}`" class="hover:underline">
                 {{ m.display_name ?? 'Sans nom' }}
@@ -57,5 +57,10 @@ const { data, isLoading, error } = useGroupMembersQuery(() => props.groupId)
         </UiTableBody>
       </UiTable>
     </UiCardContent>
+    <UiCardFooter v-if="data?.truncated">
+      <p class="text-sm text-muted-foreground">
+        Liste coupée à 500 membres : le groupe en compte davantage.
+      </p>
+    </UiCardFooter>
   </UiCard>
 </template>

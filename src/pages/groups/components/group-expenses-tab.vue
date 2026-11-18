@@ -80,6 +80,20 @@ watch(() => props.groupId, () => {
           </dd>
           <dd />
         </dl>
+        <div v-if="summary?.other_currencies?.length" class="mt-4 rounded-md border border-amber-500/60 p-3 text-sm" role="note">
+          <p class="font-medium">
+            Dépenses dans une autre devise que {{ summary.currency }}
+          </p>
+          <p class="text-muted-foreground">
+            Le groupe a changé de devise. Ces montants ne sont pas additionnés aux totaux ci-dessus.
+          </p>
+          <ul class="mt-2 grid gap-1">
+            <li v-for="o in summary.other_currencies" :key="`${o.currency}-${o.status}`" class="flex justify-between gap-4">
+              <span>{{ STATUS_LABELS[o.status] }}, {{ o.count }}</span>
+              <span class="tabular-nums">{{ formatAmount(o.total_amount, o.currency) }}</span>
+            </li>
+          </ul>
+        </div>
       </UiCardContent>
     </UiCard>
 

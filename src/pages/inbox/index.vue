@@ -15,7 +15,7 @@ interface CategoryView {
 
 const VIEWS: Record<InboxCategoryKey, CategoryView> = {
   pending_payments: {
-    title: 'Paiements manuels en attente',
+    title: 'Paiements en attente',
     empty: 'Aucun paiement à confirmer.',
     to: '/payments',
     linkLabel: 'Ouvrir la file',
@@ -30,13 +30,13 @@ const VIEWS: Record<InboxCategoryKey, CategoryView> = {
     title: 'SMS en échec sur 24 h',
     empty: 'Aucun SMS en échec.',
     to: '/sms?status=FAILED',
-    linkLabel: 'Voir les SMS en échec',
+    linkLabel: 'Voir les SMS en échec (tout l\'historique)',
   },
   failed_notifications_24h: {
     title: 'Notifications en échec sur 24 h',
     empty: 'Aucune notification en échec.',
     to: '/sms?tab=notifications&status=FAILED',
-    linkLabel: 'Voir les envois en échec',
+    linkLabel: 'Voir les envois en échec (tout l\'historique)',
   },
 }
 

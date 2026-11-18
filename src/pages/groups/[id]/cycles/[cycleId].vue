@@ -26,13 +26,16 @@ const { mutateAsync, isPending } = useMembersDetailRead(groupId, cycleId)
 // Per-member data is personal: memory only, behind a reason, gone when the page is left.
 const reasonOpen = ref(false)
 const members = ref<MemberDetail[] | null>(null)
+const membersTruncated = ref(false)
 watch([groupId, cycleId], () => {
   members.value = null
 })
 
 async function reveal(reason: string) {
   try {
-    members.value = await mutateAsync({ reason })
+    const result = await mutateAsync({ reason })
+    members.value = result.items
+    membersTruncated.value = result.truncated
   }
   catch (e) {
     toast.error(e instanceof ApiError ? e.message : 'Affichage impossible.')
@@ -133,6 +136,9 @@ const errorText = computed(() => {
               </UiTableRow>
             </UiTableBody>
           </UiTable>
+          <p v-if="cycle.rounds_truncated" class="px-6 pt-2 text-sm text-muted-foreground">
+            Liste coupée à 500 tours.
+          </p>
         </UiCardContent>
       </UiCard>
 
@@ -149,6 +155,12 @@ const errorText = computed(() => {
             </div>
             <div class="text-sm text-muted-foreground">
               {{ formatAmount(cycle.debts.active_amount, currency) }} suivis
+            </div>
+            <div v-if="cycle.debts.carried_in_count" class="text-sm text-muted-foreground">
+              dont {{ cycle.debts.carried_in_count }} reportée(s) d'un cycle précédent ({{ formatAmount(cycle.debts.carried_in_amount, currency) }})
+            </div>
+            <div v-if="cycle.debts.carried_out_count" class="text-sm text-muted-foreground">
+              {{ cycle.debts.carried_out_count }} reportée(s) vers le cycle suivant
             </div>
           </UiCardContent>
         </UiCard>
@@ -257,6 +269,9 @@ const errorText = computed(() => {
                   </UiTableRow>
                 </UiTableBody>
               </UiTable>
+              <p v-if="membersTruncated" class="mt-2 text-sm text-muted-foreground">
+                Liste coupée à 500 membres.
+              </p>
             </div>
           </UiCardContent>
         </UiCard>
