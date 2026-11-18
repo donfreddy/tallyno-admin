@@ -26,6 +26,9 @@ defineProps<{
     <router-link v-else :to="menu.url!" class="flex items-center gap-2">
       <component :is="menu.icon" v-if="menu.icon" />
       <span>{{ menu.title }}</span>
+      <UiBadge v-if="menu.badge" class="ml-auto px-1.5" :aria-label="`${menu.badge} à traiter`">
+        {{ menu.badge > 99 ? '99+' : menu.badge }}
+      </UiBadge>
     </router-link>
   </UiSidebarMenuButton>
 </template>
