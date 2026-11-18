@@ -135,6 +135,20 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/users/': RouteRecordInfo<
+      '/users/',
+      '/users',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/users/[id]': RouteRecordInfo<
+      '/users/[id]',
+      '/users/:id',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
     '/vouchers/': RouteRecordInfo<
       '/vouchers/',
       '/vouchers',
@@ -244,6 +258,18 @@ declare module 'vue-router/auto-routes' {
     'src/pages/payments/index.vue': {
       routes:
         | '/payments/'
+      views:
+        | never
+    }
+    'src/pages/users/index.vue': {
+      routes:
+        | '/users/'
+      views:
+        | never
+    }
+    'src/pages/users/[id].vue': {
+      routes:
+        | '/users/[id]'
       views:
         | never
     }
