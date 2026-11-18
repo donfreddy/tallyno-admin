@@ -1,15 +1,6 @@
-<script setup lang="ts">
-import { useColorMode } from '@vueuse/core'
-
-const mode = useColorMode()
-const logo = computed(() => {
-  return mode.value === 'dark' ? '/logo.svg' : '/logo-black.svg'
-})
-</script>
-
 <template>
   <h1 class="flex items-center gap-2 text-xl font-bold">
-    <img :src="logo" alt="Tallyno Admin">
+    <img src="/logo.svg" alt="" class="size-8 rounded-lg" width="32" height="32">
     <span>Tallyno Admin</span>
   </h1>
 </template>

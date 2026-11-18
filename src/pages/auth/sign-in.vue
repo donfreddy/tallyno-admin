@@ -86,9 +86,9 @@ function changeNumber() {
 
 <template>
   <div class="flex items-center justify-center min-h-screen p-4 min-w-screen">
-    <main class="flex flex-col gap-4">
+    <main class="flex w-full max-w-sm flex-col gap-4">
       <AuthTitle />
-      <UiCard class="w-full max-w-sm">
+      <UiCard class="w-full">
         <UiCardHeader>
           <UiCardTitle class="text-2xl">
             Connexion
@@ -101,7 +101,7 @@ function changeNumber() {
           </UiCardDescription>
         </UiCardHeader>
 
-        <form v-if="step === 'phone'" @submit.prevent="sendCode">
+        <form v-if="step === 'phone'" class="flex flex-col gap-6" @submit.prevent="sendCode">
           <UiCardContent class="grid gap-4">
             <div class="grid gap-2">
               <UiLabel for="phone">
@@ -132,7 +132,7 @@ function changeNumber() {
           </UiCardFooter>
         </form>
 
-        <form v-else @submit.prevent="verify">
+        <form v-else class="flex flex-col gap-6" @submit.prevent="verify">
           <UiCardContent class="grid gap-4">
             <div class="flex justify-center">
               <UiPinInput id="otp" v-model="code" placeholder="○" @complete="verify">
