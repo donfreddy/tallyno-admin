@@ -19,6 +19,7 @@ const groupId = computed(() => route.params.id)
 const TABS = ['overview', 'members', 'expenses', 'cycles'] as const
 const tab = useUrlState<(typeof TABS)[number]>('tab', 'overview', TABS)
 
+const auth = useAuthStore()
 const { data: group, isLoading, error } = useGroupQuery(groupId)
 const { mutateAsync: setFounder, isPending } = useSetFounder(groupId)
 
@@ -56,7 +57,7 @@ const errorText = computed(() => {
           <ArrowLeftIcon />Groupes
         </RouterLink>
       </UiButton>
-      <UiButton v-if="group" variant="outline" @click="founderOpen = true">
+      <UiButton v-if="group && auth.can('groups.write')" variant="outline" @click="founderOpen = true">
         {{ group.is_founder ? 'Retirer le statut fondateur' : 'Marquer comme fondateur' }}
       </UiButton>
     </template>
@@ -197,3 +198,8 @@ const errorText = computed(() => {
     </template>
   </BasicPage>
 </template>
+
+<route lang="yaml">
+meta:
+  requires: groups.read
+</route>

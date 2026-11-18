@@ -14,6 +14,8 @@ import { describePayment, describeSettleResult, STATUS_LABELS } from './utils/la
 
 const PAGE_SIZE = 20
 
+const auth = useAuthStore()
+
 const tab = ref<'pending' | 'failed' | 'all'>('pending')
 const page = ref(1)
 watch(tab, () => {
@@ -175,7 +177,8 @@ async function run() {
                 </UiBadge>
               </UiTableCell>
               <UiTableCell class="text-right whitespace-nowrap">
-                <template v-if="p.status === 'PENDING'">
+                <template v-if="!auth.can('payments.write')" />
+                <template v-else-if="p.status === 'PENDING'">
                   <UiButton size="sm" @click="ask(p, 'confirm')">
                     Confirmer
                   </UiButton>
@@ -241,3 +244,8 @@ async function run() {
     </ConfirmDialog>
   </BasicPage>
 </template>
+
+<route lang="yaml">
+meta:
+  requires: payments.read
+</route>
