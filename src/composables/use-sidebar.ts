@@ -1,60 +1,40 @@
 import {
-  BadgeHelpIcon,
-  BellDotIcon,
   CreditCardIcon,
-  GlobeIcon,
   LayoutDashboardIcon,
-  ListTodoIcon,
-  PaletteIcon,
-  PictureInPicture2Icon,
-  SettingsIcon,
-  UserIcon,
+  TicketIcon,
   UsersIcon,
-  WrenchIcon,
 } from '@lucide/vue'
 
 import type { NavGroup } from '@/components/app-sidebar/types'
 
+/**
+ * P1 navigation. Entries for later phases (groups, inbox, SMS, fee grid,
+ * audit) are added with their pages, see docs/ADMIN_DESIGN.md section 3.
+ */
 export function useSidebar() {
-  const settingsNavItems = [
-    { title: 'Profile', url: '/settings/', icon: UserIcon },
-    { title: 'Account', url: '/settings/account', icon: WrenchIcon },
-    { title: 'Appearance', url: '/settings/appearance', icon: PaletteIcon },
-    { title: 'Notifications', url: '/settings/notifications', icon: BellDotIcon },
-    { title: 'Display', url: '/settings/display', icon: PictureInPicture2Icon },
-  ]
-
-  const navData = ref<NavGroup[]> ([
+  const navData = ref<NavGroup[]>([
     {
-      title: 'General',
+      title: 'Pilotage',
       items: [
         { title: 'Dashboard', url: '/dashboard', icon: LayoutDashboardIcon },
-        { title: 'Users', url: '/users', icon: UsersIcon },
-        { title: 'Tasks', url: '/tasks', icon: ListTodoIcon },
       ],
     },
     {
-      title: 'Other',
+      title: 'Utilisateurs',
       items: [
-        { title: 'Settings', items: settingsNavItems, icon: SettingsIcon },
-        { title: 'Help Center', url: '/help-center', icon: BadgeHelpIcon },
-        { title: 'Website', url: 'https://www.tallyno.com', icon: GlobeIcon },
+        { title: 'Utilisateurs', url: '/users', icon: UsersIcon },
       ],
     },
-  ])
-
-  const otherPages = ref<NavGroup[]>([
     {
-      title: 'Other',
+      title: 'Finance',
       items: [
-        { title: 'Plans & Pricing', icon: CreditCardIcon, url: '/billing' },
+        { title: 'Paiements', url: '/payments', icon: CreditCardIcon },
+        { title: 'Codes promo', url: '/vouchers', icon: TicketIcon },
       ],
     },
   ])
 
   return {
     navData,
-    otherPages,
-    settingsNavItems,
   }
 }

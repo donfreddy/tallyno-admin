@@ -51,8 +51,7 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       Record<never, never>,
       | '/auth/'
-      | '/auth/otp-request'
-      | '/auth/otp-verify'
+      | '/auth/sign-in'
     >,
     '/auth/': RouteRecordInfo<
       '/auth/',
@@ -61,16 +60,9 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/auth/otp-request': RouteRecordInfo<
-      '/auth/otp-request',
-      '/auth/otp-request',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/auth/otp-verify': RouteRecordInfo<
-      '/auth/otp-verify',
-      '/auth/otp-verify',
+    '/auth/sign-in': RouteRecordInfo<
+      '/auth/sign-in',
+      '/auth/sign-in',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -136,51 +128,9 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/help-center': RouteRecordInfo<
-      '/help-center',
-      '/help-center',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/settings/': RouteRecordInfo<
-      '/settings/',
-      '/settings',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/settings/account': RouteRecordInfo<
-      '/settings/account',
-      '/settings/account',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/settings/appearance': RouteRecordInfo<
-      '/settings/appearance',
-      '/settings/appearance',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/settings/display': RouteRecordInfo<
-      '/settings/display',
-      '/settings/display',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/settings/notifications': RouteRecordInfo<
-      '/settings/notifications',
-      '/settings/notifications',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/tasks/': RouteRecordInfo<
-      '/tasks/',
-      '/tasks',
+    '/payments/': RouteRecordInfo<
+      '/payments/',
+      '/payments',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -188,6 +138,20 @@ declare module 'vue-router/auto-routes' {
     '/users/': RouteRecordInfo<
       '/users/',
       '/users',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/users/[id]': RouteRecordInfo<
+      '/users/[id]',
+      '/users/:id',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '/vouchers/': RouteRecordInfo<
+      '/vouchers/',
+      '/vouchers',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -221,8 +185,7 @@ declare module 'vue-router/auto-routes' {
       routes:
         | '/auth'
         | '/auth/'
-        | '/auth/otp-request'
-        | '/auth/otp-verify'
+        | '/auth/sign-in'
       views:
         | 'default'
     }
@@ -232,15 +195,9 @@ declare module 'vue-router/auto-routes' {
       views:
         | never
     }
-    'src/pages/auth/otp-request.vue': {
+    'src/pages/auth/sign-in.vue': {
       routes:
-        | '/auth/otp-request'
-      views:
-        | never
-    }
-    'src/pages/auth/otp-verify.vue': {
-      routes:
-        | '/auth/otp-verify'
+        | '/auth/sign-in'
       views:
         | never
     }
@@ -298,51 +255,27 @@ declare module 'vue-router/auto-routes' {
       views:
         | never
     }
-    'src/pages/help-center.vue': {
+    'src/pages/payments/index.vue': {
       routes:
-        | '/help-center'
-      views:
-        | never
-    }
-    'src/pages/settings/index.vue': {
-      routes:
-        | '/settings/'
-      views:
-        | never
-    }
-    'src/pages/settings/account.vue': {
-      routes:
-        | '/settings/account'
-      views:
-        | never
-    }
-    'src/pages/settings/appearance.vue': {
-      routes:
-        | '/settings/appearance'
-      views:
-        | never
-    }
-    'src/pages/settings/display.vue': {
-      routes:
-        | '/settings/display'
-      views:
-        | never
-    }
-    'src/pages/settings/notifications.vue': {
-      routes:
-        | '/settings/notifications'
-      views:
-        | never
-    }
-    'src/pages/tasks/index.vue': {
-      routes:
-        | '/tasks/'
+        | '/payments/'
       views:
         | never
     }
     'src/pages/users/index.vue': {
       routes:
         | '/users/'
+      views:
+        | never
+    }
+    'src/pages/users/[id].vue': {
+      routes:
+        | '/users/[id]'
+      views:
+        | never
+    }
+    'src/pages/vouchers/index.vue': {
+      routes:
+        | '/vouchers/'
       views:
         | never
     }

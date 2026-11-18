@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BadgeCheckIcon, BellIcon, ChevronsUpDownIcon, LogOutIcon, UserRoundCogIcon } from '@lucide/vue'
+import { ChevronsUpDownIcon, LogOutIcon } from '@lucide/vue'
 
 import { useSidebar } from '@/components/ui/sidebar'
 
@@ -57,25 +57,9 @@ const { isMobile, open } = useSidebar()
           </UiDropdownMenuLabel>
 
           <UiDropdownMenuSeparator />
-          <UiDropdownMenuGroup>
-            <UiDropdownMenuItem @click="$router.push('/settings/')">
-              <UserRoundCogIcon />
-              Profile
-            </UiDropdownMenuItem>
-            <UiDropdownMenuItem @click="$router.push('/settings/account')">
-              <BadgeCheckIcon />
-              Account
-            </UiDropdownMenuItem>
-            <UiDropdownMenuItem @click="$router.push('/settings/notifications')">
-              <BellIcon />
-              Notifications
-            </UiDropdownMenuItem>
-          </UiDropdownMenuGroup>
-
-          <UiDropdownMenuSeparator />
           <UiDropdownMenuItem @click="logout">
             <LogOutIcon />
-            {{ $t('logout') }}
+            Se déconnecter
           </UiDropdownMenuItem>
         </UiDropdownMenuContent>
       </UiDropdownMenu>

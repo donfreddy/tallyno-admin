@@ -1,50 +1,298 @@
 <script lang="ts" setup>
-import { toast } from 'vue-sonner'
+import type { CountryCode, PeriodDays, TimeseriesMetric } from '@/services/api/stats.api'
 
 import { BasicPage } from '@/components/global-layout'
-import { Button } from '@/components/ui/button'
+import {
+  useFunnelQuery,
+  useMessagesStatsQuery,
+  useOverviewQuery,
+  useTimeseriesQuery,
+  useTontineHealthQuery,
+} from '@/services/api/stats.api'
+import { formatAmount } from '@/utils/format'
 
-import OverviewContent from './components/overview-content.vue'
+import KpiTile from './components/kpi-tile.vue'
+import LineChart from './components/line-chart.vue'
+import StatCard from './components/stat-card.vue'
+import { computeDelta, failureRate, funnelRows, onTimeShare } from './utils/stats'
 
-const tabs = ref([
-  { name: 'Overview', value: 'overview' },
-  { name: 'Analytics', value: 'analytics', disabled: true },
-  { name: 'Reports', value: 'reports', disabled: true },
-  { name: 'Notifications', value: 'notifications', disabled: true },
-])
+const PERIODS = ['7', '30', '90'] as const
+const COUNTRIES: { value: '' | CountryCode, label: string }[] = [
+  { value: '', label: 'Tous les pays' },
+  { value: 'CM', label: 'Cameroun' },
+  { value: 'CI', label: 'Côte d\'Ivoire' },
+  { value: 'SN', label: 'Sénégal' },
+  { value: 'GA', label: 'Gabon' },
+  { value: 'GH', label: 'Ghana' },
+  { value: 'NG', label: 'Nigeria' },
+]
+const METRICS: { value: TimeseriesMetric, label: string }[] = [
+  { value: 'signups', label: 'Inscriptions' },
+  { value: 'groups_created', label: 'Groupes créés' },
+  { value: 'rounds_opened', label: 'Tours ouverts' },
+  { value: 'rounds_settled', label: 'Tours soldés' },
+]
 
-const activeTab = ref(tabs.value[0].value)
+const period = useUrlState<(typeof PERIODS)[number]>('period', '30', PERIODS)
+const country = useUrlState<'' | CountryCode>('country', '', COUNTRIES.map(c => c.value))
+const metric = useUrlState<TimeseriesMetric>('metric', 'signups', METRICS.map(m => m.value))
+
+const params = computed(() => ({
+  period_days: Number(period.value) as PeriodDays,
+  country: country.value || undefined,
+}))
+
+const overview = useOverviewQuery(params)
+const series = useTimeseriesQuery(() => ({ ...params.value, metric: metric.value }))
+const funnel = useFunnelQuery(params)
+const health = useTontineHealthQuery(params)
+const messages = useMessagesStatsQuery(() => ({ period_days: params.value.period_days }))
+
+const funnelData = computed(() => (funnel.data.value ? funnelRows(funnel.data.value.steps, funnel.data.value.cohort_size) : []))
+const settledShare = computed(() => health.data.value
+  ? onTimeShare(health.data.value.rounds_settled_on_time, health.data.value.rounds_settled_with_default)
+  : null)
+const smsFailure = computed(() => messages.data.value ? failureRate(messages.data.value.sent, messages.data.value.failed) : null)
+
+function onMetricChange(event: Event) {
+  metric.value = (event.target as HTMLSelectElement).value as TimeseriesMetric
+}
+function onCountryChange(event: Event) {
+  country.value = (event.target as HTMLSelectElement).value as '' | CountryCode
+}
 </script>
 
 <template>
   <BasicPage
-    title="workspace"
-    description="workspace description"
+    title="Dashboard"
+    description="Ce qui se passe sur la plateforme, sur la période choisie."
     sticky
   >
     <template #actions>
-      <Button
-        @click="() => toast('hello', {
-          position: 'top-center',
-        })"
-      >
-        {{ $t('download') }}
-      </Button>
+      <UiToggleGroup v-model="period" type="single" variant="outline" aria-label="Période">
+        <UiToggleGroupItem v-for="p in PERIODS" :key="p" :value="p" :aria-label="`${p} derniers jours`">
+          {{ p }} j
+        </UiToggleGroupItem>
+      </UiToggleGroup>
+      <UiNativeSelect aria-label="Pays" :model-value="country" @change="onCountryChange">
+        <UiNativeSelectOption v-for="c in COUNTRIES" :key="c.value" :value="c.value">
+          {{ c.label }}
+        </UiNativeSelectOption>
+      </UiNativeSelect>
     </template>
 
-    <UiTabs :default-value="activeTab" class="w-full">
-      <UiTabsList>
-        <UiTabsTrigger
-          v-for="tab in tabs" :key="tab.value"
-          :value="tab.value"
-          :disabled="tab.disabled"
+    <div class="grid gap-4">
+      <p v-if="overview.error.value" class="text-sm text-destructive" role="alert">
+        Les indicateurs ne se chargent pas. Vérifiez que l'API expose bien /admin/stats.
+        <UiButton variant="link" class="h-auto p-0 ml-1" @click="overview.refetch()">
+          Réessayer
+        </UiButton>
+      </p>
+
+      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <KpiTile
+          label="Nouveaux utilisateurs"
+          :value="overview.data.value?.new_users.current"
+          :delta="overview.data.value ? computeDelta(overview.data.value.new_users.current, overview.data.value.new_users.previous) : null"
+          :loading="overview.isLoading.value"
+        />
+        <KpiTile
+          label="Groupes créés"
+          :value="overview.data.value?.groups_created.current"
+          :delta="overview.data.value ? computeDelta(overview.data.value.groups_created.current, overview.data.value.groups_created.previous) : null"
+          :loading="overview.isLoading.value"
+        />
+        <KpiTile
+          label="Utilisateurs actifs"
+          :value="overview.data.value?.active_users.current"
+          hint="Sessions ouvertes vues sur la période"
+          :loading="overview.isLoading.value"
+        />
+        <KpiTile
+          label="Groupes actifs"
+          :value="overview.data.value?.active_groups.current"
+          hint="Avec une activité sur la période"
+          :loading="overview.isLoading.value"
+        />
+        <KpiTile
+          label="Cycles de tontine actifs"
+          :value="overview.data.value?.active_tontine_cycles.current"
+          hint="En cours maintenant"
+          :loading="overview.isLoading.value"
+        />
+        <KpiTile
+          label="Paiements à confirmer"
+          :value="overview.data.value?.pending_payments"
+          hint="Ouvrir la file"
+          to="/payments"
+          :loading="overview.isLoading.value"
+        />
+      </div>
+
+      <div class="grid gap-4 lg:grid-cols-3">
+        <StatCard
+          class="lg:col-span-2"
+          title="Évolution par jour"
+          :loading="series.isLoading.value"
+          :error="series.error.value"
+          @retry="series.refetch()"
         >
-          {{ tab.name }}
-        </UiTabsTrigger>
-      </UiTabsList>
-      <UiTabsContent value="overview" class="space-y-4">
-        <OverviewContent />
-      </UiTabsContent>
-    </UiTabs>
+          <template #action>
+            <UiNativeSelect aria-label="Indicateur" :model-value="metric" @change="onMetricChange">
+              <UiNativeSelectOption v-for="m in METRICS" :key="m.value" :value="m.value">
+                {{ m.label }}
+              </UiNativeSelectOption>
+            </UiNativeSelect>
+          </template>
+          <LineChart
+            v-if="series.data.value"
+            :points="series.data.value.points"
+            :label="METRICS.find(m => m.value === metric)?.label ?? ''"
+          />
+        </StatCard>
+
+        <StatCard
+          title="Activation"
+          :description="`Inscrits des ${period} derniers jours`"
+          :loading="funnel.isLoading.value"
+          :error="funnel.error.value"
+          @retry="funnel.refetch()"
+        >
+          <ul class="grid gap-3">
+            <li v-for="row in funnelData" :key="row.key" class="grid gap-1">
+              <div class="flex items-baseline justify-between text-sm">
+                <span>{{ row.label }}</span>
+                <span class="tabular-nums">{{ row.count.toLocaleString('fr-FR') }} <span class="text-muted-foreground">{{ row.percent }} %</span></span>
+              </div>
+              <UiProgress :model-value="row.percent" class="h-2" :aria-label="`${row.label} : ${row.percent} %`" />
+            </li>
+          </ul>
+          <p class="mt-4 text-xs text-muted-foreground">
+            Combien d'inscrits vont jusqu'à un tour soldé.
+          </p>
+        </StatCard>
+      </div>
+
+      <div class="grid gap-4 lg:grid-cols-3">
+        <StatCard
+          title="Santé des tours"
+          :description="`${period} derniers jours`"
+          :loading="health.isLoading.value"
+          :error="health.error.value"
+          @retry="health.refetch()"
+        >
+          <template v-if="health.data.value">
+            <p v-if="settledShare === null" class="text-sm text-muted-foreground">
+              Aucun tour clôturé sur la période.
+            </p>
+            <template v-else>
+              <div class="text-3xl font-semibold tabular-nums">
+                {{ settledShare }} %
+              </div>
+              <div class="text-sm text-muted-foreground">
+                soldés à temps ({{ health.data.value.rounds_settled_on_time }} sur
+                {{ health.data.value.rounds_settled_on_time + health.data.value.rounds_settled_with_default }})
+              </div>
+            </template>
+            <dl class="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 mt-4 text-sm">
+              <dt>Soldés avec impayés</dt>
+              <dd class="tabular-nums">
+                {{ health.data.value.rounds_settled_with_default }}
+              </dd>
+              <dt>Tours ouverts</dt>
+              <dd class="tabular-nums">
+                {{ health.data.value.open_rounds }}
+              </dd>
+              <dt>Amendes dues</dt>
+              <dd class="tabular-nums">
+                {{ health.data.value.fines_due }}
+              </dd>
+            </dl>
+          </template>
+        </StatCard>
+
+        <StatCard
+          title="Argent suivi, non détenu"
+          description="Tallyno ne touche jamais l'argent des groupes."
+          :loading="health.isLoading.value"
+          :error="health.error.value"
+          @retry="health.refetch()"
+        >
+          <dl v-if="health.data.value" class="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm">
+            <template v-for="v in health.data.value.tracked_volume" :key="`v-${v.currency}`">
+              <dt>Volume des tours ouverts</dt>
+              <dd class="font-medium tabular-nums">
+                {{ formatAmount(v.amount, v.currency) }}
+              </dd>
+            </template>
+            <template v-for="d in health.data.value.active_debts" :key="`d-${d.currency}`">
+              <dt>Dettes de tour actives ({{ d.count }})</dt>
+              <dd class="font-medium tabular-nums">
+                {{ formatAmount(d.amount, d.currency) }}
+              </dd>
+            </template>
+            <template v-if="!health.data.value.tracked_volume.length && !health.data.value.active_debts.length">
+              <dt class="col-span-2 text-muted-foreground">
+                Aucun tour ouvert ni dette active.
+              </dt>
+            </template>
+          </dl>
+        </StatCard>
+
+        <StatCard
+          title="Messages"
+          :description="`SMS sur ${period} jours`"
+          :loading="messages.isLoading.value"
+          :error="messages.error.value"
+          @retry="messages.refetch()"
+        >
+          <dl v-if="messages.data.value" class="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm">
+            <dt>Envoyés</dt>
+            <dd class="font-medium tabular-nums">
+              {{ messages.data.value.sent.toLocaleString('fr-FR') }}
+            </dd>
+            <dt>Segments facturés</dt>
+            <dd class="tabular-nums">
+              {{ messages.data.value.segments.toLocaleString('fr-FR') }}
+            </dd>
+            <dt>Échecs</dt>
+            <dd class="tabular-nums">
+              {{ messages.data.value.failed }}
+              <span v-if="smsFailure !== null" class="text-muted-foreground">({{ smsFailure }} %)</span>
+            </dd>
+            <dt>En attente</dt>
+            <dd class="tabular-nums">
+              {{ messages.data.value.pending }}
+            </dd>
+          </dl>
+          <p class="mt-4 text-xs text-muted-foreground">
+            Le coût en XAF n'est pas suivi côté API.
+          </p>
+        </StatCard>
+      </div>
+
+      <StatCard
+        title="Revenus Pass"
+        :description="`${period} derniers jours`"
+        :loading="overview.isLoading.value"
+        :error="overview.error.value"
+        @retry="overview.refetch()"
+      >
+        <template v-if="overview.data.value">
+          <p v-if="!overview.data.value.pricing_enforced" class="mb-3 text-sm text-muted-foreground">
+            Tarification désactivée sur la plateforme (FEATURE_PRICING). Les montants ci-dessous viennent de paiements manuels éventuels, datés de leur dernière mise à jour.
+          </p>
+          <ul v-if="overview.data.value.revenue.length" class="grid gap-1 text-sm">
+            <li v-for="r in overview.data.value.revenue" :key="r.currency" class="flex justify-between">
+              <span>{{ r.count ?? 0 }} paiement(s)</span>
+              <span class="font-medium tabular-nums">{{ formatAmount(r.amount, r.currency) }}</span>
+            </li>
+          </ul>
+          <p v-else class="text-sm text-muted-foreground">
+            Aucun paiement réussi sur la période.
+          </p>
+        </template>
+      </StatCard>
+    </div>
   </BasicPage>
 </template>

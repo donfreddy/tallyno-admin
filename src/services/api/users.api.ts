@@ -1,0 +1,140 @@
+import type { MaybeRefOrGetter } from 'vue'
+
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+
+import { ADMIN_REASON_HEADER, toHeaderValue } from '@/utils/admin-reason'
+
+import type { PaginationMeta } from '../types/response.type'
+import type { CountryCode } from './stats.api'
+
+import { http } from '../http'
+
+export type UserPlan = 'FREE' | 'PRO'
+export type UserSort = 'created_at:desc' | 'created_at:asc' | 'last_seen:desc'
+
+/** Item of GET /admin/users. Phones are masked by the API; a deleted account has no name and no phone. */
+export interface AdminUserListItem {
+  id: string
+  name: string | null
+  phone_masked: string | null
+  country_code: CountryCode | null
+  plan: UserPlan
+  groups_count: number
+  created_at: string
+  last_seen_at: string | null
+  deleted_at: string | null
+}
+
+export interface UsersQuery {
+  q?: string
+  country?: CountryCode
+  plan?: UserPlan
+  deleted?: boolean
+  sort: UserSort
+  page: number
+  page_size: number
+}
+
+export interface UsersPage {
+  items: AdminUserListItem[]
+  pagination: PaginationMeta | undefined
+}
+
+export interface AdminUserDetail {
+  id: string
+  name: string | null
+  phone_masked: string | null
+  country_code: CountryCode | null
+  preferred_language: string
+  created_at: string
+  deleted_at: string | null
+  referral_code: string | null
+  referred_by: { id: string, name: string | null } | null
+  subscription: { plan: UserPlan, status: string, expires_at: string | null } | null
+  phones: {
+    number_masked: string | null
+    is_primary: boolean
+    is_mobile_money: boolean
+    provider: string | null
+    is_default_payment: boolean
+  }[]
+  counters: { groups_count: number, organized_tontines: number, active_sessions: number }
+}
+
+export interface UserGroupMembership {
+  group_id: string
+  group_name: string
+  group_type: 'SPLIT_BILL' | 'TONTINE'
+  role: 'ADMIN' | 'MEMBER'
+  tontine_role: 'PRESIDENT' | 'TREASURER' | 'MEMBER' | null
+  tontine_member_status: 'ACTIVE' | 'BANNED' | 'LEFT' | null
+  joined_at: string
+  is_archived: boolean
+}
+
+export interface UserSession {
+  id: string
+  device_name: string | null
+  kind: 'USER' | 'ADMIN'
+  created_at: string
+  last_used_at: string
+  expires_at: string | null
+}
+
+const USERS_KEY = ['admin', 'users'] as const
+
+export function useUsersQuery(params: MaybeRefOrGetter<UsersQuery>) {
+  return useQuery({
+    queryKey: computed(() => [...USERS_KEY, 'list', toValue(params)]),
+    queryFn: async (): Promise<UsersPage> => {
+      const { data, meta } = await http.get<AdminUserListItem[]>('/admin/users', toValue(params))
+      return { items: data, pagination: meta?.pagination }
+    },
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useUserQuery(id: MaybeRefOrGetter<string>) {
+  return useQuery({
+    queryKey: computed(() => [...USERS_KEY, 'detail', toValue(id)]),
+    queryFn: async () => (await http.get<AdminUserDetail>(`/admin/users/${toValue(id)}`)).data,
+  })
+}
+
+export function useUserGroupsQuery(id: MaybeRefOrGetter<string>) {
+  return useQuery({
+    queryKey: computed(() => [...USERS_KEY, 'groups', toValue(id)]),
+    queryFn: async () => (await http.get<{ items: UserGroupMembership[] }>(`/admin/users/${toValue(id)}/groups`)).data.items,
+  })
+}
+
+export function useUserSessionsQuery(id: MaybeRefOrGetter<string>) {
+  return useQuery({
+    queryKey: computed(() => [...USERS_KEY, 'sessions', toValue(id)]),
+    queryFn: async () => (await http.get<{ items: UserSession[] }>(`/admin/users/${toValue(id)}/sessions`)).data.items,
+    // Sessions end at any moment (logout, expiry): never serve them from cache.
+    staleTime: 0,
+  })
+}
+
+export function useRevokeSession(userId: MaybeRefOrGetter<string>) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ sessionId, reason }: { sessionId: string, reason?: string }) => {
+      const headers = reason ? { [ADMIN_REASON_HEADER]: toHeaderValue(reason) } : undefined
+      await http.request<void>(`/admin/users/${toValue(userId)}/sessions/${sessionId}`, { method: 'DELETE', headers })
+    },
+    // Also on error: a 404 means the session is already gone, the list must catch up.
+    onSettled: () => client.invalidateQueries({ queryKey: [...USERS_KEY, 'sessions', toValue(userId)] }),
+  })
+}
+
+/** Returns the full primary phone. The reason is mandatory and stored in the audit log. */
+export function useRevealPhone(userId: MaybeRefOrGetter<string>) {
+  return useMutation({
+    mutationFn: async ({ reason }: { reason: string }) =>
+      (await http.post<{ phone: string }>(`/admin/users/${toValue(userId)}/reveal-phone`, undefined, {
+        [ADMIN_REASON_HEADER]: toHeaderValue(reason),
+      })).data.phone,
+  })
+}
