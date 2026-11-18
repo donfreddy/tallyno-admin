@@ -128,9 +128,51 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/groups/': RouteRecordInfo<
+      '/groups/',
+      '/groups',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/groups/[id]/': RouteRecordInfo<
+      '/groups/[id]/',
+      '/groups/:id',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '/groups/[id]/cycles/[cycleId]': RouteRecordInfo<
+      '/groups/[id]/cycles/[cycleId]',
+      '/groups/:id/cycles/:cycleId',
+      { id: ParamValue<true>, cycleId: ParamValue<true> },
+      { id: ParamValue<false>, cycleId: ParamValue<false> },
+      | never
+    >,
+    '/inbox/': RouteRecordInfo<
+      '/inbox/',
+      '/inbox',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/payments/': RouteRecordInfo<
       '/payments/',
       '/payments',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/referral/': RouteRecordInfo<
+      '/referral/',
+      '/referral',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/sms/': RouteRecordInfo<
+      '/sms/',
+      '/sms',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -255,9 +297,45 @@ declare module 'vue-router/auto-routes' {
       views:
         | never
     }
+    'src/pages/groups/index.vue': {
+      routes:
+        | '/groups/'
+      views:
+        | never
+    }
+    'src/pages/groups/[id]/index.vue': {
+      routes:
+        | '/groups/[id]/'
+      views:
+        | never
+    }
+    'src/pages/groups/[id]/cycles/[cycleId].vue': {
+      routes:
+        | '/groups/[id]/cycles/[cycleId]'
+      views:
+        | never
+    }
+    'src/pages/inbox/index.vue': {
+      routes:
+        | '/inbox/'
+      views:
+        | never
+    }
     'src/pages/payments/index.vue': {
       routes:
         | '/payments/'
+      views:
+        | never
+    }
+    'src/pages/referral/index.vue': {
+      routes:
+        | '/referral/'
+      views:
+        | never
+    }
+    'src/pages/sms/index.vue': {
+      routes:
+        | '/sms/'
       views:
         | never
     }
