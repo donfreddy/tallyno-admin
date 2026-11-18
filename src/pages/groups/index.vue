@@ -229,3 +229,8 @@ const errorText = computed(() => {
     </UiCard>
   </BasicPage>
 </template>
+
+<route lang="yaml">
+meta:
+  requires: groups.read
+</route>

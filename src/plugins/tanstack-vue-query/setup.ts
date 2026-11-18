@@ -15,12 +15,12 @@ export function shouldRetry(failureCount: number, error: unknown): boolean {
 }
 
 /**
- * A 403 on a request that carried a token means this session is not (or no longer) an admin:
- * end it instead of leaving a usable shell full of error rows.
- * Revisit when admin roles exist, a per-permission 403 must not log anyone out.
+ * A 403 from GET /admin/me means this session is not (or no longer) an admin: end it instead
+ * of leaving a usable shell full of error rows. Any other 403 is a missing permission of a
+ * valid admin (roles): it is shown where it happens and must not log anyone out.
  */
 function onApiError(error: unknown) {
-  if (error instanceof ApiError && error.status === 403 && useAuthStore(pinia).token) {
+  if (error instanceof ApiError && error.status === 403 && error.path === '/admin/me' && useAuthStore(pinia).token) {
     void import('@/services/session').then(({ endSession }) => endSession('forbidden'))
   }
 }

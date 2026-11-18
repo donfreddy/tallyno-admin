@@ -289,3 +289,8 @@ function messageOf(e: unknown) {
     </UiTabs>
   </BasicPage>
 </template>
+
+<route lang="yaml">
+meta:
+  requires: comms.read
+</route>

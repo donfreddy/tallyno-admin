@@ -45,6 +45,20 @@ declare module 'vue-router/auto-routes' {
       { path: ParamValue<false> },
       | never
     >,
+    '/admins/': RouteRecordInfo<
+      '/admins/',
+      '/admins',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/audit/': RouteRecordInfo<
+      '/audit/',
+      '/audit',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/auth': RouteRecordInfo<
       '/auth',
       '/auth',
@@ -128,6 +142,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/fee-grids/': RouteRecordInfo<
+      '/fee-grids/',
+      '/fee-grids',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/groups/': RouteRecordInfo<
       '/groups/',
       '/groups',
@@ -159,6 +180,13 @@ declare module 'vue-router/auto-routes' {
     '/payments/': RouteRecordInfo<
       '/payments/',
       '/payments',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/platform/': RouteRecordInfo<
+      '/platform/',
+      '/platform',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -220,6 +248,18 @@ declare module 'vue-router/auto-routes' {
     'src/pages/[...path].vue': {
       routes:
         | '/[...path]'
+      views:
+        | never
+    }
+    'src/pages/admins/index.vue': {
+      routes:
+        | '/admins/'
+      views:
+        | never
+    }
+    'src/pages/audit/index.vue': {
+      routes:
+        | '/audit/'
       views:
         | never
     }
@@ -297,6 +337,12 @@ declare module 'vue-router/auto-routes' {
       views:
         | never
     }
+    'src/pages/fee-grids/index.vue': {
+      routes:
+        | '/fee-grids/'
+      views:
+        | never
+    }
     'src/pages/groups/index.vue': {
       routes:
         | '/groups/'
@@ -324,6 +370,12 @@ declare module 'vue-router/auto-routes' {
     'src/pages/payments/index.vue': {
       routes:
         | '/payments/'
+      views:
+        | never
+    }
+    'src/pages/platform/index.vue': {
+      routes:
+        | '/platform/'
       views:
         | never
     }

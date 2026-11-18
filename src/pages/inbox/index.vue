@@ -132,3 +132,8 @@ const errorText = computed(() => {
     </div>
   </BasicPage>
 </template>
+
+<route lang="yaml">
+meta:
+  requires: inbox.read
+</route>

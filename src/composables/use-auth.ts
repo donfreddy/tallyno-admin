@@ -46,7 +46,7 @@ export function useAuth() {
     queryClient.clear()
     authStore.setSession(session.token, phone)
     try {
-      await assertAdmin()
+      authStore.setIdentity(await assertAdmin())
     }
     catch (error) {
       // Not an admin: end the session we just opened so it does not linger.

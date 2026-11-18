@@ -6,6 +6,9 @@
 // biome-ignore lint: disable
 export {}
 declare global {
+  const ADMIN_PERMISSIONS: typeof import('../constants/permissions').ADMIN_PERMISSIONS
+  const ADMIN_ROLE_HINTS: typeof import('../constants/permissions').ADMIN_ROLE_HINTS
+  const ADMIN_ROLE_LABELS: typeof import('../constants/permissions').ADMIN_ROLE_LABELS
   const API_BASE_URL: typeof import('../constants/app-config').API_BASE_URL
   const API_TIMEOUT: typeof import('../constants/app-config').API_TIMEOUT
   const CONTENT_LAYOUTS: typeof import('../constants/themes').CONTENT_LAYOUTS
@@ -101,6 +104,9 @@ declare global {
   // @ts-ignore
   export type { Component, Slot, Slots, ComponentPublicInstance, ComputedRef, DirectiveBinding, ExtractDefaultPropTypes, ExtractPropTypes, ExtractPublicPropTypes, InjectionKey, PropType, Ref, ShallowRef, MaybeRef, MaybeRefOrGetter, VNode, WritableComputedRef } from 'vue'
   import('vue')
+  // @ts-ignore
+  export type { AdminPermission, AdminRole } from '../constants/permissions'
+  import('../constants/permissions')
   // @ts-ignore
   export type { Theme, Radius, ContentLayout } from '../constants/themes'
   import('../constants/themes')

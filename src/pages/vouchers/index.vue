@@ -14,6 +14,7 @@ import VoucherForm from './components/voucher-form.vue'
 import VoucherPreview from './components/voucher-preview.vue'
 import { describeDiscount, isExpired, targetLabel } from './utils/describe'
 
+const auth = useAuthStore()
 const { data: vouchers, isLoading, error, refetch } = useVouchersQuery()
 const { mutateAsync: update } = useUpdateVoucher()
 const { mutateAsync: remove, isPending: isDeleting } = useDeleteVoucher()
@@ -65,7 +66,7 @@ async function confirmDelete() {
     sticky
   >
     <template #actions>
-      <UiButton @click="creating = true">
+      <UiButton v-if="auth.can('vouchers.write')" @click="creating = true">
         <PlusIcon />Nouveau code
       </UiButton>
     </template>
@@ -123,12 +124,13 @@ async function confirmDelete() {
                 <UiTableCell>
                   <UiSwitch
                     :aria-label="`Activer ${v.code}`"
+                    :disabled="!auth.can('vouchers.write')"
                     :model-value="v.is_active"
                     @update:model-value="toggleActive(v, $event)"
                   />
                 </UiTableCell>
                 <UiTableCell class="text-right">
-                  <UiButton variant="ghost" size="icon" :aria-label="`Supprimer ${v.code}`" @click="toDelete = v">
+                  <UiButton v-if="auth.can('vouchers.write')" variant="ghost" size="icon" :aria-label="`Supprimer ${v.code}`" @click="toDelete = v">
                     <Trash2Icon />
                   </UiButton>
                 </UiTableCell>
@@ -138,7 +140,7 @@ async function confirmDelete() {
         </UiCardContent>
       </UiCard>
 
-      <VoucherPreview />
+      <VoucherPreview v-if="auth.can('vouchers.write')" />
     </div>
 
     <UiSheet v-model:open="creating">
@@ -170,3 +172,8 @@ async function confirmDelete() {
     </ConfirmDialog>
   </BasicPage>
 </template>
+
+<route lang="yaml">
+meta:
+  requires: vouchers.read
+</route>

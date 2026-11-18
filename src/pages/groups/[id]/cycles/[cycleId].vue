@@ -17,6 +17,7 @@ const route = useRoute('/groups/[id]/cycles/[cycleId]')
 const groupId = computed(() => route.params.id)
 const cycleId = computed(() => route.params.cycleId)
 
+const auth = useAuthStore()
 const { data: cycle, isLoading, error } = useCycleQuery(groupId, cycleId)
 // Amounts are in the group's currency (not always XAF).
 const { data: group } = useGroupQuery(groupId)
@@ -227,7 +228,10 @@ const errorText = computed(() => {
             <UiCardDescription>Paiements, dettes et amendes par membre.</UiCardDescription>
           </UiCardHeader>
           <UiCardContent class="grid gap-3">
-            <div v-if="!members">
+            <p v-if="!auth.can('groups.sensitive')" class="text-sm text-muted-foreground">
+              Votre rôle ne donne pas accès au détail par membre.
+            </p>
+            <div v-else-if="!members">
               <UiButton variant="outline" @click="reasonOpen = true">
                 Voir le détail par membre (motif requis)
               </UiButton>
@@ -288,3 +292,8 @@ const errorText = computed(() => {
     </div>
   </BasicPage>
 </template>
+
+<route lang="yaml">
+meta:
+  requires: groups.read
+</route>

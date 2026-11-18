@@ -2,6 +2,8 @@ import type { MaybeRefOrGetter } from 'vue'
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 
+import type { AdminRole } from '@/constants/permissions'
+
 import { ADMIN_REASON_HEADER, toHeaderValue } from '@/utils/admin-reason'
 
 import type { PaginationMeta } from '../types/response.type'
@@ -23,6 +25,7 @@ export interface AdminUserListItem {
   created_at: string
   last_seen_at: string | null
   deleted_at: string | null
+  suspended_at?: string | null
 }
 
 export interface UsersQuery {
@@ -48,6 +51,10 @@ export interface AdminUserDetail {
   preferred_language: string
   created_at: string
   deleted_at: string | null
+  /** Set while the account is suspended: sign-in is refused and sessions were closed. */
+  suspended_at?: string | null
+  /** Admin role granted to this user, if any. */
+  admin_role?: AdminRole | null
   referral_code: string | null
   referred_by: { id: string, name: string | null } | null
   subscription: { plan: UserPlan, status: string, expires_at: string | null } | null
@@ -136,5 +143,28 @@ export function useRevealPhone(userId: MaybeRefOrGetter<string>) {
       (await http.post<{ phone: string }>(`/admin/users/${toValue(userId)}/reveal-phone`, undefined, {
         [ADMIN_REASON_HEADER]: toHeaderValue(reason),
       })).data.phone,
+  })
+}
+
+function reasonHeaders(reason: string) {
+  return { [ADMIN_REASON_HEADER]: toHeaderValue(reason) }
+}
+
+/** Blocks sign-in and closes every session of the account. Nothing else changes (groups, ledger). */
+export function useSuspendUser(userId: MaybeRefOrGetter<string>) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ reason }: { reason: string }) =>
+      (await http.post<{ id: string, suspended_at: string }>(`/admin/users/${toValue(userId)}/suspend`, undefined, reasonHeaders(reason))).data,
+    onSuccess: () => client.invalidateQueries({ queryKey: USERS_KEY }),
+  })
+}
+
+export function useUnsuspendUser(userId: MaybeRefOrGetter<string>) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ reason }: { reason: string }) =>
+      (await http.post<{ id: string, suspended_at: null }>(`/admin/users/${toValue(userId)}/unsuspend`, undefined, reasonHeaders(reason))).data,
+    onSuccess: () => client.invalidateQueries({ queryKey: USERS_KEY }),
   })
 }

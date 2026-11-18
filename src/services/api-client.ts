@@ -8,13 +8,16 @@ export class ApiError extends Error {
   readonly status: number
   readonly code: string
   readonly details?: unknown
+  /** API path of the request that failed (without the base URL). */
+  readonly path?: string
 
-  constructor(status: number, code: string, message: string, details?: unknown) {
+  constructor(status: number, code: string, message: string, details?: unknown, path?: string) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.code = code
     this.details = details
+    this.path = path
   }
 }
 
@@ -57,21 +60,21 @@ export function fallbackMessage(status: number): string {
 }
 
 /** Maps anything thrown by ofetch to an ApiError carrying the API's own code and message. */
-export function toApiError(error: unknown): ApiError {
+export function toApiError(error: unknown, path?: string): ApiError {
   if (error instanceof ApiError) {
     return error
   }
   const fetchError = error as { response?: { status: number }, data?: unknown, message?: string }
   const status = fetchError.response?.status
   if (status === undefined) {
-    return new ApiError(0, 'NETWORK_ERROR', 'Impossible de joindre le serveur.')
+    return new ApiError(0, 'NETWORK_ERROR', 'Impossible de joindre le serveur.', undefined, path)
   }
   if (isErrorEnvelope(fetchError.data)) {
     const { code, message, details } = fetchError.data.error
-    return new ApiError(status, code, message, details)
+    return new ApiError(status, code, message, details, path)
   }
   // Not an envelope (an unhandled server error, a proxy page): never show ofetch's text, it carries the full URL.
-  return new ApiError(status, 'HTTP_ERROR', fallbackMessage(status))
+  return new ApiError(status, 'HTTP_ERROR', fallbackMessage(status), undefined, path)
 }
 
 export function createApiClient(options: ApiClientOptions) {
@@ -101,7 +104,7 @@ export function createApiClient(options: ApiClientOptions) {
       return { data: body?.data as T, meta: body?.meta }
     }
     catch (error) {
-      const apiError = toApiError(error)
+      const apiError = toApiError(error, path)
       if (apiError.status === 401 && token) {
         options.onUnauthorized()
       }

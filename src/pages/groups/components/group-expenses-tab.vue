@@ -11,6 +11,7 @@ import { useExpensesSummaryQuery, useGroupExpensesRead } from '@/services/api/gr
 import { formatAmount, formatDateTime } from '@/utils/format'
 
 const props = defineProps<{ groupId: string }>()
+const auth = useAuthStore()
 
 const STATUS_LABELS = { OPEN: 'Ouvertes', LOCKED: 'Verrouillées', CANCELLED: 'Annulées' } as const
 
@@ -105,7 +106,10 @@ watch(() => props.groupId, () => {
         <UiCardDescription>Les lignes de dépenses nomment des personnes. L'accès demande un motif et est tracé.</UiCardDescription>
       </UiCardHeader>
       <UiCardContent class="grid gap-3">
-        <div v-if="!rows">
+        <p v-if="!auth.can('groups.sensitive')" class="text-sm text-muted-foreground">
+          Votre rôle ne donne pas accès aux lignes de dépenses.
+        </p>
+        <div v-else-if="!rows">
           <UiButton variant="outline" @click="reasonOpen = true">
             Voir les dépenses (motif requis)
           </UiButton>

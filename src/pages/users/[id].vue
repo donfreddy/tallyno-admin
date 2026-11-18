@@ -1,10 +1,16 @@
 <script setup lang="ts">
 import { ArrowLeftIcon } from '@lucide/vue'
+import { toast } from 'vue-sonner'
+
+import type { AdminRole } from '@/constants/permissions'
 
 import { BasicPage } from '@/components/global-layout'
+import ReasonDialog from '@/components/reason-dialog.vue'
+import { ADMIN_ROLE_LABELS } from '@/constants/permissions'
 import { ApiError } from '@/services/api-client'
-import { useUserQuery } from '@/services/api/users.api'
-import { formatDate } from '@/utils/format'
+import { useRevokeAdminRole, useSetAdminRole } from '@/services/api/admins.api'
+import { useSuspendUser, useUnsuspendUser, useUserQuery } from '@/services/api/users.api'
+import { formatDate, formatDateTime } from '@/utils/format'
 
 import RevealPhoneDialog from './components/reveal-phone-dialog.vue'
 import UserGroupsTab from './components/user-groups-tab.vue'
@@ -18,8 +24,87 @@ const TABS = ['overview', 'groups', 'devices', 'payments', 'journal'] as const
 const route = useRoute('/users/[id]')
 const userId = computed(() => route.params.id)
 const tab = useUrlState<(typeof TABS)[number]>('tab', 'overview', TABS)
+const auth = useAuthStore()
+
+// A tab the admin has no permission for is never offered: a typed URL falls back to the overview.
+const tabAllowed = (t: (typeof TABS)[number]) => (t === 'payments' ? auth.can('payments.read') : t === 'journal' ? auth.can('audit.read') : true)
+watch(tab, (value) => {
+  if (!tabAllowed(value)) {
+    tab.value = 'overview'
+  }
+}, { immediate: true })
 
 const { data: user, isLoading, error } = useUserQuery(userId)
+
+const { mutateAsync: suspend, isPending: suspending } = useSuspendUser(userId)
+const { mutateAsync: unsuspend, isPending: unsuspending } = useUnsuspendUser(userId)
+const { mutateAsync: setRole, isPending: settingRole } = useSetAdminRole()
+const { mutateAsync: revokeRole, isPending: revokingRole } = useRevokeAdminRole()
+
+const suspendOpen = ref(false)
+const roleChoice = ref<AdminRole>('SUPPORT')
+const roles = Object.keys(ADMIN_ROLE_LABELS) as AdminRole[]
+
+function messageOf(e: unknown, fallback: string) {
+  return e instanceof ApiError ? e.message : fallback
+}
+
+async function toggleSuspension(reason: string) {
+  const suspended = Boolean(user.value?.suspended_at)
+  try {
+    if (suspended) {
+      await unsuspend({ reason })
+      toast.success('Suspension levée.')
+    }
+    else {
+      await suspend({ reason })
+      toast.success('Compte suspendu. Ses appareils sont déconnectés.')
+    }
+  }
+  catch (e) {
+    toast.error(messageOf(e, 'Action impossible.'))
+  }
+}
+
+// Granting, changing or removing a role asks for a reason first (audited by the API).
+const roleAction = ref<'grant' | 'remove' | null>(null)
+const roleDialogOpen = computed({
+  get: () => roleAction.value !== null,
+  set: (open) => {
+    if (!open) {
+      roleAction.value = null
+    }
+  },
+})
+
+async function confirmRole(reason: string) {
+  if (roleAction.value === 'grant') {
+    await grantRole(reason)
+  }
+  else if (roleAction.value === 'remove') {
+    await removeRole(reason)
+  }
+}
+
+async function grantRole(reason: string) {
+  try {
+    await setRole({ userId: userId.value, role: roleChoice.value, reason })
+    toast.success('Rôle enregistré.')
+  }
+  catch (e) {
+    toast.error(messageOf(e, 'Enregistrement impossible.'))
+  }
+}
+
+async function removeRole(reason: string) {
+  try {
+    await revokeRole({ userId: userId.value, reason })
+    toast.success('Accès retiré.')
+  }
+  catch (e) {
+    toast.error(messageOf(e, 'Retrait impossible.'))
+  }
+}
 
 // The full number lives only in this component: it disappears when the page is left.
 const revealedPhone = ref<string | null>(null)
@@ -49,8 +134,15 @@ const errorText = computed(() => {
           <ArrowLeftIcon />Utilisateurs
         </RouterLink>
       </UiButton>
-      <UiButton v-if="user && !user.deleted_at && !revealedPhone" @click="revealOpen = true">
+      <UiButton v-if="user && !user.deleted_at && !revealedPhone && auth.can('users.reveal')" @click="revealOpen = true">
         Voir le numéro complet
+      </UiButton>
+      <UiButton
+        v-if="user && !user.deleted_at && auth.can('users.suspend') && (user.suspended_at || !user.admin_role)"
+        :variant="user.suspended_at ? 'default' : 'destructive'"
+        @click="suspendOpen = true"
+      >
+        {{ user.suspended_at ? 'Lever la suspension' : 'Suspendre le compte' }}
       </UiButton>
     </template>
 
@@ -65,6 +157,12 @@ const errorText = computed(() => {
       <div class="flex flex-wrap items-center gap-3 mb-4 text-sm">
         <UiBadge v-if="user.deleted_at" variant="destructive">
           Compte supprimé
+        </UiBadge>
+        <UiBadge v-if="user.suspended_at" variant="destructive">
+          Suspendu depuis le {{ formatDateTime(user.suspended_at) }}
+        </UiBadge>
+        <UiBadge v-if="user.admin_role" variant="outline">
+          {{ ADMIN_ROLE_LABELS[user.admin_role] }}
         </UiBadge>
         <UiBadge v-else :variant="user.subscription?.plan === 'PRO' ? 'default' : 'secondary'">
           {{ user.subscription?.plan ?? 'FREE' }}
@@ -84,10 +182,10 @@ const errorText = computed(() => {
           <UiTabsTrigger value="devices">
             Appareils ({{ user.counters.active_sessions }})
           </UiTabsTrigger>
-          <UiTabsTrigger value="payments">
+          <UiTabsTrigger v-if="auth.can('payments.read')" value="payments">
             Paiements
           </UiTabsTrigger>
-          <UiTabsTrigger value="journal">
+          <UiTabsTrigger v-if="auth.can('audit.read')" value="journal">
             Journal
           </UiTabsTrigger>
         </UiTabsList>
@@ -149,6 +247,36 @@ const errorText = computed(() => {
               </UiCardContent>
             </UiCard>
           </div>
+
+          <UiCard v-if="auth.can('admins.manage') && !user.deleted_at" class="mt-4">
+            <UiCardHeader>
+              <UiCardTitle class="text-base">
+                Accès à l'administration
+              </UiCardTitle>
+              <UiCardDescription>
+                {{ user.admin_role ? `Rôle actuel : ${ADMIN_ROLE_LABELS[user.admin_role]}.` : 'Ce compte n\'a aucun accès à l\'administration.' }}
+                Un administrateur de la configuration de l'API ne peut pas être modifié ici.
+              </UiCardDescription>
+            </UiCardHeader>
+            <UiCardContent class="flex flex-wrap items-end gap-3">
+              <div class="grid gap-1">
+                <UiLabel for="role-choice">
+                  Rôle
+                </UiLabel>
+                <UiNativeSelect id="role-choice" :model-value="roleChoice" @change="roleChoice = ($event.target as HTMLSelectElement).value as AdminRole">
+                  <UiNativeSelectOption v-for="r in roles" :key="r" :value="r">
+                    {{ ADMIN_ROLE_LABELS[r] }}
+                  </UiNativeSelectOption>
+                </UiNativeSelect>
+              </div>
+              <UiButton :disabled="settingRole || Boolean(user.suspended_at)" @click="roleAction = 'grant'">
+                {{ user.admin_role ? 'Changer le rôle' : 'Donner l\'accès' }}
+              </UiButton>
+              <UiButton v-if="user.admin_role" variant="outline" :disabled="revokingRole" @click="roleAction = 'remove'">
+                Retirer l'accès
+              </UiButton>
+            </UiCardContent>
+          </UiCard>
         </UiTabsContent>
 
         <UiTabsContent value="groups">
@@ -157,15 +285,40 @@ const errorText = computed(() => {
         <UiTabsContent value="devices">
           <UserSessionsTab :user-id="user.id" />
         </UiTabsContent>
-        <UiTabsContent value="payments">
+        <UiTabsContent v-if="auth.can('payments.read')" value="payments">
           <UserPaymentsTab :user-id="user.id" />
         </UiTabsContent>
-        <UiTabsContent value="journal">
+        <UiTabsContent v-if="auth.can('audit.read')" value="journal">
           <UserJournalTab :user-id="user.id" />
         </UiTabsContent>
       </UiTabs>
 
       <RevealPhoneDialog v-model:open="revealOpen" :user-id="user.id" @revealed="revealedPhone = $event" />
+      <ReasonDialog
+        v-model:open="roleDialogOpen"
+        :title="roleAction === 'remove' ? 'Retirer l\'accès à l\'administration ?' : 'Enregistrer ce rôle ?'"
+        :description="roleAction === 'remove'
+          ? 'Il perd son rôle et ses sessions d\'administration sont fermées. Action enregistrée dans le journal d\'audit.'
+          : 'Un rôle d\'administration donne accès à des données personnelles. Action enregistrée dans le journal d\'audit.'"
+        :confirm-text="roleAction === 'remove' ? 'Retirer l\'accès' : 'Enregistrer'"
+        :loading="settingRole || revokingRole"
+        @confirm="confirmRole"
+      />
+      <ReasonDialog
+        v-model:open="suspendOpen"
+        :title="user.suspended_at ? 'Lever la suspension ?' : 'Suspendre ce compte ?'"
+        :description="user.suspended_at
+          ? 'La personne pourra se reconnecter par code SMS. Action enregistrée dans le journal d\'audit.'
+          : 'La connexion est refusée et tous ses appareils sont déconnectés. Ses groupes et son historique ne changent pas. Action enregistrée dans le journal d\'audit.'"
+        :confirm-text="user.suspended_at ? 'Lever la suspension' : 'Suspendre'"
+        :loading="suspending || unsuspending"
+        @confirm="toggleSuspension"
+      />
     </template>
   </BasicPage>
 </template>
+
+<route lang="yaml">
+meta:
+  requires: users.read
+</route>

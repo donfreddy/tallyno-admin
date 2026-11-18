@@ -161,3 +161,8 @@ function messageOf(e: unknown) {
     </div>
   </BasicPage>
 </template>
+
+<route lang="yaml">
+meta:
+  requires: referral.read
+</route>

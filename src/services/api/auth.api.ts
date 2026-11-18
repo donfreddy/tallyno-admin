@@ -1,3 +1,5 @@
+import type { AdminRole } from '@/constants/permissions'
+
 import { ADMIN_DEVICE_NAME, getDeviceId } from '@/utils/device'
 
 import { http } from '../http'
@@ -27,7 +29,11 @@ export async function logout() {
 export interface AdminIdentity {
   id: string
   phone: string
-  role: 'ADMIN'
+  role: AdminRole
+  /** 'env' for the bootstrap numbers of the API configuration, 'db' for a role granted in the admin. */
+  source: 'env' | 'db'
+  permissions: string[]
+  expires_at: string | null
 }
 
 /** Who this session belongs to. 403 when the session is not an admin one. */

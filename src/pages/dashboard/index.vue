@@ -296,3 +296,8 @@ function onCountryChange(event: Event) {
     </div>
   </BasicPage>
 </template>
+
+<route lang="yaml">
+meta:
+  requires: dashboard.read
+</route>
