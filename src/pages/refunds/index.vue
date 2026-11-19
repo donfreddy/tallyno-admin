@@ -13,7 +13,11 @@ import ResolveRefundDialog from './components/resolve-refund-dialog.vue'
 
 const STATUSES: RefundStatus[] = ['OPEN', 'REFUNDED', 'WAIVED']
 const TAB_LABELS: Record<RefundStatus, string> = { OPEN: 'À rembourser', REFUNDED: 'Remboursés', WAIVED: 'Abandonnés' }
-const REASON_LABELS = { DUPLICATE_PASS: 'Pass payé deux fois', OTHER: 'Autre' } as const
+const REASON_LABELS = {
+  DUPLICATE_PASS: 'Pass payé deux fois',
+  PAID_AFTER_EXPIRY: 'Payé après expiration',
+  OTHER: 'Autre',
+} as const
 
 const auth = useAuthStore()
 const status = useUrlState<RefundStatus>('status', 'OPEN', STATUSES)

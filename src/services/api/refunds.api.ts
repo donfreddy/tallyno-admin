@@ -21,7 +21,7 @@ export interface RefundItem {
   amount: number
   currency: string
   provider_ref: string | null
-  reason: 'DUPLICATE_PASS' | 'OTHER'
+  reason: 'DUPLICATE_PASS' | 'PAID_AFTER_EXPIRY' | 'OTHER'
   status: RefundStatus
   resolved_at: string | null
   resolved_by: { id: string, name: string | null } | null
