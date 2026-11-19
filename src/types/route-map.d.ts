@@ -191,9 +191,23 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/profile/': RouteRecordInfo<
+      '/profile/',
+      '/profile',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/referral/': RouteRecordInfo<
       '/referral/',
       '/referral',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/refunds/': RouteRecordInfo<
+      '/refunds/',
+      '/refunds',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -379,9 +393,21 @@ declare module 'vue-router/auto-routes' {
       views:
         | never
     }
+    'src/pages/profile/index.vue': {
+      routes:
+        | '/profile/'
+      views:
+        | never
+    }
     'src/pages/referral/index.vue': {
       routes:
         | '/referral/'
+      views:
+        | never
+    }
+    'src/pages/refunds/index.vue': {
+      routes:
+        | '/refunds/'
       views:
         | never
     }

@@ -16,6 +16,7 @@ declare global {
   const EffectScope: typeof import('vue').EffectScope
   const NOT_ADMIN_MESSAGE: typeof import('../composables/use-auth').NOT_ADMIN_MESSAGE
   const PAGE_SIZES: typeof import('../constants/pagination').PAGE_SIZES
+  const PERMISSION_LABELS: typeof import('../constants/permissions').PERMISSION_LABELS
   const RADIUS: typeof import('../constants/themes').RADIUS
   const RouterPath: typeof import('../constants/route-path').RouterPath
   const THEMES: typeof import('../constants/themes').THEMES
