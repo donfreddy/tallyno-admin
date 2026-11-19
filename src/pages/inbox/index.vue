@@ -20,6 +20,12 @@ const VIEWS: Record<InboxCategoryKey, CategoryView> = {
     to: '/payments',
     linkLabel: 'Ouvrir la file',
   },
+  refunds_to_do: {
+    title: 'Remboursements à faire',
+    empty: 'Aucun remboursement à faire.',
+    to: '/refunds',
+    linkLabel: 'Voir les remboursements',
+  },
   grace_period_subscriptions: {
     title: 'Abonnements en période de grâce',
     empty: 'Aucun abonnement en période de grâce.',

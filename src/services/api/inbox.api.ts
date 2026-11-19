@@ -4,6 +4,7 @@ import { http } from '../http'
 
 export type InboxCategoryKey
   = | 'pending_payments'
+    | 'refunds_to_do'
     | 'grace_period_subscriptions'
     | 'failed_sms_24h'
     | 'failed_notifications_24h'

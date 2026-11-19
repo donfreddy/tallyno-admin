@@ -22,6 +22,8 @@ export interface Voucher {
   recurring: boolean
   recurring_months: number | null
   is_active: boolean
+  /** Redemptions recorded for this code. */
+  used_count?: number
   created_at: string
   updated_at: string
 }

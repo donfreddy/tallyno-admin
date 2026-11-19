@@ -112,7 +112,7 @@ async function confirmDelete() {
                 <UiTableCell>{{ describeDiscount(v) }}</UiTableCell>
                 <UiTableCell>{{ targetLabel(v.target) }}</UiTableCell>
                 <UiTableCell class="text-muted-foreground">
-                  {{ v.max_uses ? `${v.max_uses} usages` : 'Illimité' }}, {{ v.max_per_user }} par personne
+                  {{ v.used_count !== undefined ? `${v.used_count} utilisé(s) sur ` : '' }}{{ v.max_uses ? `${v.max_uses}` : 'illimité' }}, {{ v.max_per_user }} par personne
                 </UiTableCell>
                 <UiTableCell>
                   <UiBadge v-if="isExpired(v.expires_at)" variant="destructive">

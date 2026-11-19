@@ -1,7 +1,9 @@
 import {
+  BadgePercentIcon,
   BookOpenCheckIcon,
   CreditCardIcon,
   GiftIcon,
+  HandCoinsIcon,
   InboxIcon,
   LayersIcon,
   LayoutDashboardIcon,
@@ -9,7 +11,6 @@ import {
   ServerCogIcon,
   ShieldCheckIcon,
   SlidersHorizontalIcon,
-  TicketIcon,
   UsersIcon,
 } from '@lucide/vue'
 
@@ -47,7 +48,8 @@ export function useSidebar() {
       title: 'Finance',
       items: [
         { title: 'Paiements', url: '/payments', icon: CreditCardIcon, requires: 'payments.read' },
-        { title: 'Codes promo', url: '/vouchers', icon: TicketIcon, requires: 'vouchers.read' },
+        { title: 'Remboursements', url: '/refunds', icon: HandCoinsIcon, requires: 'payments.read' },
+        { title: 'Codes promo', url: '/vouchers', icon: BadgePercentIcon, requires: 'vouchers.read' },
         { title: 'Parrainage', url: '/referral', icon: GiftIcon, requires: 'referral.read' },
       ],
     },
