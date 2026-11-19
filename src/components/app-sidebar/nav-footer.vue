@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronsUpDownIcon, LogOutIcon } from '@lucide/vue'
+import { ChevronsUpDownIcon, LogOutIcon, UserRoundCogIcon } from '@lucide/vue'
 
 import { useSidebar } from '@/components/ui/sidebar'
 
@@ -57,6 +57,10 @@ const { isMobile, open } = useSidebar()
           </UiDropdownMenuLabel>
 
           <UiDropdownMenuSeparator />
+          <UiDropdownMenuItem @click="$router.push('/profile')">
+            <UserRoundCogIcon />
+            Mon profil
+          </UiDropdownMenuItem>
           <UiDropdownMenuItem @click="logout">
             <LogOutIcon />
             Se déconnecter

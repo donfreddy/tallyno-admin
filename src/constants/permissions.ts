@@ -41,3 +41,26 @@ export const ADMIN_ROLE_HINTS: Record<AdminRole, string> = {
   SUPPORT: 'Utilisateurs, groupes (y compris le détail sensible), SMS, affichage du numéro et déconnexion d\'appareils.',
   FINANCE: 'Paiements, codes promo, parrainage, grille de frais et statut fondateur des groupes.',
 }
+
+export const PERMISSION_LABELS: Record<AdminPermission, string> = {
+  'dashboard.read': 'Voir le tableau de bord',
+  'inbox.read': 'Voir la boîte « À traiter »',
+  'users.read': 'Consulter les utilisateurs',
+  'users.reveal': 'Afficher un numéro complet',
+  'users.revoke_session': 'Déconnecter un appareil',
+  'users.suspend': 'Suspendre un compte',
+  'groups.read': 'Consulter les groupes',
+  'groups.sensitive': 'Lire le détail sensible d\'un groupe',
+  'groups.write': 'Modifier le statut fondateur',
+  'payments.read': 'Consulter les paiements et remboursements',
+  'payments.write': 'Confirmer, refuser, rouvrir un paiement, traiter un remboursement',
+  'vouchers.read': 'Consulter les codes promo',
+  'vouchers.write': 'Gérer les codes promo',
+  'referral.read': 'Consulter le parrainage',
+  'comms.read': 'Consulter les SMS et notifications',
+  'fees.read': 'Consulter la grille de frais',
+  'fees.write': 'Publier une grille de frais',
+  'platform.read': 'Voir les réglages de la plateforme',
+  'audit.read': 'Lire le journal d\'audit',
+  'admins.manage': 'Gérer les administrateurs',
+}
