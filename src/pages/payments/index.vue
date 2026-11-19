@@ -239,7 +239,7 @@ async function run() {
         <UiLabel for="reopen-reason">
           Motif (obligatoire, enregistré dans le journal d'audit)
         </UiLabel>
-        <UiInput id="reopen-reason" v-model="reason" placeholder="Ex. paiement MoMo reçu, ticket 118" />
+        <UiInput id="reopen-reason" v-model="reason" placeholder="Ex. paiement MoMo reçu, vérifié avec le client" />
       </div>
     </ConfirmDialog>
   </BasicPage>

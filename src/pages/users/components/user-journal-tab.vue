@@ -51,8 +51,8 @@ const pagination = computed(() => data.value?.pagination)
             <UiTableCell class="font-medium">
               {{ auditActionLabel(entry.action) }}
             </UiTableCell>
-            <UiTableCell class="font-mono text-xs">
-              {{ shortId(entry.admin_user_id) }}
+            <UiTableCell class="whitespace-nowrap">
+              {{ entry.admin?.name ?? shortId(entry.admin_user_id) }}
             </UiTableCell>
             <UiTableCell>{{ entry.reason ?? '' }}</UiTableCell>
           </UiTableRow>

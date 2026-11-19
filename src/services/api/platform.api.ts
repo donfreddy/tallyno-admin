@@ -12,6 +12,8 @@ export interface PlatformInfo {
   free_max_tontine_or_collect: number
   admin_session_ttl_hours: number
   api_version?: string
+  /** Version policy of the mobile app (null when not configured): below min the app must update. */
+  app_versions?: { android: { min: string | null, latest: string | null }, ios: { min: string | null, latest: string | null } }
 }
 
 export function usePlatformQuery() {

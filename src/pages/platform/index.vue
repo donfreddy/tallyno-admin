@@ -62,6 +62,35 @@ const errorText = computed(() => {
         </UiCardContent>
       </UiCard>
 
+      <UiCard v-if="data.app_versions">
+        <UiCardHeader>
+          <UiCardTitle class="text-base">
+            Version de l'application
+          </UiCardTitle>
+          <UiCardDescription>Sous la version minimale, l'app demande une mise à jour. Réglée par l'API.</UiCardDescription>
+        </UiCardHeader>
+        <UiCardContent>
+          <dl class="grid grid-cols-[1fr_auto_auto] gap-x-6 gap-y-2 text-sm">
+            <dt class="text-muted-foreground" />
+            <dd class="text-muted-foreground">
+              Minimale
+            </dd>
+            <dd class="text-muted-foreground">
+              Dernière
+            </dd>
+            <template v-for="(label, key) in { android: 'Android', ios: 'iOS' }" :key="key">
+              <dt>{{ label }}</dt>
+              <dd class="font-mono">
+                {{ data.app_versions[key].min ?? 'aucune' }}
+              </dd>
+              <dd class="font-mono">
+                {{ data.app_versions[key].latest ?? 'aucune' }}
+              </dd>
+            </template>
+          </dl>
+        </UiCardContent>
+      </UiCard>
+
       <UiCard>
         <UiCardHeader>
           <UiCardTitle class="text-base">

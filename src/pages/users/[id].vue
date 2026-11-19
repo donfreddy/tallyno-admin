@@ -168,6 +168,7 @@ const errorText = computed(() => {
           {{ user.subscription?.plan ?? 'FREE' }}
         </UiBadge>
         <span class="font-mono">{{ revealedPhone ?? user.phone_masked ?? 'Numéro anonymisé' }}</span>
+        <span v-if="user.support_code" class="font-mono text-muted-foreground">Code support {{ user.support_code }}</span>
         <span v-if="user.referred_by" class="text-muted-foreground">Parrainé par {{ user.referred_by.name ?? 'un utilisateur' }}</span>
       </div>
 

@@ -118,10 +118,13 @@ const errorText = computed(() => {
                     {{ entry.action }}
                   </div>
                 </UiTableCell>
-                <UiTableCell class="font-mono text-xs">
+                <UiTableCell class="whitespace-nowrap">
                   <RouterLink :to="`/users/${entry.admin_user_id}`" class="hover:underline">
-                    {{ shortId(entry.admin_user_id) }}
+                    {{ entry.admin?.name ?? 'Sans nom' }}
                   </RouterLink>
+                  <div class="font-mono text-xs text-muted-foreground">
+                    {{ shortId(entry.admin_user_id) }}
+                  </div>
                 </UiTableCell>
                 <UiTableCell class="whitespace-nowrap">
                   {{ entry.target_type }}

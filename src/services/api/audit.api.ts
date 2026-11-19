@@ -11,6 +11,8 @@ export interface AuditLogEntry {
   id: string
   created_at: string
   admin_user_id: string
+  /** The admin's current display name (null name for a deleted account). */
+  admin?: { id: string, name: string | null } | null
   action: string
   target_type: string
   target_id: string | null

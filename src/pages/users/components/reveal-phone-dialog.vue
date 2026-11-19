@@ -48,7 +48,7 @@ async function run() {
       <UiLabel for="reveal-reason">
         Motif (obligatoire)
       </UiLabel>
-      <UiInput id="reveal-reason" v-model="reason" placeholder="Ex. ticket support 118" />
+      <UiInput id="reveal-reason" v-model="reason" placeholder="Ex. demande reçue par WhatsApp le 18/11" />
     </div>
   </ConfirmDialog>
 </template>

@@ -26,6 +26,8 @@ export interface AdminUserListItem {
   last_seen_at: string | null
   deleted_at: string | null
   suspended_at?: string | null
+  /** Short code the person reads out to support (8 hexadecimal characters). */
+  support_code?: string
 }
 
 export interface UsersQuery {
@@ -55,6 +57,7 @@ export interface AdminUserDetail {
   suspended_at?: string | null
   /** Admin role granted to this user, if any. */
   admin_role?: AdminRole | null
+  support_code?: string
   referral_code: string | null
   referred_by: { id: string, name: string | null } | null
   subscription: { plan: UserPlan, status: string, expires_at: string | null } | null

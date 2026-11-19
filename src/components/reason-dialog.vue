@@ -41,7 +41,7 @@ watch(open, (value) => {
       <UiLabel for="reason-input">
         {{ required ? 'Motif (obligatoire)' : 'Motif (facultatif)' }}
       </UiLabel>
-      <UiInput id="reason-input" v-model="reason" placeholder="Ex. ticket support 118" />
+      <UiInput id="reason-input" v-model="reason" placeholder="Ex. demande reçue par WhatsApp le 18/11" />
       <p class="text-xs text-muted-foreground">
         Enregistré dans le journal d'audit. N'y mettez aucun numéro de téléphone.
       </p>
