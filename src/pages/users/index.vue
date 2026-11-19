@@ -87,7 +87,7 @@ function open(id: string) {
 <template>
   <BasicPage
     title="Utilisateurs"
-    description="Le numéro de téléphone est la clé du compte. Il est masqué dans la liste, et la recherche par numéro exige le numéro entier. Un code support (8 caractères que l'utilisateur lit dans l'app) retrouve aussi le compte."
+    description="Le numéro de téléphone est la clé du compte. Il est masqué dans la liste, et la recherche par numéro exige le numéro entier. Un code support (8 caractères que l'utilisateur lit dans l'app) retrouve aussi le compte ; faites-le précéder de # s'il ne contient que des chiffres."
     sticky
   >
     <UiCard>
@@ -97,7 +97,7 @@ function open(id: string) {
             <UiLabel for="user-search">
               Recherche
             </UiLabel>
-            <UiInput id="user-search" v-model="search" placeholder="Numéro complet, code support ou nom" />
+            <UiInput id="user-search" v-model="search" placeholder="Numéro complet, code support (#A1B2C3D4) ou nom" />
             <p v-if="searchHint" class="text-xs text-muted-foreground">
               {{ searchHint }}
             </p>
