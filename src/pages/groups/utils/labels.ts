@@ -1,4 +1,4 @@
-import type { CycleDetail, CycleStatus, GroupType, RoundStatus } from '@/services/api/groups.api'
+import type { CycleDetail, CycleStatus, GroupSettlement, GroupType, RoundStatus, SettlementStatus } from '@/services/api/groups.api'
 
 export const GROUP_TYPE_LABELS: Record<GroupType, string> = {
   SPLIT_BILL: 'Dépenses',
@@ -89,4 +89,27 @@ export const STRATEGY_LABELS: Record<string, string> = {
   WRITTEN_OFF: 'Dette abandonnée',
   SOLVED_EXTERNALLY: 'Réglé hors application',
   COVERED_BY_CAUTION: 'Couvert par la caution',
+}
+
+export const SETTLEMENT_STATUS_LABELS: Record<SettlementStatus, { label: string, variant: 'default' | 'secondary' | 'outline' }> = {
+  PENDING_CONFIRMATION: { label: 'À confirmer', variant: 'default' },
+  CONFIRMED: { label: 'Confirmé', variant: 'secondary' },
+  CANCELLED: { label: 'Annulé', variant: 'outline' },
+}
+
+export const SETTLEMENT_METHOD_LABELS: Record<GroupSettlement['method'], string> = {
+  CASH: 'Espèces',
+  MANUAL_MOBILE_MONEY: 'Mobile Money',
+  OTHER: 'Autre',
+}
+
+export const SETTLEMENT_TARGET_LABELS: Record<GroupSettlement['target_type'], string> = {
+  EXPENSE: 'Une dépense',
+  AMENDMENT: 'Une correction',
+  GROUP_BALANCE: 'Solde du groupe',
+}
+
+/** "Alice → Bob", with the name of a deleted account spelled out. */
+export function settlementParties(s: Pick<GroupSettlement, 'payer_label' | 'payee_label'>): string {
+  return `${s.payer_label ?? 'Compte supprimé'} → ${s.payee_label ?? 'Compte supprimé'}`
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { describeCycleRules, describeSchedule, paidShare } from '../labels'
+import { describeCycleRules, describeSchedule, paidShare, settlementParties } from '../labels'
 
 describe('describeSchedule', () => {
   it('describes each recurrence kind', () => {
@@ -53,5 +53,12 @@ describe('describeCycleRules', () => {
   it('applies a fine with no delay from the due date', () => {
     expect(describeCycleRules({ grace_period_days: 1, late_fine_amount: 1000, late_fine_delay_days: 0, open_days_before: 1 }, money)[2])
       .toBe('Amende de retard : 1000 XAF, dès l\'échéance')
+  })
+})
+
+describe('settlementParties', () => {
+  it('reads payer to payee and names a deleted account', () => {
+    expect(settlementParties({ payer_label: 'Alice', payee_label: 'Bob' })).toBe('Alice → Bob')
+    expect(settlementParties({ payer_label: null, payee_label: 'Bob' })).toBe('Compte supprimé → Bob')
   })
 })

@@ -110,6 +110,28 @@ export interface GroupExpense {
   settled_count: number
 }
 
+export type SettlementStatus = 'PENDING_CONFIRMATION' | 'CONFIRMED' | 'CANCELLED'
+
+/** A payment a member declared to another ("I paid you"), confirmed or not by the payee. */
+export interface GroupSettlement {
+  id: string
+  target_type: 'EXPENSE' | 'AMENDMENT' | 'GROUP_BALANCE'
+  amount: number
+  method: 'CASH' | 'MANUAL_MOBILE_MONEY' | 'OTHER'
+  status: SettlementStatus
+  settled_at: string
+  /** Null for a deleted account. */
+  payer_label: string | null
+  payee_label: string | null
+}
+
+export interface SettlementTotals {
+  pending_count: number
+  pending_amount: number
+  confirmed_count: number
+  cancelled_count: number
+}
+
 export interface CycleListItem {
   id: string
   cycle_number: number
@@ -261,6 +283,20 @@ export function useGroupExpensesRead(id: MaybeRefOrGetter<string>) {
         headers: reasonHeaders(reason),
       })
       return { items: data, pagination: meta?.pagination }
+    },
+  })
+}
+
+/** Payments declared between members: who paid whom is sensitive, same rules as the expense rows. */
+export function useGroupSettlementsRead(id: MaybeRefOrGetter<string>) {
+  return useMutation({
+    mutationFn: async ({ reason, page }: { reason: string, page: number }) => {
+      const { data, meta } = await http.request<{ totals: SettlementTotals, items: GroupSettlement[] }>(`/admin/groups/${toValue(id)}/settlements`, {
+        method: 'GET',
+        query: { page, page_size: 20 },
+        headers: reasonHeaders(reason),
+      })
+      return { ...data, pagination: meta?.pagination }
     },
   })
 }
