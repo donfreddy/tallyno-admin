@@ -62,6 +62,41 @@ const errorText = computed(() => {
         </UiCardContent>
       </UiCard>
 
+      <UiCard v-if="data.switches">
+        <UiCardHeader>
+          <UiCardTitle class="text-base">
+            Messages
+          </UiCardTitle>
+          <UiCardDescription>Canaux allumés sur l'API. Ils se changent dans ses variables d'environnement.</UiCardDescription>
+        </UiCardHeader>
+        <UiCardContent>
+          <dl class="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 text-sm">
+            <dt>SMS (invitations, rappels)</dt>
+            <dd class="flex items-center gap-2">
+              <span v-if="data.switches.sms.enabled" class="font-mono text-muted-foreground">{{ data.switches.sms.provider }}</span>
+              <UiBadge :variant="data.switches.sms.enabled ? 'default' : 'secondary'">
+                {{ data.switches.sms.enabled ? 'Activé' : 'Désactivé' }}
+              </UiBadge>
+            </dd>
+            <dt>WhatsApp</dt>
+            <dd>
+              <UiBadge :variant="data.switches.whatsapp.enabled ? 'default' : 'secondary'">
+                {{ data.switches.whatsapp.enabled ? 'Activé' : 'Désactivé' }}
+              </UiBadge>
+            </dd>
+            <dt>Codes de vérification relayés par mail</dt>
+            <dd>
+              <UiBadge :variant="data.switches.phone_relay.enabled ? 'destructive' : 'secondary'">
+                {{ data.switches.phone_relay.enabled ? 'Activé' : 'Désactivé' }}
+              </UiBadge>
+            </dd>
+          </dl>
+          <p v-if="data.switches.phone_relay.enabled" class="mt-3 text-sm text-muted-foreground">
+            Les codes de connexion arrivent par mail à l'équipe, qui les envoie à la main. Solution temporaire, à couper quand les SMS Firebase remarchent.
+          </p>
+        </UiCardContent>
+      </UiCard>
+
       <UiCard v-if="data.app_versions">
         <UiCardHeader>
           <UiCardTitle class="text-base">

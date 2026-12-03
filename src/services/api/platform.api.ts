@@ -14,6 +14,13 @@ export interface PlatformInfo {
   api_version?: string
   /** Version policy of the mobile app (null when not configured): below min the app must update. */
   app_versions?: { android: { min: string | null, latest: string | null }, ios: { min: string | null, latest: string | null } }
+  /** Message channels switched on by the server env (absent on an older API). */
+  switches?: {
+    sms: { enabled: boolean, provider: string }
+    whatsapp: { enabled: boolean }
+    /** Phone codes mailed to the team and sent on by hand, while Firebase SMS is down. */
+    phone_relay: { enabled: boolean }
+  }
 }
 
 export function usePlatformQuery() {
