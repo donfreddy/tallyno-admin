@@ -3,21 +3,22 @@ import { ArrowLeftIcon } from '@lucide/vue'
 import { toast } from 'vue-sonner'
 
 import type { AdminRole } from '@/constants/permissions'
+import type { DeletionBlocker } from '@/services/api/users.api'
 
 import { BasicPage } from '@/components/global-layout'
 import ReasonDialog from '@/components/reason-dialog.vue'
 import { ADMIN_ROLE_LABELS } from '@/constants/permissions'
 import { ApiError } from '@/services/api-client'
 import { useRevokeAdminRole, useSetAdminRole } from '@/services/api/admins.api'
-import { useSuspendUser, useUnsuspendUser, useUserQuery } from '@/services/api/users.api'
-import { formatDate, formatDateTime } from '@/utils/format'
+import { useDeleteUser, useSuspendUser, useUnsuspendUser, useUserQuery } from '@/services/api/users.api'
+import { formatAmount, formatDate, formatDateTime } from '@/utils/format'
 
 import RevealPhoneDialog from './components/reveal-phone-dialog.vue'
 import UserGroupsTab from './components/user-groups-tab.vue'
 import UserJournalTab from './components/user-journal-tab.vue'
 import UserPaymentsTab from './components/user-payments-tab.vue'
 import UserSessionsTab from './components/user-sessions-tab.vue'
-import { displayName } from './utils/labels'
+import { deletionBlockersOf, deletionBlockerText, displayName } from './utils/labels'
 
 const TABS = ['overview', 'groups', 'devices', 'payments', 'journal'] as const
 
@@ -42,6 +43,23 @@ const { mutateAsync: setRole, isPending: settingRole } = useSetAdminRole()
 const { mutateAsync: revokeRole, isPending: revokingRole } = useRevokeAdminRole()
 
 const suspendOpen = ref(false)
+
+const { mutateAsync: deleteUser, isPending: deleting } = useDeleteUser(userId)
+const deleteOpen = ref(false)
+// Filled by a 409: what must be settled before the account can go.
+const blockers = ref<DeletionBlocker[]>([])
+
+async function confirmDelete(reason: string) {
+  blockers.value = []
+  try {
+    await deleteUser({ reason })
+    toast.success('Compte supprimé. Ses numéros sont en quarantaine pour 180 jours.')
+  }
+  catch (e) {
+    blockers.value = e instanceof ApiError && e.status === 409 ? deletionBlockersOf(e.details) : []
+    toast.error(blockers.value.length ? 'Suppression impossible : de l\'argent est encore en jeu.' : messageOf(e, 'Suppression impossible.'))
+  }
+}
 const roleChoice = ref<AdminRole>('SUPPORT')
 const roles = Object.keys(ADMIN_ROLE_LABELS) as AdminRole[]
 
@@ -144,6 +162,13 @@ const errorText = computed(() => {
       >
         {{ user.suspended_at ? 'Lever la suspension' : 'Suspendre le compte' }}
       </UiButton>
+      <UiButton
+        v-if="user && !user.deleted_at && !user.admin_role && auth.can('users.delete')"
+        variant="destructive"
+        @click="deleteOpen = true"
+      >
+        Supprimer le compte
+      </UiButton>
     </template>
 
     <p v-if="isLoading" class="text-muted-foreground">
@@ -154,6 +179,19 @@ const errorText = computed(() => {
     </p>
 
     <template v-else-if="user">
+      <div v-if="blockers.length && !user.deleted_at" class="mb-4 rounded-md border border-destructive/60 p-3 text-sm" role="alert">
+        <p class="font-medium">
+          Le compte ne peut pas encore être supprimé
+        </p>
+        <p class="text-muted-foreground">
+          De l'argent d'autres membres en dépend. À régler d'abord :
+        </p>
+        <ul class="mt-2 grid gap-1">
+          <li v-for="(b, i) in blockers" :key="i">
+            {{ deletionBlockerText(b, formatAmount) }}
+          </li>
+        </ul>
+      </div>
       <div class="flex flex-wrap items-center gap-3 mb-4 text-sm">
         <UiBadge v-if="user.deleted_at" variant="destructive">
           Compte supprimé
@@ -304,6 +342,14 @@ const errorText = computed(() => {
         :confirm-text="roleAction === 'remove' ? 'Retirer l\'accès' : 'Enregistrer'"
         :loading="settingRole || revokingRole"
         @confirm="confirmRole"
+      />
+      <ReasonDialog
+        v-model:open="deleteOpen"
+        title="Supprimer ce compte ?"
+        description="À faire seulement à la demande de la personne. Le compte est anonymisé comme depuis l'app : il quitte ses groupes, ses déclarations non confirmées sont annulées, ses numéros restent en quarantaine 180 jours. Irréversible. Action enregistrée dans le journal d'audit."
+        confirm-text="Supprimer définitivement"
+        :loading="deleting"
+        @confirm="confirmDelete"
       />
       <ReasonDialog
         v-model:open="suspendOpen"

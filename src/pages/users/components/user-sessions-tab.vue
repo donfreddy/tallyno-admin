@@ -4,14 +4,27 @@ import { toast } from 'vue-sonner'
 import type { UserSession } from '@/services/api/users.api'
 
 import ConfirmDialog from '@/components/confirm-dialog.vue'
+import ReasonDialog from '@/components/reason-dialog.vue'
 import { ApiError } from '@/services/api-client'
-import { useRevokeSession, useUserSessionsQuery } from '@/services/api/users.api'
+import { useRevokeAllSessions, useRevokeSession, useUserSessionsQuery } from '@/services/api/users.api'
 import { formatDateTime } from '@/utils/format'
 
 const props = defineProps<{ userId: string }>()
 const auth = useAuthStore()
 const { data, isLoading, error } = useUserSessionsQuery(() => props.userId)
 const { mutateAsync: revoke, isPending } = useRevokeSession(() => props.userId)
+const { mutateAsync: revokeAll, isPending: revokingAll } = useRevokeAllSessions(() => props.userId)
+const allOpen = ref(false)
+
+async function runAll(reason: string) {
+  try {
+    const { revoked } = await revokeAll({ reason })
+    toast.success(revoked > 0 ? `${revoked} appareil(s) déconnecté(s).` : 'Aucun appareil à déconnecter.')
+  }
+  catch (e) {
+    toast.error(e instanceof ApiError ? e.message : 'Déconnexion impossible.')
+  }
+}
 
 const target = ref<UserSession | null>(null)
 const open = computed({
@@ -92,10 +105,13 @@ async function run() {
         </UiTableBody>
       </UiTable>
     </UiCardContent>
-    <UiCardFooter>
+    <UiCardFooter class="flex flex-wrap items-center justify-between gap-3">
       <p class="text-sm text-muted-foreground">
         Cas d'usage : téléphone perdu ou volé. Le jeton de l'appareil cesse de fonctionner et ses notifications s'arrêtent.
       </p>
+      <UiButton v-if="auth.can('users.revoke_session') && data?.length" size="sm" variant="destructive" @click="allOpen = true">
+        Déconnecter tous les appareils
+      </UiButton>
     </UiCardFooter>
   </UiCard>
 
@@ -114,4 +130,13 @@ async function run() {
       <p>L'utilisateur devra se reconnecter par code SMS sur cet appareil. Action enregistrée dans le journal d'audit.</p>
     </template>
   </ConfirmDialog>
+
+  <ReasonDialog
+    v-model:open="allOpen"
+    title="Déconnecter tous les appareils ?"
+    description="Chaque appareil devra se reconnecter par code SMS (votre propre session est gardée). Utile si le compte a été pris par quelqu'un d'autre. Action enregistrée dans le journal d'audit."
+    confirm-text="Tout déconnecter"
+    :loading="revokingAll"
+    @confirm="runAll"
+  />
 </template>

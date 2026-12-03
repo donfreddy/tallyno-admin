@@ -1,4 +1,4 @@
-import type { UserSort } from '@/services/api/users.api'
+import type { DeletionBlocker, UserSort } from '@/services/api/users.api'
 
 const AUDIT_LABELS: Record<string, string> = {
   ADMIN_SIGN_IN: 'Connexion à l\'administration',
@@ -10,6 +10,9 @@ const AUDIT_LABELS: Record<string, string> = {
   VOUCHER_UPDATE: 'Code promo modifié',
   VOUCHER_DELETE: 'Code promo supprimé',
   SESSION_REVOKE: 'Appareil déconnecté',
+  SESSIONS_REVOKE_ALL: 'Tous les appareils déconnectés',
+  USER_DELETE: 'Compte supprimé à la demande',
+  PHONE_QUARANTINE_RELEASE: 'Quarantaine d\'un numéro levée',
   USER_PHONE_REVEAL: 'Numéro complet affiché',
   USER_SEARCH: 'Recherche par numéro',
   USER_SUSPEND: 'Compte suspendu',
@@ -18,6 +21,7 @@ const AUDIT_LABELS: Record<string, string> = {
   ADMIN_ROLE_REVOKE: 'Accès à l\'administration retiré',
   GROUP_FOUNDER_SET: 'Statut fondateur modifié',
   GROUP_EXPENSES_VIEW: 'Dépenses d\'un groupe consultées',
+  GROUP_SETTLEMENTS_VIEW: 'Règlements d\'un groupe consultés',
   GROUP_CYCLE_DETAIL_VIEW: 'Détail par membre d\'un cycle consulté',
   FEE_GRID_PUBLISH: 'Grille de frais publiée',
 }
@@ -54,4 +58,42 @@ export function tontineRoleLabel(role: string | null): string {
 
 export function tontineStatusLabel(status: string | null): string {
   return status ? (MEMBER_STATUSES[status] ?? status) : ''
+}
+
+const BLOCKER_TEXTS: Record<DeletionBlocker['type'], string> = {
+  SPLIT_BALANCE: 'Solde non nul',
+  TONTINE_CYCLE: 'Membre d\'un cycle en cours',
+  TONTINE_TREASURER: 'Trésorier d\'un cycle en cours',
+  TONTINE_DEBT: 'Dette de tontine non réglée',
+  TONTINE_FINE: 'Amende due',
+  PAYMENT_TO_CONFIRM: 'Paiement reçu à confirmer',
+}
+
+/**
+ * What keeps an account from being deleted, one line: "Solde non nul • Coloc • 1 500 XAF".
+ * Amounts follow the API: negative when the person owes.
+ */
+export function deletionBlockerText(b: DeletionBlocker, money: (amount: number, currency: string) => string): string {
+  const parts = [BLOCKER_TEXTS[b.type] ?? b.type]
+  if (b.group_name)
+    parts.push(b.group_name)
+  if (b.amount !== undefined && b.currency)
+    parts.push(money(b.amount, b.currency))
+  return parts.join(' • ')
+}
+
+/** The blockers a 409 of the deletion carries, or an empty list for any other error. */
+export function deletionBlockersOf(details: unknown): DeletionBlocker[] {
+  const blockers = (details as { blockers?: unknown } | null | undefined)?.blockers
+  return Array.isArray(blockers) ? blockers as DeletionBlocker[] : []
+}
+
+/**
+ * A full international number typed by an admin, as E.164: spaces, dots, dashes and parentheses
+ * dropped, 00 read as +. Null when it is not one (the API refuses the same).
+ */
+export function normalisePhoneInput(raw: string): string | null {
+  const cleaned = raw.replace(/[\s\-().]/g, '')
+  const e164 = cleaned.startsWith('00') ? `+${cleaned.slice(2)}` : cleaned
+  return /^\+\d{8,15}$/.test(e164) ? e164 : null
 }

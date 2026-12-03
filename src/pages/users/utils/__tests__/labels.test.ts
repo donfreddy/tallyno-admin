@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest'
 
-import { auditActionLabel, displayName, shortId, tontineRoleLabel, tontineStatusLabel } from '../labels'
+import { auditActionLabel, deletionBlockersOf, deletionBlockerText, displayName, normalisePhoneInput, shortId, tontineRoleLabel, tontineStatusLabel } from '../labels'
 
 describe('auditActionLabel', () => {
   it('translates known actions and keeps unknown ones visible', () => {
     expect(auditActionLabel('USER_PHONE_REVEAL')).toBe('Numéro complet affiché')
     expect(auditActionLabel('SOMETHING_NEW')).toBe('SOMETHING_NEW')
+    expect(auditActionLabel('USER_DELETE')).toBe('Compte supprimé à la demande')
+    expect(auditActionLabel('SESSIONS_REVOKE_ALL')).toBe('Tous les appareils déconnectés')
+    expect(auditActionLabel('PHONE_QUARANTINE_RELEASE')).toBe('Quarantaine d\'un numéro levée')
+    expect(auditActionLabel('GROUP_SETTLEMENTS_VIEW')).toBe('Règlements d\'un groupe consultés')
   })
 })
 
@@ -23,5 +27,38 @@ describe('shortId and tontine labels', () => {
     expect(tontineRoleLabel('TREASURER')).toBe('Trésorier')
     expect(tontineRoleLabel(null)).toBe('')
     expect(tontineStatusLabel('BANNED')).toBe('Banni')
+  })
+})
+
+describe('deletion blockers', () => {
+  const money = (n: number, c: string) => `${n} ${c}`
+
+  it('says each blocker with its group and amount when there is one', () => {
+    expect(deletionBlockerText({ type: 'SPLIT_BALANCE', group_name: 'Coloc', amount: -1500, currency: 'XAF' }, money))
+      .toBe('Solde non nul • Coloc • -1500 XAF')
+    expect(deletionBlockerText({ type: 'TONTINE_TREASURER', group_name: 'Njangi' }, money)).toBe('Trésorier d\'un cycle en cours • Njangi')
+    expect(deletionBlockerText({ type: 'PAYMENT_TO_CONFIRM' }, money)).toBe('Paiement reçu à confirmer')
+  })
+
+  it('reads the blockers of a 409 and nothing from any other error', () => {
+    expect(deletionBlockersOf({ blockers: [{ type: 'TONTINE_FINE' }] })).toEqual([{ type: 'TONTINE_FINE' }])
+    expect(deletionBlockersOf(undefined)).toEqual([])
+    expect(deletionBlockersOf({ blockers: 'nope' })).toEqual([])
+    expect(deletionBlockersOf(null)).toEqual([])
+  })
+})
+
+describe('normalisePhoneInput', () => {
+  it('reads the formats an admin types, as the API does', () => {
+    expect(normalisePhoneInput('+237 690 00 00 01')).toBe('+237690000001')
+    expect(normalisePhoneInput('00237-690.00.00.01')).toBe('+237690000001')
+    expect(normalisePhoneInput('(+237) 690000001')).toBe('+237690000001')
+  })
+
+  it('refuses a local or broken number', () => {
+    expect(normalisePhoneInput('690000001')).toBeNull()
+    expect(normalisePhoneInput('+2376')).toBeNull()
+    expect(normalisePhoneInput('+237abc000001')).toBeNull()
+    expect(normalisePhoneInput('')).toBeNull()
   })
 })

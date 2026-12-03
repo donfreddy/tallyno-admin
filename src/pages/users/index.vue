@@ -9,7 +9,11 @@ import { ApiError } from '@/services/api-client'
 import { useUsersQuery } from '@/services/api/users.api'
 import { formatDate, formatDateTime } from '@/utils/format'
 
+import ReleaseQuarantineDialog from './components/release-quarantine-dialog.vue'
 import { displayName, SORT_OPTIONS } from './utils/labels'
+
+const auth = useAuthStore()
+const quarantineOpen = ref(false)
 
 const COUNTRIES: ('' | CountryCode)[] = ['', 'CM', 'CI', 'SN', 'GA', 'GH', 'NG']
 const PLANS: ('' | UserPlan)[] = ['', 'FREE', 'PRO']
@@ -90,6 +94,12 @@ function open(id: string) {
     description="Le numéro de téléphone est la clé du compte. Il est masqué dans la liste, et la recherche par numéro exige le numéro entier. Un code support (8 caractères que l'utilisateur lit dans l'app) retrouve aussi le compte ; faites-le précéder de # s'il ne contient que des chiffres."
     sticky
   >
+    <template v-if="auth.can('phones.release')" #actions>
+      <UiButton variant="outline" @click="quarantineOpen = true">
+        Lever une quarantaine
+      </UiButton>
+    </template>
+
     <UiCard>
       <UiCardContent class="grid gap-4">
         <div class="flex flex-wrap items-end gap-3">
@@ -224,6 +234,7 @@ function open(id: string) {
         </div>
       </UiCardContent>
     </UiCard>
+    <ReleaseQuarantineDialog v-model:open="quarantineOpen" />
   </BasicPage>
 </template>
 

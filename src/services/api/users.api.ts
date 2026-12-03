@@ -139,6 +139,16 @@ export function useRevokeSession(userId: MaybeRefOrGetter<string>) {
   })
 }
 
+/** Signs every device of the user out, except the calling admin's own session. Answers how many. */
+export function useRevokeAllSessions(userId: MaybeRefOrGetter<string>) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ reason }: { reason: string }) =>
+      (await http.request<{ revoked: number }>(`/admin/users/${toValue(userId)}/sessions`, { method: 'DELETE', headers: reasonHeaders(reason) })).data,
+    onSettled: () => client.invalidateQueries({ queryKey: [...USERS_KEY, 'sessions', toValue(userId)] }),
+  })
+}
+
 /** Returns the full primary phone. The reason is mandatory and stored in the audit log. */
 export function useRevealPhone(userId: MaybeRefOrGetter<string>) {
   return useMutation({
@@ -169,5 +179,34 @@ export function useUnsuspendUser(userId: MaybeRefOrGetter<string>) {
     mutationFn: async ({ reason }: { reason: string }) =>
       (await http.post<{ id: string, suspended_at: null }>(`/admin/users/${toValue(userId)}/unsuspend`, undefined, reasonHeaders(reason))).data,
     onSuccess: () => client.invalidateQueries({ queryKey: USERS_KEY }),
+  })
+}
+
+/** Something that keeps an account from being deleted (409 of DELETE /admin/users/:id, in `details.blockers`). */
+export interface DeletionBlocker {
+  type: 'SPLIT_BALANCE' | 'TONTINE_CYCLE' | 'TONTINE_TREASURER' | 'TONTINE_DEBT' | 'TONTINE_FINE' | 'PAYMENT_TO_CONFIRM'
+  group_id?: string
+  group_name?: string
+  amount?: number
+  currency?: string
+}
+
+/** Deletes the account on the person's request, as the app does: anonymised, numbers in quarantine. */
+export function useDeleteUser(userId: MaybeRefOrGetter<string>) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ reason }: { reason: string }) => {
+      await http.request<void>(`/admin/users/${toValue(userId)}`, { method: 'DELETE', headers: reasonHeaders(reason) })
+    },
+    onSuccess: () => client.invalidateQueries({ queryKey: USERS_KEY }),
+  })
+}
+
+/** Lets a new account take a released number now instead of after its 180-day quarantine. */
+export function useReleaseQuarantine() {
+  return useMutation({
+    mutationFn: async ({ phoneNumber, reason }: { phoneNumber: string, reason: string }) => {
+      await http.post<void>('/admin/phones/release-quarantine', { phone_number: phoneNumber }, reasonHeaders(reason))
+    },
   })
 }
