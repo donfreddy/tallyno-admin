@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { chartScale, computeDelta, failureRate, formatDelta, funnelRows, onTimeShare } from '../stats'
+import { chartScale, computeDelta, deletionReasonRows, failureRate, formatDelta, funnelRows, onTimeShare } from '../stats'
 
 describe('computeDelta', () => {
   it('returns null when there is no previous period', () => {
@@ -75,5 +75,33 @@ describe('onTimeShare and failureRate', () => {
   it('compute rounded shares', () => {
     expect(onTimeShare(82, 18)).toBe(82)
     expect(failureRate(97, 3)).toBe(3)
+  })
+})
+
+describe('deletionReasonRows', () => {
+  it('sorts by count, keeps the API order on a tie, and gives each share of the answers', () => {
+    const rows = deletionReasonRows([
+      { reason: 'NO_LONGER_USED', count: 1 },
+      { reason: 'GROUPS_FINISHED', count: 3 },
+      { reason: 'TOO_COMPLICATED', count: 0 },
+      { reason: 'MISSING_FEATURE', count: 1 },
+      { reason: 'PRIVACY_CONCERN', count: 0 },
+      { reason: 'OTHER', count: 1 },
+    ])
+    expect(rows.map(r => [r.reason, r.share])).toEqual([
+      ['GROUPS_FINISHED', 50],
+      ['NO_LONGER_USED', 17],
+      ['MISSING_FEATURE', 17],
+      ['OTHER', 17],
+      ['TOO_COMPLICATED', 0],
+      ['PRIVACY_CONCERN', 0],
+    ])
+    expect(rows[0].label).toBe('Mes groupes ou tontines sont terminés')
+  })
+
+  it('does not divide by zero when nobody answered', () => {
+    expect(deletionReasonRows([{ reason: 'OTHER', count: 0 }])).toEqual([
+      { reason: 'OTHER', label: 'Autre raison', count: 0, share: 0 },
+    ])
   })
 })

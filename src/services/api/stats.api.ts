@@ -72,6 +72,17 @@ export interface MessagesStats {
   by_purpose: { purpose: string, count: number }[]
 }
 
+export type DeletionReason = 'NO_LONGER_USED' | 'GROUPS_FINISHED' | 'TOO_COMPLICATED' | 'MISSING_FEATURE' | 'PRIVACY_CONCERN' | 'OTHER'
+
+/** Why people deleted their account: the optional answer of the app, every reason listed, zero included. */
+export interface DeletionReasons {
+  period_days: PeriodDays
+  deleted_accounts: number
+  /** Deletions that gave a reason: the rest skipped the question. */
+  answered: number
+  by_reason: { reason: DeletionReason, count: number }[]
+}
+
 /** Dashboard numbers move slowly, the API caches them 60 s: 1 minute here avoids refetching on every tab switch. */
 const STALE_MS = 60_000
 
@@ -101,4 +112,8 @@ export function useTontineHealthQuery(params: MaybeRefOrGetter<StatsParams>) {
 
 export function useMessagesStatsQuery(params: MaybeRefOrGetter<Pick<StatsParams, 'period_days'>>) {
   return useStats<MessagesStats>('messages', '/admin/stats/messages', params)
+}
+
+export function useDeletionReasonsQuery(params: MaybeRefOrGetter<Pick<StatsParams, 'period_days'>>) {
+  return useStats<DeletionReasons>('deletion-reasons', '/admin/stats/deletion-reasons', params)
 }

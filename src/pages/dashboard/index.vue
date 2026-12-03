@@ -3,6 +3,7 @@ import type { CountryCode, PeriodDays, TimeseriesMetric } from '@/services/api/s
 
 import { BasicPage } from '@/components/global-layout'
 import {
+  useDeletionReasonsQuery,
   useFunnelQuery,
   useMessagesStatsQuery,
   useOverviewQuery,
@@ -14,7 +15,7 @@ import { formatAmount } from '@/utils/format'
 import KpiTile from './components/kpi-tile.vue'
 import LineChart from './components/line-chart.vue'
 import StatCard from './components/stat-card.vue'
-import { computeDelta, failureRate, funnelRows, onTimeShare } from './utils/stats'
+import { computeDelta, deletionReasonRows, failureRate, funnelRows, onTimeShare } from './utils/stats'
 
 const PERIODS = ['7', '30', '90'] as const
 const COUNTRIES: { value: '' | CountryCode, label: string }[] = [
@@ -47,6 +48,8 @@ const series = useTimeseriesQuery(() => ({ ...params.value, metric: metric.value
 const funnel = useFunnelQuery(params)
 const health = useTontineHealthQuery(params)
 const messages = useMessagesStatsQuery(() => ({ period_days: params.value.period_days }))
+const departures = useDeletionReasonsQuery(() => ({ period_days: params.value.period_days }))
+const departureRows = computed(() => departures.data.value ? deletionReasonRows(departures.data.value.by_reason) : [])
 
 const funnelData = computed(() => (funnel.data.value ? funnelRows(funnel.data.value.steps, funnel.data.value.cohort_size) : []))
 const settledShare = computed(() => health.data.value
@@ -270,6 +273,33 @@ function onCountryChange(event: Event) {
           </p>
         </StatCard>
       </div>
+
+      <StatCard
+        title="Départs"
+        :description="`Comptes supprimés sur ${period} jours, et pourquoi`"
+        :loading="departures.isLoading.value"
+        :error="departures.error.value"
+        @retry="departures.refetch()"
+      >
+        <template v-if="departures.data.value">
+          <p class="mb-3 text-sm">
+            <span class="text-2xl font-semibold tabular-nums">{{ departures.data.value.deleted_accounts }}</span>
+            compte(s) supprimé(s), {{ departures.data.value.answered }} avec une raison
+          </p>
+          <ul v-if="departures.data.value.answered" class="grid gap-2 text-sm">
+            <li v-for="row in departureRows" :key="row.reason" class="grid gap-1">
+              <div class="flex justify-between gap-4">
+                <span>{{ row.label }}</span>
+                <span class="tabular-nums text-muted-foreground">{{ row.count }} • {{ row.share }} %</span>
+              </div>
+              <UiProgress :model-value="row.share" class="h-1.5" :aria-label="`${row.label} : ${row.share} %`" />
+            </li>
+          </ul>
+          <p v-else class="text-sm text-muted-foreground">
+            Personne n'a donné de raison sur la période.
+          </p>
+        </template>
+      </StatCard>
 
       <StatCard
         title="Revenus Pass"

@@ -1,3 +1,5 @@
+import type { DeletionReason } from '@/services/api/stats.api'
+
 export interface Delta {
   /** Rounded percentage versus the previous period, null when it cannot be expressed (previous was 0). */
   percent: number | null
@@ -77,4 +79,36 @@ export function onTimeShare(onTime: number, withDefault: number): number | null 
 export function failureRate(sent: number, failed: number): number | null {
   const total = sent + failed
   return total === 0 ? null : Math.round((failed / total) * 100)
+}
+
+/** The answers of the app, word for word. */
+export const DELETION_REASON_LABELS: Record<DeletionReason, string> = {
+  NO_LONGER_USED: 'Je n\'utilise plus Tallyno',
+  GROUPS_FINISHED: 'Mes groupes ou tontines sont terminés',
+  TOO_COMPLICATED: 'C\'est trop compliqué',
+  MISSING_FEATURE: 'Il manque quelque chose dont j\'ai besoin',
+  PRIVACY_CONCERN: 'Je m\'inquiète pour mes données',
+  OTHER: 'Autre raison',
+}
+
+export interface DeletionReasonRow {
+  reason: DeletionReason
+  label: string
+  count: number
+  /** Rounded share of the answers, 0 when nobody answered. */
+  share: number
+}
+
+/** Reasons most given first; a tie keeps the order of the API. */
+export function deletionReasonRows(byReason: { reason: DeletionReason, count: number }[]): DeletionReasonRow[] {
+  const answered = byReason.reduce((sum, r) => sum + r.count, 0)
+  return byReason
+    .map((r, i) => ({ ...r, i }))
+    .sort((a, b) => b.count - a.count || a.i - b.i)
+    .map(({ reason, count }) => ({
+      reason,
+      label: DELETION_REASON_LABELS[reason] ?? reason,
+      count,
+      share: answered > 0 ? Math.round((count / answered) * 100) : 0,
+    }))
 }
