@@ -11,7 +11,7 @@ import { ApiError } from '@/services/api-client'
 import { useCycleQuery, useGroupQuery, useMembersDetailRead } from '@/services/api/groups.api'
 import { formatAmount, formatDate } from '@/utils/format'
 
-import { COLLECTION_LABELS, CYCLE_STATUS_LABELS, describeSchedule, paidShare, ROUND_STATUS_LABELS, STRATEGY_LABELS } from '../../utils/labels'
+import { COLLECTION_LABELS, CYCLE_STATUS_LABELS, describeCycleRules, describeSchedule, paidShare, ROUND_STATUS_LABELS, STRATEGY_LABELS } from '../../utils/labels'
 
 const route = useRoute('/groups/[id]/cycles/[cycleId]')
 const groupId = computed(() => route.params.id)
@@ -85,6 +85,21 @@ const errorText = computed(() => {
         <span class="text-muted-foreground">Début le {{ formatDate(cycle.start_date) }}<template v-if="cycle.ended_at">, fin le {{ formatDate(cycle.ended_at) }}</template></span>
         <span v-if="cycle.closed_with_strategy" class="text-muted-foreground">Clôture : {{ STRATEGY_LABELS[cycle.closed_with_strategy] ?? cycle.closed_with_strategy }}</span>
       </div>
+
+      <UiCard>
+        <UiCardHeader>
+          <UiCardTitle class="text-base">
+            Règles du cycle
+          </UiCardTitle>
+        </UiCardHeader>
+        <UiCardContent>
+          <ul class="grid gap-1 text-sm">
+            <li v-for="rule in describeCycleRules(cycle, (n) => formatAmount(n, currency))" :key="rule">
+              {{ rule }}
+            </li>
+          </ul>
+        </UiCardContent>
+      </UiCard>
 
       <UiCard>
         <UiCardHeader>
@@ -174,9 +189,6 @@ const errorText = computed(() => {
           <UiCardContent>
             <div class="text-3xl font-semibold tabular-nums">
               {{ cycle.fines.due_count }}
-            </div>
-            <div v-if="cycle.late_fine_amount" class="text-sm text-muted-foreground">
-              Amende de retard : {{ formatAmount(cycle.late_fine_amount, currency) }} après {{ cycle.late_fine_delay_days }} j
             </div>
           </UiCardContent>
         </UiCard>

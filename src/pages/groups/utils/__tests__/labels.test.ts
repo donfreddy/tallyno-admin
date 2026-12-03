@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { describeSchedule, paidShare } from '../labels'
+import { describeCycleRules, describeSchedule, paidShare } from '../labels'
 
 describe('describeSchedule', () => {
   it('describes each recurrence kind', () => {
@@ -28,5 +28,30 @@ describe('paidShare', () => {
   it('computes a rounded share and handles nobody expected', () => {
     expect(paidShare(10, 12)).toBe(83)
     expect(paidShare(0, 0)).toBeNull()
+  })
+})
+
+describe('describeCycleRules', () => {
+  const money = (n: number) => `${n} XAF`
+
+  it('says the defaults of a cycle that sets nothing', () => {
+    expect(describeCycleRules({ grace_period_days: 0, late_fine_amount: null, late_fine_delay_days: 0, open_days_before: 0 }, money)).toEqual([
+      'Ouverture le jour de l\'échéance',
+      'Clôture forcée 7 jours après l\'échéance (par défaut)',
+      'Pas d\'amende de retard',
+    ])
+  })
+
+  it('says each rule a cycle sets, singular and plural', () => {
+    expect(describeCycleRules({ grace_period_days: 3, late_fine_amount: 500, late_fine_delay_days: 1, open_days_before: 2 }, money)).toEqual([
+      'Ouverture 2 jours avant l\'échéance',
+      'Clôture forcée 3 jours après l\'échéance',
+      'Amende de retard : 500 XAF, 1 jour après l\'échéance',
+    ])
+  })
+
+  it('applies a fine with no delay from the due date', () => {
+    expect(describeCycleRules({ grace_period_days: 1, late_fine_amount: 1000, late_fine_delay_days: 0, open_days_before: 1 }, money)[2])
+      .toBe('Amende de retard : 1000 XAF, dès l\'échéance')
   })
 })

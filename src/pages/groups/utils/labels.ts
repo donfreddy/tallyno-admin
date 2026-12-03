@@ -51,6 +51,32 @@ export function describeSchedule(c: Pick<CycleDetail, 'frequency_type' | 'day_of
   }
 }
 
+/** Default forced close of a round when the cycle sets no grace period. */
+const DEFAULT_GRACE_DAYS = 7
+
+const days = (n: number) => `${n} jour${n > 1 ? 's' : ''}`
+
+/**
+ * The rules a cycle runs with, one line each: when a round opens, when it is
+ * closed, and the late fine. Amounts go through [money] so the page keeps its
+ * currency formatting.
+ */
+export function describeCycleRules(
+  c: Pick<CycleDetail, 'grace_period_days' | 'late_fine_amount' | 'late_fine_delay_days' | 'open_days_before'>,
+  money: (amount: number) => string,
+): string[] {
+  const grace = c.grace_period_days > 0 ? c.grace_period_days : DEFAULT_GRACE_DAYS
+  return [
+    c.open_days_before > 0
+      ? `Ouverture ${days(c.open_days_before)} avant l'échéance`
+      : 'Ouverture le jour de l\'échéance',
+    `Clôture forcée ${days(grace)} après l'échéance${c.grace_period_days > 0 ? '' : ' (par défaut)'}`,
+    c.late_fine_amount
+      ? `Amende de retard : ${money(c.late_fine_amount)}, ${c.late_fine_delay_days > 0 ? `${days(c.late_fine_delay_days)} après l'échéance` : 'dès l\'échéance'}`
+      : 'Pas d\'amende de retard',
+  ]
+}
+
 export const COLLECTION_LABELS = { DIRECT_P2P: 'Direct entre membres', MAMBO: 'Trésorier (MAMBO)' } as const
 
 /** Share of members who paid a round, null when nobody is expected. */
