@@ -25,6 +25,16 @@ function weekday(n: number | null): string {
   return n && n >= 1 && n <= 7 ? WEEKDAYS[n - 1] : 'jour inconnu'
 }
 
+/** Day 31 of a monthly date cycle means the last day of every month, as on the server. */
+const LAST_DAY_OF_MONTH = 31
+
+function dayOfMonth(n: number | null): string {
+  if (n === LAST_DAY_OF_MONTH)
+    return 'dernier jour'
+  // French writes the first of the month "1er".
+  return n === 1 ? '1er' : String(n ?? '?')
+}
+
 /** "Mensuel, le 5", "Chaque lundi"... from the recurrence fields of a cycle. */
 export function describeSchedule(c: Pick<CycleDetail, 'frequency_type' | 'day_of_week' | 'week_order' | 'day_of_month'>): string {
   switch (c.frequency_type) {
@@ -33,7 +43,7 @@ export function describeSchedule(c: Pick<CycleDetail, 'frequency_type' | 'day_of
     case 'BIWEEKLY':
       return `Un ${weekday(c.day_of_week)} sur deux`
     case 'MONTHLY_DATE':
-      return `Mensuel, le ${c.day_of_month ?? '?'}`
+      return `Mensuel, le ${dayOfMonth(c.day_of_month)}`
     case 'MONTHLY_RELATIVE':
       return `Mensuel, le ${WEEK_ORDER[c.week_order ?? ''] ?? '?'} ${weekday(c.day_of_week)}`
     default:
