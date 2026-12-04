@@ -1,7 +1,7 @@
 import type { ConfirmationResult } from 'firebase/auth'
 
 import { getApps, initializeApp } from 'firebase/app'
-import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, signOut } from 'firebase/auth'
+import { getAuth, RecaptchaVerifier, signInWithCustomToken, signInWithPhoneNumber, signOut } from 'firebase/auth'
 
 import { FirebaseEnvSchema } from '@/validators/env.validator'
 
@@ -40,6 +40,15 @@ export async function sendOtp(phone: string, triggerId: string): Promise<Confirm
 /** Checks the code and returns a Firebase ID token to hand to the API. */
 export async function confirmOtp(confirmation: ConfirmationResult, code: string): Promise<string> {
   const credential = await confirmation.confirm(code)
+  return credential.user.getIdToken()
+}
+
+/**
+ * Signs in with the custom token the API mints after a relayed code, and returns the ID
+ * token to hand to the API, as after an SMS.
+ */
+export async function idTokenForCustomToken(customToken: string): Promise<string> {
+  const credential = await signInWithCustomToken(getFirebaseAuth(), customToken)
   return credential.user.getIdToken()
 }
 

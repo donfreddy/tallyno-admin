@@ -14,6 +14,7 @@ vi.mock('vue-router', () => ({ useRouter: () => router }))
 const firebase = vi.hoisted(() => ({
   sendOtp: vi.fn(),
   confirmOtp: vi.fn(),
+  idTokenForCustomToken: vi.fn(),
   signOutFirebase: vi.fn(),
   firebaseErrorMessage: vi.fn(() => 'firebase error'),
 }))
@@ -21,6 +22,8 @@ vi.mock('@/lib/firebase', () => firebase)
 
 const authApi = vi.hoisted(() => ({
   verifyFirebase: vi.fn(),
+  requestPhoneCode: vi.fn(),
+  verifyPhoneCode: vi.fn(),
   assertAdmin: vi.fn(),
   logout: vi.fn(),
 }))
@@ -29,7 +32,9 @@ vi.mock('@/services/api/auth.api', () => authApi)
 const queryClient = vi.hoisted(() => ({ clear: vi.fn() }))
 vi.mock('@/plugins/tanstack-vue-query/setup', () => ({ queryClient }))
 
-const { useAuth, signInErrorMessage, NOT_ADMIN_MESSAGE } = await import('../use-auth')
+const { useAuth, signInErrorMessage, NOT_ADMIN_MESSAGE, CUSTOM_TOKEN_FAILED_MESSAGE } = await import('../use-auth')
+
+const PHONE = '+237671842701'
 
 describe('useAuth.verifyCode', () => {
   beforeEach(() => {
@@ -38,6 +43,7 @@ describe('useAuth.verifyCode', () => {
     router.currentRoute.value.query.redirect = '/vouchers'
     firebase.sendOtp.mockResolvedValue({ confirm: vi.fn() })
     firebase.confirmOtp.mockResolvedValue('firebase-id-token')
+    authApi.requestPhoneCode.mockResolvedValue('sms')
     authApi.verifyFirebase.mockResolvedValue({ token: 'api-token', session: { id: 's', device_id: 'd' } })
     authApi.assertAdmin.mockResolvedValue({ id: 'u', phone: '+237671842701', role: 'SUPER_ADMIN', source: 'env', permissions: ['users.read'], expires_at: null })
     authApi.logout.mockResolvedValue(undefined)
@@ -119,7 +125,141 @@ describe('useAuth.verifyCode', () => {
   })
 })
 
+describe('useAuth with the phone code relay', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.clearAllMocks()
+    router.currentRoute.value.query.redirect = '/vouchers'
+    authApi.requestPhoneCode.mockResolvedValue('relay')
+    authApi.verifyPhoneCode.mockResolvedValue('custom-token')
+    firebase.idTokenForCustomToken.mockResolvedValue('relay-id-token')
+    firebase.sendOtp.mockResolvedValue({ confirm: vi.fn() })
+    firebase.confirmOtp.mockResolvedValue('firebase-id-token')
+    authApi.verifyFirebase.mockResolvedValue({ token: 'api-token', session: { id: 's', device_id: 'd' } })
+    authApi.assertAdmin.mockResolvedValue({ id: 'u', phone: PHONE, role: 'SUPER_ADMIN', source: 'env', permissions: [], expires_at: null })
+    authApi.logout.mockResolvedValue(undefined)
+  })
+
+  it('a relayed code asks nothing of Firebase SMS', async () => {
+    const auth = useAuth()
+
+    expect(await auth.requestCode(PHONE, 'btn')).toBe('relay')
+
+    expect(authApi.requestPhoneCode).toHaveBeenCalledWith(PHONE)
+    expect(firebase.sendOtp).not.toHaveBeenCalled()
+    expect(auth.relayed.value).toBe(true)
+  })
+
+  it('signs in with the custom token, then opens the admin session as after an SMS', async () => {
+    const auth = useAuth()
+    await auth.requestCode(PHONE, 'btn')
+    await auth.verifyCode(PHONE, '123456')
+
+    expect(authApi.verifyPhoneCode).toHaveBeenCalledWith(PHONE, '123456')
+    expect(firebase.idTokenForCustomToken).toHaveBeenCalledWith('custom-token')
+    expect(firebase.confirmOtp).not.toHaveBeenCalled()
+    expect(authApi.verifyFirebase).toHaveBeenCalledWith('relay-id-token')
+    expect(firebase.signOutFirebase).toHaveBeenCalled()
+    expect(useAuthStore().token).toBe('api-token')
+    expect(router.replace).toHaveBeenCalledWith('/vouchers')
+  })
+
+  it('checks the code for the number it was asked for', async () => {
+    const auth = useAuth()
+    await auth.requestCode(PHONE, 'btn')
+    await auth.verifyCode('+237699000000', '123456')
+
+    expect(authApi.verifyPhoneCode).toHaveBeenCalledWith(PHONE, '123456')
+  })
+
+  it.each([
+    ['the relay is off', new ApiError(409, 'PhoneCodeRelayOffError', 'off')],
+    ['the mail did not leave', new ApiError(503, 'PhoneCodeUnavailableError', 'down')],
+    ['a country codes are not relayed to', new ApiError(400, 'PhoneCodeCountryError', 'country')],
+    ['the API is unreachable', new ApiError(0, 'NETWORK_ERROR', 'down')],
+  ])('falls back to Firebase SMS when %s', async (_, error) => {
+    authApi.requestPhoneCode.mockRejectedValue(error)
+    const auth = useAuth()
+
+    expect(await auth.requestCode(PHONE, 'btn')).toBe('sms')
+    await auth.verifyCode(PHONE, '123456')
+
+    expect(firebase.sendOtp).toHaveBeenCalledWith(PHONE, 'btn')
+    expect(auth.relayed.value).toBe(false)
+    expect(authApi.verifyPhoneCode).not.toHaveBeenCalled()
+    expect(authApi.verifyFirebase).toHaveBeenCalledWith('firebase-id-token')
+  })
+
+  it('says so when the number asked for too many codes, without an SMS', async () => {
+    authApi.requestPhoneCode.mockRejectedValue(new ApiError(429, 'PhoneCodeTooManyRequestsError', 'too many'))
+
+    await expect(useAuth().requestCode(PHONE, 'btn')).rejects.toMatchObject({ status: 429 })
+
+    expect(firebase.sendOtp).not.toHaveBeenCalled()
+  })
+
+  it('a wrong code can be typed again', async () => {
+    authApi.verifyPhoneCode.mockRejectedValue(new ApiError(400, 'PhoneCodeWrongError', 'wrong'))
+    const auth = useAuth()
+    await auth.requestCode(PHONE, 'btn')
+
+    await expect(auth.verifyCode(PHONE, '000000')).rejects.toMatchObject({ code: 'PhoneCodeWrongError' })
+
+    expect(auth.needsNewCode.value).toBe(false)
+    expect(authApi.verifyFirebase).not.toHaveBeenCalled()
+  })
+
+  it.each(['PhoneCodeExpiredError', 'PhoneCodeTooManyAttemptsError', 'PhoneCodeRelayOffError'])(
+    'a code refused with %s is spent: a new one may be asked at once',
+    async (code) => {
+      authApi.verifyPhoneCode.mockRejectedValue(new ApiError(400, code, 'spent'))
+      const auth = useAuth()
+      await auth.requestCode(PHONE, 'btn')
+
+      await expect(auth.verifyCode(PHONE, '123456')).rejects.toBeInstanceOf(ApiError)
+      expect(auth.needsNewCode.value).toBe(true)
+
+      // Asking again clears it.
+      await auth.requestCode(PHONE, 'btn')
+      expect(auth.needsNewCode.value).toBe(false)
+    },
+  )
+
+  it('a right code that Firebase then refuses asks for a new code, and opens nothing', async () => {
+    firebase.idTokenForCustomToken.mockRejectedValue(Object.assign(new Error('x'), { code: 'auth/network-request-failed' }))
+    const auth = useAuth()
+    await auth.requestCode(PHONE, 'btn')
+
+    await expect(auth.verifyCode(PHONE, '123456')).rejects.toThrow(CUSTOM_TOKEN_FAILED_MESSAGE)
+
+    expect(auth.needsNewCode.value).toBe(true)
+    expect(firebase.signOutFirebase).toHaveBeenCalled()
+    expect(authApi.verifyFirebase).not.toHaveBeenCalled()
+    expect(useAuthStore().token).toBeNull()
+  })
+
+  it('a number that is not an admin is still refused after a relayed code', async () => {
+    authApi.verifyFirebase.mockRejectedValue(new ApiError(403, 'FORBIDDEN', 'forbidden'))
+    const auth = useAuth()
+    await auth.requestCode(PHONE, 'btn')
+
+    const error = await auth.verifyCode(PHONE, '123456').catch(e => e)
+
+    expect(signInErrorMessage(error)).toBe(NOT_ADMIN_MESSAGE)
+    expect(firebase.signOutFirebase).toHaveBeenCalled()
+    expect(useAuthStore().token).toBeNull()
+    expect(router.replace).not.toHaveBeenCalled()
+  })
+})
+
 describe('signInErrorMessage', () => {
+  it('words the relay refusals for an admin, not the API\'s app wording', () => {
+    expect(signInErrorMessage(new ApiError(400, 'PhoneCodeWrongError', 'Ce code n\'est pas le bon.'))).toBe('Code incorrect. Vérifiez-le et réessayez.')
+    expect(signInErrorMessage(new ApiError(400, 'PhoneCodeExpiredError', 'x'))).toContain('Demandez un nouveau code')
+    expect(signInErrorMessage(new ApiError(429, 'PhoneCodeTooManyRequestsError', 'x'))).toContain('Réessayez dans une heure')
+    expect(signInErrorMessage(new Error(CUSTOM_TOKEN_FAILED_MESSAGE))).toBe('firebase error')
+  })
+
   it('explains a 403 as "not an admin", whatever the API wording', () => {
     expect(signInErrorMessage(new ApiError(403, 'X', 'Forbidden resource'))).toBe(NOT_ADMIN_MESSAGE)
   })

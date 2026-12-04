@@ -6,11 +6,11 @@ import { resetRecaptcha } from '@/lib/firebase'
 import { toE164 } from '@/utils/phone'
 
 import AuthTitle from './components/auth-title.vue'
+import { resendDelay, resendLabel } from './utils/resend'
 
 const SEND_BUTTON_ID = 'send-code-button'
-const RESEND_DELAY_S = 30
 
-const { requestCode, verifyCode } = useAuth()
+const { requestCode, verifyCode, relayed, needsNewCode } = useAuth()
 
 const route = useRoute()
 const REASONS: Record<string, string> = {
@@ -44,10 +44,10 @@ async function sendCode() {
   loading.value = true
   error.value = null
   try {
-    await requestCode(phone.value, SEND_BUTTON_ID)
+    const channel = await requestCode(phone.value, SEND_BUTTON_ID)
     step.value = 'code'
     code.value = []
-    resendIn.value = RESEND_DELAY_S
+    resendIn.value = resendDelay(channel)
     resume()
   }
   catch (e) {
@@ -70,6 +70,11 @@ async function verify() {
   catch (e) {
     error.value = signInErrorMessage(e)
     code.value = []
+    if (needsNewCode.value) {
+      // The relayed code can never work now: no need to wait for a new one.
+      resendIn.value = 0
+      pause()
+    }
   }
   finally {
     loading.value = false
@@ -95,6 +100,10 @@ function changeNumber() {
           </UiCardTitle>
           <UiCardDescription v-if="step === 'phone'">
             Entrez votre numéro de téléphone administrateur pour recevoir un code par SMS.
+          </UiCardDescription>
+          <UiCardDescription v-else-if="relayed">
+            Le code pour le {{ phone }} arrive par SMS ou WhatsApp, envoyé par l'équipe Tallyno.
+            Cela peut prendre quelques minutes. Il reste valable 2 heures.
           </UiCardDescription>
           <UiCardDescription v-else>
             Code envoyé au {{ phone }}.
@@ -162,7 +171,7 @@ function changeNumber() {
                 :disabled="resendIn > 0 || loading"
                 @click="sendCode"
               >
-                {{ resendIn > 0 ? `Renvoyer le code (${resendIn} s)` : 'Renvoyer le code' }}
+                {{ resendLabel(resendIn) }}
               </UiButton>
             </div>
           </UiCardFooter>

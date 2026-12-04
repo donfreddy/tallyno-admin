@@ -12,6 +12,7 @@ declare global {
   const API_BASE_URL: typeof import('../constants/app-config').API_BASE_URL
   const API_TIMEOUT: typeof import('../constants/app-config').API_TIMEOUT
   const CONTENT_LAYOUTS: typeof import('../constants/themes').CONTENT_LAYOUTS
+  const CUSTOM_TOKEN_FAILED_MESSAGE: typeof import('../composables/use-auth').CUSTOM_TOKEN_FAILED_MESSAGE
   const DEFAULT_PAGE_SIZE: typeof import('../constants/pagination').DEFAULT_PAGE_SIZE
   const EffectScope: typeof import('vue').EffectScope
   const NOT_ADMIN_MESSAGE: typeof import('../composables/use-auth').NOT_ADMIN_MESSAGE

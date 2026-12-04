@@ -22,6 +22,29 @@ export async function verifyFirebase(idToken: string) {
   return data
 }
 
+export type PhoneCodeChannel = 'relay' | 'sms'
+
+/**
+ * Asks the API for a phone code. `relay`: the team got the code by mail and sends it to
+ * the number by hand (while Firebase cannot send SMS). `sms`: nothing was done, Firebase
+ * sends the SMS as usual.
+ */
+export async function requestPhoneCode(phone: string) {
+  const { data } = await http.post<{ channel: PhoneCodeChannel }>('/auth/phone-code/request', {
+    phone_number: phone,
+  })
+  return data.channel
+}
+
+/** Checks a relayed code; answers a Firebase custom token for the number. */
+export async function verifyPhoneCode(phone: string, code: string) {
+  const { data } = await http.post<{ custom_token: string }>('/auth/phone-code/verify', {
+    phone_number: phone,
+    code,
+  })
+  return data.custom_token
+}
+
 export async function logout() {
   await http.delete<void>('/auth/session')
 }
