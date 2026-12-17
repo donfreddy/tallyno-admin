@@ -17,10 +17,11 @@ import RevealPhoneDialog from './components/reveal-phone-dialog.vue'
 import UserGroupsTab from './components/user-groups-tab.vue'
 import UserJournalTab from './components/user-journal-tab.vue'
 import UserPaymentsTab from './components/user-payments-tab.vue'
+import UserRecapTab from './components/user-recap-tab.vue'
 import UserSessionsTab from './components/user-sessions-tab.vue'
 import { deletionBlockersOf, deletionBlockerText, displayName } from './utils/labels'
 
-const TABS = ['overview', 'groups', 'devices', 'payments', 'journal'] as const
+const TABS = ['overview', 'groups', 'devices', 'payments', 'recap', 'journal'] as const
 
 const route = useRoute('/users/[id]')
 const userId = computed(() => route.params.id)
@@ -28,7 +29,14 @@ const tab = useUrlState<(typeof TABS)[number]>('tab', 'overview', TABS)
 const auth = useAuthStore()
 
 // A tab the admin has no permission for is never offered: a typed URL falls back to the overview.
-const tabAllowed = (t: (typeof TABS)[number]) => (t === 'payments' ? auth.can('payments.read') : t === 'journal' ? auth.can('audit.read') : true)
+function tabAllowed(t: (typeof TABS)[number]) {
+  switch (t) {
+    case 'payments': return auth.can('payments.read')
+    case 'journal': return auth.can('audit.read')
+    case 'recap': return auth.can('groups.sensitive') || auth.can('comms.send')
+    default: return true
+  }
+}
 watch(tab, (value) => {
   if (!tabAllowed(value)) {
     tab.value = 'overview'
@@ -224,6 +232,9 @@ const errorText = computed(() => {
           <UiTabsTrigger v-if="auth.can('payments.read')" value="payments">
             Paiements
           </UiTabsTrigger>
+          <UiTabsTrigger v-if="tabAllowed('recap')" value="recap">
+            Bilan
+          </UiTabsTrigger>
           <UiTabsTrigger v-if="auth.can('audit.read')" value="journal">
             Journal
           </UiTabsTrigger>
@@ -326,6 +337,9 @@ const errorText = computed(() => {
         </UiTabsContent>
         <UiTabsContent v-if="auth.can('payments.read')" value="payments">
           <UserPaymentsTab :user-id="user.id" />
+        </UiTabsContent>
+        <UiTabsContent v-if="tabAllowed('recap')" value="recap">
+          <UserRecapTab :user-id="user.id" />
         </UiTabsContent>
         <UiTabsContent v-if="auth.can('audit.read')" value="journal">
           <UserJournalTab :user-id="user.id" />

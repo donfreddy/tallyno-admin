@@ -10,6 +10,7 @@ import { formatDate, formatDateTime } from '@/utils/format'
 
 import GroupCyclesTab from '../components/group-cycles-tab.vue'
 import GroupExpensesTab from '../components/group-expenses-tab.vue'
+import GroupJournalTab from '../components/group-journal-tab.vue'
 import GroupMembersTab from '../components/group-members-tab.vue'
 import GroupSettlementsTab from '../components/group-settlements-tab.vue'
 import { GROUP_TYPE_LABELS } from '../utils/labels'
@@ -17,7 +18,7 @@ import { GROUP_TYPE_LABELS } from '../utils/labels'
 const route = useRoute('/groups/[id]/')
 const groupId = computed(() => route.params.id)
 
-const TABS = ['overview', 'members', 'expenses', 'settlements', 'cycles'] as const
+const TABS = ['overview', 'members', 'expenses', 'settlements', 'cycles', 'journal'] as const
 const tab = useUrlState<(typeof TABS)[number]>('tab', 'overview', TABS)
 
 const auth = useAuthStore()
@@ -99,6 +100,9 @@ const errorText = computed(() => {
           </UiTabsTrigger>
           <UiTabsTrigger v-if="group.type === 'TONTINE'" value="cycles">
             Cycles ({{ group.counters.cycles_count }})
+          </UiTabsTrigger>
+          <UiTabsTrigger v-if="group.type === 'TONTINE'" value="journal">
+            Journal
           </UiTabsTrigger>
         </UiTabsList>
 
@@ -190,6 +194,9 @@ const errorText = computed(() => {
         </UiTabsContent>
         <UiTabsContent v-if="group.type === 'TONTINE'" value="cycles">
           <GroupCyclesTab :group-id="group.id" :currency="group.base_currency" />
+        </UiTabsContent>
+        <UiTabsContent v-if="group.type === 'TONTINE'" value="journal">
+          <GroupJournalTab :group-id="group.id" :currency="group.base_currency" />
         </UiTabsContent>
       </UiTabs>
 

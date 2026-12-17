@@ -9,6 +9,25 @@ import type { CountryCode } from './stats.api'
 
 import { http } from '../http'
 
+/** One decision of a tontine, as GET /admin/groups/:id/journal answers it (same as the app). */
+export interface JournalEntry {
+  id: string
+  at: string
+  type: string
+  actor_name: string | null
+  member_name: string | null
+  amount: number | null
+  round_number: number | null
+  cycle_number: number | null
+  count: number | null
+  detail: string | null
+}
+
+export interface JournalPage {
+  entries: JournalEntry[]
+  next_before: string | null
+}
+
 export type GroupType = 'SPLIT_BILL' | 'TONTINE'
 export type GroupSort = 'created_at:desc' | 'created_at:asc' | 'last_activity:desc'
 export type CycleStatus = 'ACTIVE' | 'PAUSED' | 'COMPLETED'
@@ -308,5 +327,17 @@ export function useMembersDetailRead(groupId: MaybeRefOrGetter<string>, cycleId:
         `/admin/groups/${toValue(groupId)}/cycles/${toValue(cycleId)}/members-detail`,
         { method: 'GET', headers: reasonHeaders(reason) },
       )).data,
+  })
+}
+
+/** The tontine's journal of decisions: names members and fines, so read behind a reason. */
+export function useGroupJournalRead(id: MaybeRefOrGetter<string>) {
+  return useMutation({
+    mutationFn: async ({ reason, before }: { reason: string, before?: string | null }) =>
+      (await http.request<JournalPage>(`/admin/groups/${toValue(id)}/journal`, {
+        method: 'GET',
+        query: before ? { before } : undefined,
+        headers: reasonHeaders(reason),
+      })).data,
   })
 }

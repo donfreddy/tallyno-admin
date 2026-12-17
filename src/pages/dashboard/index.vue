@@ -2,6 +2,7 @@
 import type { CountryCode, PeriodDays, TimeseriesMetric } from '@/services/api/stats.api'
 
 import { BasicPage } from '@/components/global-layout'
+import { useRecapStatsQuery } from '@/services/api/recap.api'
 import {
   useDeletionReasonsQuery,
   useFunnelQuery,
@@ -10,7 +11,7 @@ import {
   useTimeseriesQuery,
   useTontineHealthQuery,
 } from '@/services/api/stats.api'
-import { formatAmount } from '@/utils/format'
+import { formatAmount, formatDateTime } from '@/utils/format'
 
 import KpiTile from './components/kpi-tile.vue'
 import LineChart from './components/line-chart.vue'
@@ -48,6 +49,7 @@ const series = useTimeseriesQuery(() => ({ ...params.value, metric: metric.value
 const funnel = useFunnelQuery(params)
 const health = useTontineHealthQuery(params)
 const messages = useMessagesStatsQuery(() => ({ period_days: params.value.period_days }))
+const recap = useRecapStatsQuery()
 const departures = useDeletionReasonsQuery(() => ({ period_days: params.value.period_days }))
 const departureRows = computed(() => departures.data.value ? deletionReasonRows(departures.data.value.by_reason) : [])
 
@@ -273,6 +275,32 @@ function onCountryChange(event: Event) {
           </p>
         </StatCard>
       </div>
+
+      <StatCard
+        title="Bilan de l'année"
+        :description="recap.data.value ? `Notification « Ton année ${recap.data.value.year} » du 31 décembre à 18h` : undefined"
+        :loading="recap.isLoading.value"
+        :error="recap.error.value"
+        @retry="recap.refetch()"
+      >
+        <dl v-if="recap.data.value" class="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm">
+          <dt>Membres prévenus</dt>
+          <dd class="tabular-nums font-medium">
+            {{ recap.data.value.told.toLocaleString('fr-FR') }}
+          </dd>
+          <dt>Ouvertes dans l'app</dt>
+          <dd class="tabular-nums font-medium">
+            {{ recap.data.value.opened.toLocaleString('fr-FR') }}
+            <span v-if="recap.data.value.told > 0" class="text-muted-foreground">
+              • {{ Math.round((recap.data.value.opened * 100) / recap.data.value.told) }} %
+            </span>
+          </dd>
+          <dt>Envoi prévu</dt>
+          <dd class="tabular-nums text-muted-foreground">
+            {{ formatDateTime(recap.data.value.sends_at) }}
+          </dd>
+        </dl>
+      </StatCard>
 
       <StatCard
         title="Départs"
