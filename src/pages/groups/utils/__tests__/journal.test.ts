@@ -29,8 +29,15 @@ describe('journalSentence', () => {
     expect(journalSentence(entry({ type: 'TREASURER_CHANGED' }))).toBe('Awa a confié la caisse à Bob')
   })
 
-  it('names the bureau for an event older than its author', () => {
-    expect(journalSentence(entry({ type: 'ROUNDS_REORDERED', actor_name: null }))).toBe('Le bureau a changé l\'ordre des tours')
+  it('never invents an author, never guesses a gender', () => {
+    expect(journalSentence(entry({ type: 'ROUNDS_REORDERED', actor_name: null }))).toBe('L\'ordre des tours a changé')
+    expect(journalSentence(entry({ type: 'MEMBER_ADDED', actor_name: null }))).toBe('Arrivée de Bob dans la tontine')
+    expect(journalSentence(entry({ type: 'MEMBER_REMOVED', actor_name: null }))).toBe('Bob ne fait plus partie de la tontine')
+  })
+
+  it('a place in double giving way is the member\'s own doing', () => {
+    expect(journalSentence(entry({ type: 'MEMBER_MERGED', actor_name: 'Bob' })))
+      .toBe('Bob a rattaché un autre numéro : sa place en double a été retirée du calendrier')
   })
 
   it('adds the round and the amount in the group currency', () => {
