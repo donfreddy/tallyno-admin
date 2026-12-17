@@ -295,7 +295,7 @@ function onCountryChange(event: Event) {
               • {{ Math.round((recap.data.value.opened * 100) / recap.data.value.told) }} %
             </span>
           </dd>
-          <dt>Envoi prévu</dt>
+          <dt>{{ new Date(recap.data.value.sends_at) > new Date() ? 'Envoi prévu' : 'Envoyée le' }}</dt>
           <dd class="tabular-nums text-muted-foreground">
             {{ formatDateTime(recap.data.value.sends_at) }}
           </dd>

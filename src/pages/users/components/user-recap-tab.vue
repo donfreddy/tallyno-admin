@@ -27,8 +27,14 @@ const reasonUsed = ref<string | null>(null)
 const recap = ref<AdminYearRecap | null>(null)
 
 async function load(reason: string) {
+  const asked = year.value
   try {
-    recap.value = await read({ reason, year: year.value })
+    const result = await read({ reason, year: asked })
+    // An answer for a year no longer selected is dropped.
+    if (year.value !== asked) {
+      return
+    }
+    recap.value = result
     reasonUsed.value = reason
   }
   catch (e) {
@@ -47,6 +53,8 @@ async function tellAgain(reason: string) {
 }
 
 watch(year, () => {
+  // Never last year's figures under this year's label, even on an error.
+  recap.value = null
   if (reasonUsed.value) {
     void load(reasonUsed.value)
   }
