@@ -1,0 +1,77 @@
+import { describe, expect, it } from 'vitest'
+
+import type { JournalEntry } from '@/services/api/groups.api'
+
+import { journalSentence } from '../journal'
+
+function entry(over: Partial<JournalEntry>): JournalEntry {
+  return {
+    id: 'e1',
+    at: '2026-12-01T10:00:00Z',
+    type: 'MEMBER_ADDED',
+    actor_name: 'Awa',
+    member_name: 'Bob',
+    amount: null,
+    round_number: null,
+    cycle_number: null,
+    count: null,
+    detail: null,
+    ...over,
+  }
+}
+
+const plain = (s: string) => s.replace(/\u202F|\xA0/g, ' ')
+
+describe('journalSentence', () => {
+  it('says who did what to whom, as the app does', () => {
+    expect(journalSentence(entry({}))).toBe('Awa a ajouté Bob à la tontine')
+    expect(journalSentence(entry({ type: 'MEMBER_BANNED' }))).toBe('Awa a exclu Bob de la tontine')
+    expect(journalSentence(entry({ type: 'TREASURER_CHANGED' }))).toBe('Awa a confié la caisse à Bob')
+  })
+
+  it('never invents an author, never guesses a gender', () => {
+    expect(journalSentence(entry({ type: 'ROUNDS_REORDERED', actor_name: null }))).toBe('L\'ordre des tours a changé')
+    expect(journalSentence(entry({ type: 'MEMBER_ADDED', actor_name: null }))).toBe('Arrivée de Bob dans la tontine')
+    expect(journalSentence(entry({ type: 'MEMBER_REMOVED', actor_name: null }))).toBe('Bob ne fait plus partie de la tontine')
+  })
+
+  it('a place in double giving way is the member\'s own doing', () => {
+    expect(journalSentence(entry({ type: 'MEMBER_MERGED', actor_name: 'Bob' })))
+      .toBe('Bob a rattaché un autre numéro : sa place en double a été retirée du calendrier')
+  })
+
+  it('adds the round and the amount in the group currency', () => {
+    expect(plain(journalSentence(entry({ type: 'PAYMENT_REFUSED', round_number: 3, amount: 10000 }), 'XAF')))
+      .toBe('Awa a refusé la déclaration de Bob du tour 3 (10 000 XAF)')
+  })
+
+  it('tells a pot received by oneself apart from one confirmed by another', () => {
+    expect(journalSentence(entry({ type: 'POT_RECEIVED', member_name: 'Awa', round_number: 2 })))
+      .toBe('Awa a confirmé avoir reçu le pot du tour 2')
+    expect(journalSentence(entry({ type: 'POT_RECEIVED', round_number: 2 })))
+      .toBe('Awa a confirmé que Bob a reçu le pot du tour 2')
+  })
+
+  it('words the opening of the rounds and the late fine rule', () => {
+    expect(journalSentence(entry({ type: 'OPENING_CHANGED', detail: 'AFTER_PREVIOUS' })))
+      .toBe('Awa a changé l\'ouverture des tours : dès le lendemain de la réunion précédente')
+    expect(journalSentence(entry({ type: 'OPENING_CHANGED', count: 1 })))
+      .toBe('Awa a changé l\'ouverture des tours : 1 jour avant leur date')
+    expect(journalSentence(entry({ type: 'OPENING_CHANGED', count: 0 })))
+      .toBe('Awa a changé l\'ouverture des tours : à leur date')
+    expect(journalSentence(entry({ type: 'LATE_FINE_RULE_CHANGED', amount: null }))).toBe('Awa a retiré l\'amende de retard')
+    expect(plain(journalSentence(entry({ type: 'LATE_FINE_RULE_CHANGED', amount: 500, count: 3 }))))
+      .toBe('Awa a fixé l\'amende de retard à 500 XAF, 3 jours après la date')
+  })
+
+  it('words a forced close and a fine with its reason', () => {
+    expect(journalSentence(entry({ type: 'ROUND_FORCE_CLOSED', actor_name: null, round_number: 4, count: 2 })))
+      .toBe('Le tour 4 a été clos automatiquement : 2 parts restent à payer')
+    expect(plain(journalSentence(entry({ type: 'FINE_ISSUED', amount: 1000, detail: 'Absent à la réunion' }))))
+      .toBe('Awa a mis une amende à Bob (1 000 XAF) : « Absent à la réunion »')
+  })
+
+  it('never throws on an unknown type', () => {
+    expect(journalSentence(entry({ type: 'SOMETHING_NEW' }))).toBe('Awa a pris une décision')
+  })
+})
