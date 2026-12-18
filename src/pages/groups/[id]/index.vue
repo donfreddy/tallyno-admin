@@ -8,6 +8,7 @@ import { ApiError } from '@/services/api-client'
 import { useGroupQuery, useSetFounder } from '@/services/api/groups.api'
 import { formatDate, formatDateTime } from '@/utils/format'
 
+import GroupBureauTab from '../components/group-bureau-tab.vue'
 import GroupCyclesTab from '../components/group-cycles-tab.vue'
 import GroupExpensesTab from '../components/group-expenses-tab.vue'
 import GroupJournalTab from '../components/group-journal-tab.vue'
@@ -104,6 +105,9 @@ const errorText = computed(() => {
           <UiTabsTrigger v-if="group.type === 'TONTINE'" value="journal">
             Journal
           </UiTabsTrigger>
+          <UiTabsTrigger v-if="group.type === 'TONTINE'" value="bureau">
+            Bureau
+          </UiTabsTrigger>
         </UiTabsList>
 
         <UiTabsContent value="overview">
@@ -197,6 +201,9 @@ const errorText = computed(() => {
         </UiTabsContent>
         <UiTabsContent v-if="group.type === 'TONTINE'" value="journal">
           <GroupJournalTab :group-id="group.id" :currency="group.base_currency" />
+        </UiTabsContent>
+        <UiTabsContent v-if="group.type === 'TONTINE'" value="bureau">
+          <GroupBureauTab :group-id="group.id" :currency="group.base_currency" />
         </UiTabsContent>
       </UiTabs>
 

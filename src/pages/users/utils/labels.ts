@@ -23,6 +23,10 @@ const AUDIT_LABELS: Record<string, string> = {
   GROUP_EXPENSES_VIEW: 'Dépenses d\'un groupe consultées',
   GROUP_SETTLEMENTS_VIEW: 'Règlements d\'un groupe consultés',
   GROUP_CYCLE_DETAIL_VIEW: 'Détail par membre d\'un cycle consulté',
+  GROUP_JOURNAL_VIEW: 'Journal d\'un groupe consulté',
+  GROUP_BUREAU_VIEW: 'Tableau de bord du bureau consulté',
+  USER_RECAP_VIEW: 'Bilan de l\'année d\'un membre consulté',
+  YEAR_RECAP_RESEND: 'Bilan de l\'année renvoyé',
   FEE_GRID_PUBLISH: 'Grille de frais publiée',
 }
 
