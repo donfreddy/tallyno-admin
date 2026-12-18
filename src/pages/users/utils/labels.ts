@@ -28,6 +28,7 @@ const AUDIT_LABELS: Record<string, string> = {
   USER_RECAP_VIEW: 'Bilan de l\'année d\'un membre consulté',
   YEAR_RECAP_RESEND: 'Bilan de l\'année renvoyé',
   FEE_GRID_PUBLISH: 'Grille de frais publiée',
+  REFUND_RESOLVE: 'Remboursement traité',
 }
 
 /** Readable name of an audit action, the raw code when it is not known yet. */

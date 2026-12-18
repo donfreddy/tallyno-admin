@@ -6,9 +6,9 @@ import type { BureauDashboard, PayBucket } from '@/services/api/groups.api'
 import ReasonDialog from '@/components/reason-dialog.vue'
 import { ApiError } from '@/services/api-client'
 import { useGroupBureauRead } from '@/services/api/groups.api'
-import { formatAmount, formatDate } from '@/utils/format'
+import { formatAmount } from '@/utils/format'
 
-import { collectedPercent, confirmationDelay, punctualityLine } from '../utils/bureau'
+import { collectedPercent, confirmationDelay, problemsLine, punctualityLine, roundDay } from '../utils/bureau'
 
 const props = defineProps<{ groupId: string, currency: string }>()
 const auth = useAuthStore()
@@ -23,8 +23,12 @@ const others = computed(() => board.value?.members.filter(m => !m.follow_up) ?? 
 const isEmpty = computed(() => !board.value?.members.length && !board.value?.rounds.length)
 
 async function load(reason: string) {
+  const id = props.groupId
   try {
-    board.value = await mutateAsync({ reason })
+    const answer = await mutateAsync({ reason })
+    // Another group opened meanwhile: this answer is not its board.
+    if (id === props.groupId)
+      board.value = answer
   }
   catch (e) {
     toast.error(e instanceof ApiError ? e.message : 'Affichage impossible.')
@@ -76,7 +80,7 @@ watch(() => props.groupId, () => {
             <ul class="grid divide-y rounded-md border border-red-500/40">
               <li v-for="m in toFollowUp" :key="m.member_id" class="grid gap-0.5 px-4 py-3">
                 <span class="font-medium">{{ m.name }}</span>
-                <span class="text-xs text-muted-foreground">{{ punctualityLine(m) }}</span>
+                <span class="text-xs text-muted-foreground">{{ problemsLine(m) }}</span>
               </li>
             </ul>
           </section>
@@ -101,7 +105,7 @@ watch(() => props.groupId, () => {
               <li v-for="r in board.rounds" :key="r.round_id" class="flex items-center justify-between gap-4 px-4 py-3">
                 <div class="grid gap-0.5">
                   <span class="font-medium">Tour {{ r.meeting }} • pot de {{ r.beneficiary_name }}</span>
-                  <span v-if="r.due_date" class="text-xs text-muted-foreground">{{ formatDate(r.due_date) }}</span>
+                  <span v-if="r.due_date" class="text-xs text-muted-foreground">{{ roundDay(r.due_date) }}</span>
                 </div>
                 <div class="grid gap-0.5 text-right">
                   <span class="tabular-nums">{{ formatAmount(r.collected, currency) }}</span>
@@ -138,7 +142,7 @@ watch(() => props.groupId, () => {
               <template v-if="board.avg_confirmation_hours != null">
                 <dt>Délai moyen de confirmation</dt>
                 <dd class="tabular-nums">
-                  {{ confirmationDelay(board.avg_confirmation_hours) }}
+                  {{ confirmationDelay(board.avg_confirmation_hours) }} après la déclaration
                 </dd>
               </template>
             </dl>

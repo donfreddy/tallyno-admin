@@ -19,7 +19,7 @@ import { GROUP_TYPE_LABELS } from '../utils/labels'
 const route = useRoute('/groups/[id]/')
 const groupId = computed(() => route.params.id)
 
-const TABS = ['overview', 'members', 'expenses', 'settlements', 'cycles', 'journal'] as const
+const TABS = ['overview', 'members', 'expenses', 'settlements', 'cycles', 'journal', 'bureau'] as const
 const tab = useUrlState<(typeof TABS)[number]>('tab', 'overview', TABS)
 
 const auth = useAuthStore()

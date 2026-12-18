@@ -1,13 +1,23 @@
 import type { BureauMember, BureauRound } from '@/services/api/groups.api'
 
-/** "7 sur 9 à l'heure • 1 en retard • 1 non payé", worded as in the app. */
-export function punctualityLine(m: BureauMember): string {
-  const parts = [`${m.on_time} sur ${m.due} à l'heure`]
+/** "2 en retard • 1 non payé": why a member is on the call list. */
+export function problemsLine(m: BureauMember): string {
+  const parts: string[] = []
   if (m.late > 0)
     parts.push(`${m.late} en retard`)
   if (m.missed > 0)
     parts.push(m.missed === 1 ? '1 non payé' : `${m.missed} non payés`)
   return parts.join(' • ')
+}
+
+/** "7 sur 9 à l'heure • 1 en retard • 1 non payé", worded as in the app. */
+export function punctualityLine(m: BureauMember): string {
+  return [`${m.on_time} sur ${m.due} à l'heure`, problemsLine(m)].filter(Boolean).join(' • ')
+}
+
+/** A round's day as the group lives it, in Douala, whatever the browser's zone. */
+export function roundDay(iso: string): string {
+  return new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeZone: 'Africa/Douala' }).format(new Date(iso))
 }
 
 /** Share of the pot collected, rounded down so 99.6 % never reads 100 %. */

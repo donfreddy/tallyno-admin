@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { BureauMember, BureauRound } from '@/services/api/groups.api'
 
-import { collectedPercent, confirmationDelay, punctualityLine } from '../bureau'
+import { collectedPercent, confirmationDelay, problemsLine, punctualityLine, roundDay } from '../bureau'
 
 function member(over: Partial<BureauMember>): BureauMember {
   return { member_id: 'm', name: 'Awa', due: 3, on_time: 3, late: 0, missed: 0, follow_up: false, ...over }
@@ -36,5 +36,18 @@ describe('confirmationDelay', () => {
     expect(confirmationDelay(0.4)).toBe('moins d\'une heure')
     expect(confirmationDelay(5.5)).toBe('6 h')
     expect(confirmationDelay(36)).toBe('1,5 j')
+  })
+})
+
+describe('problemsLine', () => {
+  it('only what went wrong', () => {
+    expect(problemsLine(member({ on_time: 1, late: 2, missed: 1 }))).toBe('2 en retard • 1 non payé')
+  })
+})
+
+describe('roundDay', () => {
+  it('the day in Douala, not in the browser', () => {
+    // Midnight in Douala is 23:00 UTC the day before.
+    expect(roundDay('2026-12-25T23:00:00Z')).toBe(roundDay('2026-12-26T12:00:00Z'))
   })
 })
