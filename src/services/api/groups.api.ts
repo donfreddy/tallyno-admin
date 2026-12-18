@@ -28,6 +28,42 @@ export interface JournalPage {
   next_before: string | null
 }
 
+/** One member's punctuality on the running cycle, as the bureau sees it. */
+export interface BureauMember {
+  member_id: string
+  name: string
+  due: number
+  on_time: number
+  late: number
+  missed: number
+  follow_up: boolean
+}
+
+export interface BureauRound {
+  round_id: string
+  meeting: number
+  beneficiary_name: string
+  due_date: string | null
+  status: string
+  expected: number
+  collected: number
+}
+
+export interface PayBucket {
+  count: number
+  amount: number
+}
+
+/** GET /admin/groups/:id/bureau: the bureau's dashboard, same as the app's. */
+export interface BureauDashboard {
+  cycle_number: number | null
+  collection_type: string | null
+  members: BureauMember[]
+  rounds: BureauRound[]
+  methods: { mobile_money: PayBucket, cash: PayBucket, other: PayBucket } | null
+  avg_confirmation_hours: number | null
+}
+
 export type GroupType = 'SPLIT_BILL' | 'TONTINE'
 export type GroupSort = 'created_at:desc' | 'created_at:asc' | 'last_activity:desc'
 export type CycleStatus = 'ACTIVE' | 'PAUSED' | 'COMPLETED'
@@ -337,6 +373,17 @@ export function useGroupJournalRead(id: MaybeRefOrGetter<string>) {
       (await http.request<JournalPage>(`/admin/groups/${toValue(id)}/journal`, {
         method: 'GET',
         query: before ? { before } : undefined,
+        headers: reasonHeaders(reason),
+      })).data,
+  })
+}
+
+/** The bureau's dashboard of a tontine: rates members by name, so read behind a reason. */
+export function useGroupBureauRead(id: MaybeRefOrGetter<string>) {
+  return useMutation({
+    mutationFn: async ({ reason }: { reason: string }) =>
+      (await http.request<BureauDashboard>(`/admin/groups/${toValue(id)}/bureau`, {
+        method: 'GET',
         headers: reasonHeaders(reason),
       })).data,
   })

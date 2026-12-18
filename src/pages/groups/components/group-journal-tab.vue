@@ -21,8 +21,12 @@ const entries = ref<JournalEntry[] | null>(null)
 const next = ref<string | null>(null)
 
 async function load(reason: string, before: string | null = null) {
+  const id = props.groupId
   try {
     const page = await mutateAsync({ reason, before })
+    // Another group opened meanwhile: this page is not its journal.
+    if (id !== props.groupId)
+      return
     entries.value = before ? [...(entries.value ?? []), ...page.entries] : page.entries
     next.value = page.next_before
     reasonUsed.value = reason
