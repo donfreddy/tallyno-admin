@@ -7,13 +7,18 @@ import { formatAmount } from '@/utils/format'
  * exactly what the group reads. Who acted is never invented: without an author, the sentence
  * names nobody and guesses no gender.
  */
-export function journalSentence(e: JournalEntry, currency = 'XAF'): string {
+export function journalSentence(e: JournalEntry, currency = 'XAF', split = false): string {
   const actor = e.actor_name
   const member = e.member_name ?? 'un membre'
   const money = e.amount == null ? '' : ` (${formatAmount(e.amount, currency)})`
   const round = e.round_number == null ? '' : ` du tour ${e.round_number}`
   const roundNo = e.round_number == null ? '' : ` ${e.round_number}`
   const days = (n: number) => `${n} ${n > 1 ? 'jours' : 'jour'}`
+  // Where members come and go: a tontine, or a split group.
+  const to = split ? 'au groupe' : 'à la tontine'
+  const into = split ? 'dans le groupe' : 'dans la tontine'
+  const from = split ? 'du groupe' : 'de la tontine'
+  const the = split ? 'le groupe' : 'la tontine'
   switch (e.type) {
     case 'TONTINE_CREATED':
       return 'La tontine a été créée'
@@ -22,17 +27,39 @@ export function journalSentence(e: JournalEntry, currency = 'XAF'): string {
     case 'CYCLE_CLOSED':
       return actor == null ? `Le cycle ${e.cycle_number} est terminé` : `${actor} a clos le cycle ${e.cycle_number}`
     case 'MEMBER_ADDED':
-      return actor == null ? `Arrivée de ${member} dans la tontine` : `${actor} a ajouté ${member} à la tontine`
+      return actor == null ? `Arrivée de ${member} ${into}` : `${actor} a ajouté ${member} ${to}`
     case 'MEMBER_JOINED':
-      return `${member} a rejoint la tontine avec le lien`
+      return `${member} a rejoint ${the} avec le lien`
     case 'MEMBER_REMOVED':
-      return actor == null ? `${member} ne fait plus partie de la tontine` : `${actor} a retiré ${member} de la tontine`
+      return actor == null ? `${member} ne fait plus partie ${from}` : `${actor} a retiré ${member} ${from}`
     case 'MEMBER_MERGED':
       return `${member} a rattaché un autre numéro : sa place en double a été retirée du calendrier`
     case 'MEMBER_BANNED':
       return actor == null ? `Exclusion de ${member} de la tontine` : `${actor} a exclu ${member} de la tontine`
     case 'MEMBER_LEFT':
+      if (split)
+        return e.detail == null ? `${member} a quitté le groupe` : `${member} a quitté le groupe et l'a confié à ${e.detail}`
       return `${member} ne repart pas dans le cycle ${e.cycle_number} et quitte la tontine`
+    case 'GROUP_CREATED': {
+      const named = e.detail == null ? '' : ` « ${e.detail} »`
+      return actor == null ? `Le groupe${named} a été créé` : `${actor} a créé le groupe${named}`
+    }
+    case 'GROUP_UPDATED':
+      if (e.detail != null)
+        return actor == null ? `Le groupe s'appelle maintenant « ${e.detail} »` : `${actor} a renommé le groupe « ${e.detail} »`
+      return actor == null ? 'Les informations du groupe ont changé' : `${actor} a modifié les informations du groupe`
+    case 'ROLE_CHANGED': {
+      const admin = e.detail === 'ADMIN'
+      if (actor == null)
+        return admin ? `${member} est maintenant admin` : `${member} n'est plus admin`
+      return admin ? `${actor} a nommé ${member} admin` : `${actor} a retiré à ${member} son rôle d'admin`
+    }
+    case 'EXPENSE_DELETED': {
+      const what = e.detail == null ? 'une dépense' : `la dépense « ${e.detail} »`
+      return actor == null
+        ? `${what[0].toUpperCase()}${what.slice(1)} a été supprimée${money}`
+        : `${actor} a supprimé ${what}${money}`
+    }
     case 'TREASURER_CHANGED':
       return actor == null ? `La caisse est maintenant tenue par ${member}` : `${actor} a confié la caisse à ${member}`
     case 'ROUNDS_REORDERED':

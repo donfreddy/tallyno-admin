@@ -10,7 +10,7 @@ import { formatDateTime } from '@/utils/format'
 
 import { journalSentence } from '../utils/journal'
 
-const props = defineProps<{ groupId: string, currency: string }>()
+const props = defineProps<{ groupId: string, currency: string, split?: boolean }>()
 const auth = useAuthStore()
 const { mutateAsync, isPending } = useGroupJournalRead(() => props.groupId)
 
@@ -51,8 +51,10 @@ watch(() => props.groupId, () => {
           Journal du groupe
         </UiCardTitle>
         <UiCardDescription>
-          Les décisions du bureau et du système, mot pour mot ce que lisent les membres. Il nomme des
-          membres et des amendes : l'accès demande un motif et est tracé.
+          {{ split
+            ? 'Arrivées, départs, rôles et dépenses supprimées, mot pour mot ce que lisent les membres.'
+            : 'Les décisions du bureau et du système, mot pour mot ce que lisent les membres.' }}
+          Il nomme des membres : l'accès demande un motif et est tracé.
         </UiCardDescription>
       </UiCardHeader>
       <UiCardContent class="grid gap-3">
@@ -70,7 +72,7 @@ watch(() => props.groupId, () => {
           </p>
           <ol v-else class="grid divide-y rounded-md border">
             <li v-for="e in entries" :key="e.id" class="grid gap-0.5 px-4 py-3">
-              <span>{{ journalSentence(e, currency) }}</span>
+              <span>{{ journalSentence(e, currency, split) }}</span>
               <span class="text-xs text-muted-foreground tabular-nums">{{ formatDateTime(e.at) }}</span>
             </li>
           </ol>

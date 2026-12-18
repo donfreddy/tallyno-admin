@@ -102,7 +102,7 @@ const errorText = computed(() => {
           <UiTabsTrigger v-if="group.type === 'TONTINE'" value="cycles">
             Cycles ({{ group.counters.cycles_count }})
           </UiTabsTrigger>
-          <UiTabsTrigger v-if="group.type === 'TONTINE'" value="journal">
+          <UiTabsTrigger value="journal">
             Journal
           </UiTabsTrigger>
           <UiTabsTrigger v-if="group.type === 'TONTINE'" value="bureau">
@@ -199,8 +199,8 @@ const errorText = computed(() => {
         <UiTabsContent v-if="group.type === 'TONTINE'" value="cycles">
           <GroupCyclesTab :group-id="group.id" :currency="group.base_currency" />
         </UiTabsContent>
-        <UiTabsContent v-if="group.type === 'TONTINE'" value="journal">
-          <GroupJournalTab :group-id="group.id" :currency="group.base_currency" />
+        <UiTabsContent value="journal">
+          <GroupJournalTab :group-id="group.id" :currency="group.base_currency" :split="group.type !== 'TONTINE'" />
         </UiTabsContent>
         <UiTabsContent v-if="group.type === 'TONTINE'" value="bureau">
           <GroupBureauTab :group-id="group.id" :currency="group.base_currency" />

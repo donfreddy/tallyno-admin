@@ -75,3 +75,19 @@ describe('journalSentence', () => {
     expect(journalSentence(entry({ type: 'SOMETHING_NEW' }))).toBe('Awa a pris une décision')
   })
 })
+
+describe('journalSentence of a split group', () => {
+  const split = (over: Partial<JournalEntry>) => journalSentence(entry(over), 'XAF', true)
+
+  it('speaks of the group', () => {
+    expect(split({ type: 'MEMBER_ADDED', actor_name: 'Awa', member_name: 'Bob' })).toBe('Awa a ajouté Bob au groupe')
+    expect(split({ type: 'MEMBER_LEFT', member_name: 'Awa', detail: 'Bob' })).toBe('Awa a quitté le groupe et l\'a confié à Bob')
+    expect(split({ type: 'ROLE_CHANGED', actor_name: 'Awa', member_name: 'Bob', detail: 'ADMIN' })).toBe('Awa a nommé Bob admin')
+    expect(split({ type: 'GROUP_UPDATED', actor_name: 'Awa', detail: 'Coloc 2' })).toBe('Awa a renommé le groupe « Coloc 2 »')
+    expect(split({ type: 'EXPENSE_DELETED', actor_name: 'Bob', detail: 'Gaz', amount: 4000 })).toMatch(/^Bob a supprimé la dépense « Gaz » \(4.000 XAF\)$/)
+  })
+
+  it('a tontine keeps its words', () => {
+    expect(journalSentence(entry({ type: 'MEMBER_ADDED', actor_name: 'Awa', member_name: 'Bob' }))).toBe('Awa a ajouté Bob à la tontine')
+  })
+})
