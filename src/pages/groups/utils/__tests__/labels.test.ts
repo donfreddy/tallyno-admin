@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { describeCycleRules, describeSchedule, paidShare, settlementParties } from '../labels'
+import { contractLabel, describeCycleRules, describeSchedule, paidShare, settlementParties } from '../labels'
 
 describe('describeSchedule', () => {
   it('describes each recurrence kind', () => {
@@ -60,5 +60,13 @@ describe('settlementParties', () => {
   it('reads payer to payee and names a deleted account', () => {
     expect(settlementParties({ payer_label: 'Alice', payee_label: 'Bob' })).toBe('Alice → Bob')
     expect(settlementParties({ payer_label: null, payee_label: 'Bob' })).toBe('Compte supprimé → Bob')
+  })
+})
+
+describe('contractLabel', () => {
+  it('says whether the member signed, and in which language', () => {
+    expect(contractLabel({ contract_signed: false, contract_language: null })).toBe('Non signé')
+    expect(contractLabel({ contract_signed: true, contract_language: 'fr' })).toBe('Signé (français)')
+    expect(contractLabel({ contract_signed: true, contract_language: 'en' })).toBe('Signé (anglais)')
   })
 })

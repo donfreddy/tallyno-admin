@@ -1,4 +1,4 @@
-import type { CycleDetail, CycleStatus, GroupSettlement, GroupType, RoundStatus, SettlementStatus } from '@/services/api/groups.api'
+import type { CycleDetail, CycleStatus, GroupSettlement, GroupType, MemberDetail, RoundStatus, SettlementStatus } from '@/services/api/groups.api'
 
 export const GROUP_TYPE_LABELS: Record<GroupType, string> = {
   SPLIT_BILL: 'Dépenses',
@@ -112,4 +112,11 @@ export const SETTLEMENT_TARGET_LABELS: Record<GroupSettlement['target_type'], st
 /** "Alice → Bob", with the name of a deleted account spelled out. */
 export function settlementParties(s: Pick<GroupSettlement, 'payer_label' | 'payee_label'>): string {
   return `${s.payer_label ?? 'Compte supprimé'} → ${s.payee_label ?? 'Compte supprimé'}`
+}
+
+/** "Signé (anglais)": the contract and the language it was read in. */
+export function contractLabel(m: Pick<MemberDetail, 'contract_signed' | 'contract_language'>): string {
+  if (!m.contract_signed)
+    return 'Non signé'
+  return m.contract_language === 'en' ? 'Signé (anglais)' : 'Signé (français)'
 }

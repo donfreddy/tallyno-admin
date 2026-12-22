@@ -257,6 +257,8 @@ export interface MemberDetail {
   debts_active_amount: number
   fines_due_count: number
   contract_signed: boolean
+  /** The language the contract was read in when accepted; null unsigned. */
+  contract_language: 'fr' | 'en' | null
 }
 
 const GROUPS_KEY = ['admin', 'groups'] as const

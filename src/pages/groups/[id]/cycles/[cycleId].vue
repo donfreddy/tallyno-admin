@@ -11,7 +11,7 @@ import { ApiError } from '@/services/api-client'
 import { useCycleQuery, useGroupQuery, useMembersDetailRead } from '@/services/api/groups.api'
 import { formatAmount, formatDate } from '@/utils/format'
 
-import { COLLECTION_LABELS, CYCLE_STATUS_LABELS, describeCycleRules, describeSchedule, paidShare, ROUND_STATUS_LABELS, STRATEGY_LABELS } from '../../utils/labels'
+import { COLLECTION_LABELS, contractLabel, CYCLE_STATUS_LABELS, describeCycleRules, describeSchedule, paidShare, ROUND_STATUS_LABELS, STRATEGY_LABELS } from '../../utils/labels'
 
 const route = useRoute('/groups/[id]/cycles/[cycleId]')
 const groupId = computed(() => route.params.id)
@@ -281,7 +281,7 @@ const errorText = computed(() => {
                     <UiTableCell class="text-right tabular-nums">
                       {{ m.fines_due_count }}
                     </UiTableCell>
-                    <UiTableCell>{{ m.contract_signed ? 'Signé' : 'Non signé' }}</UiTableCell>
+                    <UiTableCell>{{ contractLabel(m) }}</UiTableCell>
                   </UiTableRow>
                 </UiTableBody>
               </UiTable>
