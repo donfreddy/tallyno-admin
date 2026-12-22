@@ -5,7 +5,7 @@ import { toast } from 'vue-sonner'
 import { BasicPage } from '@/components/global-layout'
 import ReasonDialog from '@/components/reason-dialog.vue'
 import { ApiError } from '@/services/api-client'
-import { useGroupQuery, useSetFounder } from '@/services/api/groups.api'
+import { useGroupQuery, useRestoreGroup, useSetFounder } from '@/services/api/groups.api'
 import { formatDate, formatDateTime } from '@/utils/format'
 
 import GroupBureauTab from '../components/group-bureau-tab.vue'
@@ -25,6 +25,19 @@ const tab = useUrlState<(typeof TABS)[number]>('tab', 'overview', TABS)
 const auth = useAuthStore()
 const { data: group, isLoading, error } = useGroupQuery(groupId)
 const { mutateAsync: setFounder, isPending } = useSetFounder(groupId)
+
+const { mutateAsync: restoreGroup, isPending: restoring } = useRestoreGroup(groupId)
+const restoreOpen = ref(false)
+
+async function confirmRestore(reason: string) {
+  try {
+    await restoreGroup({ reason: reason.trim() })
+    toast.success('Groupe restauré : ses membres le retrouvent.')
+  }
+  catch (e) {
+    toast.error(e instanceof ApiError ? e.message : 'Restauration impossible.')
+  }
+}
 
 const founderOpen = ref(false)
 const nextFounder = computed(() => !group.value?.is_founder)
@@ -60,6 +73,9 @@ const errorText = computed(() => {
           <ArrowLeftIcon />Groupes
         </RouterLink>
       </UiButton>
+      <UiButton v-if="group?.deleted_at && auth.can('groups.write')" variant="outline" @click="restoreOpen = true">
+        Restaurer le groupe
+      </UiButton>
       <UiButton v-if="group && auth.can('groups.write')" variant="outline" @click="founderOpen = true">
         {{ group.is_founder ? 'Retirer le statut fondateur' : 'Marquer comme fondateur' }}
       </UiButton>
@@ -80,7 +96,10 @@ const errorText = computed(() => {
         <UiBadge v-if="group.is_founder" variant="outline">
           Fondateur
         </UiBadge>
-        <UiBadge v-if="group.is_archived" variant="secondary">
+        <UiBadge v-if="group.deleted_at" variant="destructive">
+          Supprimé le {{ formatDate(group.deleted_at) }}
+        </UiBadge>
+        <UiBadge v-else-if="group.is_archived" variant="secondary">
           Archivé{{ group.archived_at ? ` le ${formatDate(group.archived_at)}` : '' }}
         </UiBadge>
       </div>
@@ -206,6 +225,15 @@ const errorText = computed(() => {
           <GroupBureauTab :group-id="group.id" :currency="group.base_currency" />
         </UiTabsContent>
       </UiTabs>
+
+      <ReasonDialog
+        v-model:open="restoreOpen"
+        title="Restaurer ce groupe ?"
+        description="Ses membres le retrouvent dans leurs groupes, et un cycle de tontine suspendu par la suppression reprend. L'action est tracée dans le journal d'audit."
+        confirm-text="Restaurer"
+        :loading="restoring"
+        @confirm="confirmRestore"
+      />
 
       <ReasonDialog
         v-model:open="founderOpen"

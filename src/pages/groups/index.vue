@@ -143,7 +143,7 @@ const errorText = computed(() => {
           </label>
           <label class="flex items-center gap-2 text-sm">
             <UiCheckbox :model-value="archived === 'true'" @update:model-value="reset(() => { archived = $event === true ? 'true' : ''; if ($event === true) dormant = '' })" />
-            Archivés
+            Archivés ou supprimés
           </label>
         </div>
 
@@ -197,7 +197,10 @@ const errorText = computed(() => {
                   <UiBadge v-if="g.has_active_debt" variant="destructive" class="ml-2">
                     Dette
                   </UiBadge>
-                  <UiBadge v-if="g.is_archived" variant="secondary" class="ml-2">
+                  <UiBadge v-if="g.is_deleted" variant="destructive" class="ml-2">
+                    Supprimé
+                  </UiBadge>
+                  <UiBadge v-else-if="g.is_archived" variant="secondary" class="ml-2">
                     Archivé
                   </UiBadge>
                 </UiTableCell>

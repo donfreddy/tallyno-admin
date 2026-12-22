@@ -86,6 +86,8 @@ export interface AdminGroupListItem {
   last_activity: string
   is_founder: boolean
   is_archived: boolean
+  /** Hidden from its members (deleted), as opposed to archived. */
+  is_deleted?: boolean
   active_cycle: { id: string, cycle_number: number } | null
   has_active_debt: boolean
 }
@@ -121,6 +123,8 @@ export interface AdminGroupDetail {
   is_founder: boolean
   is_archived: boolean
   archived_at: string | null
+  /** Hidden from its members (deleted), as opposed to archived (read only). */
+  deleted_at: string | null
   counters: {
     members_count: number
     ghosts_count: number
@@ -321,6 +325,19 @@ export function useSetFounder(id: MaybeRefOrGetter<string>) {
         method: 'PATCH',
         body: { is_founder: isFounder },
         headers: reason ? reasonHeaders(reason) : undefined,
+      })).data,
+    onSuccess: () => client.invalidateQueries({ queryKey: GROUPS_KEY }),
+  })
+}
+
+/** Brings a deleted group back for its members (reason required, audited). */
+export function useRestoreGroup(id: MaybeRefOrGetter<string>) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ reason }: { reason: string }) =>
+      (await http.request<{ id: string, restored: boolean }>(`/admin/groups/${toValue(id)}/restore`, {
+        method: 'POST',
+        headers: reasonHeaders(reason),
       })).data,
     onSuccess: () => client.invalidateQueries({ queryKey: GROUPS_KEY }),
   })
