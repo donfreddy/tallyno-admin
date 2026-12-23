@@ -35,8 +35,12 @@ const { data, isLoading, error } = useGroupCyclesQuery(() => props.groupId)
         <UiCardContent class="grid gap-1 text-sm">
           <div>Début le {{ formatDate(c.start_date) }}<span v-if="c.ended_at">, fin le {{ formatDate(c.ended_at) }}</span></div>
           <div class="tabular-nums">
-            {{ c.rounds_settled + c.rounds_settled_with_default }} tours clos sur {{ c.rounds_total }}
+            {{ c.rounds_settled + c.rounds_settled_with_default + (c.rounds_held_before_tallyno ?? 0) }} tours clos sur {{ c.rounds_total }}
             <span v-if="c.rounds_settled_with_default" class="text-destructive">({{ c.rounds_settled_with_default }} avec impayés)</span>
+            <span v-if="c.rounds_held_before_tallyno" class="text-muted-foreground">(dont {{ c.rounds_held_before_tallyno }} tenus avant Tallyno)</span>
+          </div>
+          <div v-if="c.resumed_at_meeting" class="text-muted-foreground">
+            Repris du cahier au tour {{ c.resumed_at_meeting }}
           </div>
           <div v-if="c.secured_order" class="text-muted-foreground">
             Tirage sécurisé

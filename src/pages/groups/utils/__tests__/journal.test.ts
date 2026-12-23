@@ -29,6 +29,19 @@ describe('journalSentence', () => {
     expect(journalSentence(entry({ type: 'TREASURER_CHANGED' }))).toBe('Awa a confié la caisse à Bob')
   })
 
+  it('a tontine taken over from a paper book, and the debts the book shows', () => {
+    expect(journalSentence(entry({ type: 'CYCLE_RESUMED', round_number: 5 }))).toBe(
+      'Awa a passé la tontine du cahier à Tallyno au tour 5',
+    )
+    expect(plain(journalSentence(entry({
+      type: 'OPENING_DEBT_RECORDED',
+      member_name: 'Fred',
+      amount: 10000,
+      round_number: 3,
+      detail: 'Clé',
+    })))).toBe('Le cahier note que Fred doit 10 000 XAF à Clé (tour 3)')
+  })
+
   it('never invents an author, never guesses a gender', () => {
     expect(journalSentence(entry({ type: 'ROUNDS_REORDERED', actor_name: null }))).toBe('L\'ordre des tours a changé')
     expect(journalSentence(entry({ type: 'MEMBER_ADDED', actor_name: null }))).toBe('Arrivée de Bob dans la tontine')

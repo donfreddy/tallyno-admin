@@ -16,6 +16,7 @@ export const ROUND_STATUS_LABELS: Record<RoundStatus, { label: string, variant: 
   OPEN: { label: 'Ouvert', variant: 'default' },
   SETTLED: { label: 'Soldé', variant: 'secondary' },
   SETTLED_WITH_DEFAULT: { label: 'Soldé avec impayés', variant: 'destructive' },
+  HELD_BEFORE_TALLYNO: { label: 'Tenu avant Tallyno', variant: 'outline' },
 }
 
 const WEEKDAYS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']

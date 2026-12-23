@@ -67,7 +67,8 @@ export interface BureauDashboard {
 export type GroupType = 'SPLIT_BILL' | 'TONTINE'
 export type GroupSort = 'created_at:desc' | 'created_at:asc' | 'last_activity:desc'
 export type CycleStatus = 'ACTIVE' | 'PAUSED' | 'COMPLETED'
-export type RoundStatus = 'PENDING' | 'OPEN' | 'SETTLED' | 'SETTLED_WITH_DEFAULT'
+/** HELD_BEFORE_TALLYNO: a round held in the paper book before the group came to Tallyno. */
+export type RoundStatus = 'PENDING' | 'OPEN' | 'SETTLED' | 'SETTLED_WITH_DEFAULT' | 'HELD_BEFORE_TALLYNO'
 
 export interface PersonRef {
   id: string
@@ -202,9 +203,13 @@ export interface CycleListItem {
   ended_at: string | null
   closed_with_strategy: string | null
   secured_order: boolean
+  /** Taken over at this round, the earlier ones held in the paper book; null for most cycles. */
+  resumed_at_meeting: number | null
   rounds_total: number
   rounds_settled: number
   rounds_settled_with_default: number
+  /** Held in the paper book before the group came to Tallyno: behind the group too. */
+  rounds_held_before_tallyno: number
 }
 
 export interface CycleRound {
@@ -218,7 +223,7 @@ export interface CycleRound {
   expected_count: number
 }
 
-export interface CycleDetail extends Omit<CycleListItem, 'rounds_total' | 'rounds_settled' | 'rounds_settled_with_default'> {
+export interface CycleDetail extends Omit<CycleListItem, 'rounds_total' | 'rounds_settled' | 'rounds_settled_with_default' | 'rounds_held_before_tallyno'> {
   group_id: string
   day_of_week: number | null
   week_order: string | null
