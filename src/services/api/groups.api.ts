@@ -205,6 +205,10 @@ export interface CycleListItem {
   secured_order: boolean
   /** Taken over at this round, the earlier ones held in the paper book; null for most cycles. */
   resumed_at_meeting: number | null
+  /** RECIPROCAL: everyone gives at least cycle_amount, given back at the giver's round. Absent from an older API. */
+  contribution_mode?: 'FIXED' | 'RECIPROCAL'
+  /** RECIPROCAL: the most a member declares alone; null: no cap. */
+  max_contribution?: number | null
   rounds_total: number
   rounds_settled: number
   rounds_settled_with_default: number

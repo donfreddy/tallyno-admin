@@ -1,4 +1,4 @@
-import type { CycleDetail, CycleStatus, GroupSettlement, GroupType, MemberDetail, RoundStatus, SettlementStatus } from '@/services/api/groups.api'
+import type { CycleDetail, CycleListItem, CycleStatus, GroupSettlement, GroupType, MemberDetail, RoundStatus, SettlementStatus } from '@/services/api/groups.api'
 
 export const GROUP_TYPE_LABELS: Record<GroupType, string> = {
   SPLIT_BILL: 'Dépenses',
@@ -50,6 +50,21 @@ export function describeSchedule(c: Pick<CycleDetail, 'frequency_type' | 'day_of
     default:
       return c.frequency_type
   }
+}
+
+/**
+ * How much each member gives, for a reciprocal cycle (TONTINE.md §29): at
+ * least the base, given back at the giver's round, and the cap. Null for a
+ * fixed share, said by the amount alone.
+ */
+export function describeContribution(
+  c: Pick<CycleListItem, 'cycle_amount' | 'contribution_mode' | 'max_contribution'>,
+  money: (amount: number) => string,
+): string | null {
+  if (c.contribution_mode !== 'RECIPROCAL')
+    return null
+  const cap = c.max_contribution ? `plafond ${money(c.max_contribution)}` : 'sans plafond'
+  return `Chacun choisit sa cotisation : au moins ${money(c.cycle_amount)}, rendue au tour de celui qui a donné, ${cap}`
 }
 
 /** Default forced close of a round when the cycle sets no grace period. */

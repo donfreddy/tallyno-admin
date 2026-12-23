@@ -29,7 +29,12 @@ const { data, isLoading, error } = useGroupCyclesQuery(() => props.groupId)
             </UiBadge>
           </UiCardTitle>
           <UiCardDescription>
-            {{ formatAmount(c.cycle_amount, currency) }} par membre et par tour, {{ COLLECTION_LABELS[c.collection_type] }}
+            <template v-if="c.contribution_mode === 'RECIPROCAL'">
+              Au moins {{ formatAmount(c.cycle_amount, currency) }} par membre et par tour, chacun choisit sa cotisation, {{ COLLECTION_LABELS[c.collection_type] }}
+            </template>
+            <template v-else>
+              {{ formatAmount(c.cycle_amount, currency) }} par membre et par tour, {{ COLLECTION_LABELS[c.collection_type] }}
+            </template>
           </UiCardDescription>
         </UiCardHeader>
         <UiCardContent class="grid gap-1 text-sm">
