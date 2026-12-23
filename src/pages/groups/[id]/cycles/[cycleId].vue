@@ -11,7 +11,7 @@ import { ApiError } from '@/services/api-client'
 import { useCycleQuery, useGroupQuery, useMembersDetailRead } from '@/services/api/groups.api'
 import { formatAmount, formatDate } from '@/utils/format'
 
-import { COLLECTION_LABELS, contractLabel, CYCLE_STATUS_LABELS, describeCycleRules, describeSchedule, paidShare, ROUND_STATUS_LABELS, STRATEGY_LABELS } from '../../utils/labels'
+import { COLLECTION_LABELS, contractLabel, CYCLE_STATUS_LABELS, describeContribution, describeCycleRules, describeSchedule, paidShare, ROUND_STATUS_LABELS, STRATEGY_LABELS } from '../../utils/labels'
 
 const route = useRoute('/groups/[id]/cycles/[cycleId]')
 const groupId = computed(() => route.params.id)
@@ -97,6 +97,9 @@ const errorText = computed(() => {
         </UiCardHeader>
         <UiCardContent>
           <ul class="grid gap-1 text-sm">
+            <li v-if="describeContribution(cycle, (n) => formatAmount(n, currency))">
+              {{ describeContribution(cycle, (n) => formatAmount(n, currency)) }}
+            </li>
             <li v-for="rule in describeCycleRules(cycle, (n) => formatAmount(n, currency))" :key="rule">
               {{ rule }}
             </li>

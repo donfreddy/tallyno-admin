@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { contractLabel, describeCycleRules, describeSchedule, paidShare, settlementParties } from '../labels'
+import { contractLabel, describeContribution, describeCycleRules, describeSchedule, paidShare, settlementParties } from '../labels'
 
 describe('describeSchedule', () => {
   it('describes each recurrence kind', () => {
@@ -53,6 +53,22 @@ describe('describeCycleRules', () => {
   it('applies a fine with no delay from the due date', () => {
     expect(describeCycleRules({ grace_period_days: 1, late_fine_amount: 1000, late_fine_delay_days: 0, open_days_before: 1 }, money)[2])
       .toBe('Amende de retard : 1000 XAF, dès l\'échéance')
+  })
+})
+
+describe('describeContribution', () => {
+  const money = (n: number) => `${n} XAF`
+
+  it('says nothing more for a fixed share, or an API without the mode', () => {
+    expect(describeContribution({ cycle_amount: 5000, contribution_mode: 'FIXED', max_contribution: null }, money)).toBeNull()
+    expect(describeContribution({ cycle_amount: 5000 }, money)).toBeNull()
+  })
+
+  it('says the base, the give-back rule and the cap of a reciprocal cycle', () => {
+    expect(describeContribution({ cycle_amount: 5000, contribution_mode: 'RECIPROCAL', max_contribution: 25000 }, money))
+      .toBe('Chacun choisit sa cotisation : au moins 5000 XAF, rendue au tour de celui qui a donné, plafond 25000 XAF')
+    expect(describeContribution({ cycle_amount: 5000, contribution_mode: 'RECIPROCAL', max_contribution: null }, money))
+      .toBe('Chacun choisit sa cotisation : au moins 5000 XAF, rendue au tour de celui qui a donné, sans plafond')
   })
 })
 
