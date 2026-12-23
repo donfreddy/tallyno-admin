@@ -120,6 +120,9 @@ watch(() => props.groupId, () => {
                   <UiTableCell>{{ SETTLEMENT_METHOD_LABELS[s.method] ?? s.method }}</UiTableCell>
                   <UiTableCell class="text-right tabular-nums whitespace-nowrap">
                     {{ formatAmount(s.amount, currency) }}
+                    <span v-if="s.transfer_fee" class="block text-xs text-muted-foreground">
+                      + {{ formatAmount(s.transfer_fee, currency) }} de frais
+                    </span>
                   </UiTableCell>
                   <UiTableCell>
                     <UiBadge :variant="SETTLEMENT_STATUS_LABELS[s.status]?.variant ?? 'outline'">

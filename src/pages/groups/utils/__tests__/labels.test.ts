@@ -54,6 +54,13 @@ describe('describeCycleRules', () => {
     expect(describeCycleRules({ grace_period_days: 1, late_fine_amount: 1000, late_fine_delay_days: 0, open_days_before: 1 }, money)[2])
       .toBe('Amende de retard : 1000 XAF, dès l\'échéance')
   })
+
+  it('says the fee rule only when the réunion asks for it', () => {
+    const base = { grace_period_days: 0, late_fine_amount: null, late_fine_delay_days: 0, open_days_before: 0 }
+    expect(describeCycleRules({ ...base, send_with_fees: true }, money).at(-1))
+      .toBe('Cotisations envoyées avec les frais de retrait, dits par chaque payeur')
+    expect(describeCycleRules({ ...base, send_with_fees: false }, money)).toHaveLength(3)
+  })
 })
 
 describe('describeContribution', () => {

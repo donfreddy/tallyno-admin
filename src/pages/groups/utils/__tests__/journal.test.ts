@@ -99,6 +99,15 @@ describe('journalSentence', () => {
       .toBe('Awa a fixé l\'amende de retard à 500 XAF, 3 jours après la date')
   })
 
+  it('words the fee rule, with or without its author', () => {
+    expect(journalSentence(entry({ type: 'FEES_RULE_CHANGED', detail: 'ON' })))
+      .toBe('Awa a demandé d\'envoyer avec les frais de retrait')
+    expect(journalSentence(entry({ type: 'FEES_RULE_CHANGED', detail: 'OFF' })))
+      .toBe('Awa ne demande plus les frais de retrait')
+    expect(journalSentence(entry({ type: 'FEES_RULE_CHANGED', detail: 'OFF', actor_name: null })))
+      .toBe('Frais de retrait plus demandés')
+  })
+
   it('words a forced close and a fine with its reason', () => {
     expect(journalSentence(entry({ type: 'ROUND_FORCE_CLOSED', actor_name: null, round_number: 4, count: 2 })))
       .toBe('Le tour 4 a été clos automatiquement : 2 parts restent à payer')
