@@ -42,6 +42,28 @@ describe('journalSentence', () => {
     })))).toBe('Le cahier note que Fred doit 10 000 XAF à Clé (tour 3)')
   })
 
+  it('a fine cut from a contribution, a fine for those already served', () => {
+    expect(plain(journalSentence(entry({
+      type: 'FINE_DECIDED',
+      member_name: 'Paul',
+      amount: 1000,
+      round_number: 5,
+      detail: 'DEDUCTED',
+    })))).toBe('Awa a retenu l\'amende de Paul (1 000 XAF) sur sa cotisation du tour 5')
+    expect(plain(journalSentence(entry({
+      type: 'FINE_DECIDED',
+      member_name: 'Paul',
+      amount: 1000,
+      detail: 'REOPENED',
+    })))).toBe('Awa a annulé l\'encaissement : l\'amende de Paul (1 000 XAF) est de nouveau due')
+    expect(plain(journalSentence(entry({
+      type: 'LATE_FINE_RULE_CHANGED',
+      amount: 1000,
+      count: 0,
+      detail: '2000',
+    })))).toContain('(2 000 XAF après son pot)')
+  })
+
   it('never invents an author, never guesses a gender', () => {
     expect(journalSentence(entry({ type: 'ROUNDS_REORDERED', actor_name: null }))).toBe('L\'ordre des tours a changé')
     expect(journalSentence(entry({ type: 'MEMBER_ADDED', actor_name: null }))).toBe('Arrivée de Bob dans la tontine')

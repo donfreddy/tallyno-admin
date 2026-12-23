@@ -63,7 +63,7 @@ const days = (n: number) => `${n} jour${n > 1 ? 's' : ''}`
  * currency formatting.
  */
 export function describeCycleRules(
-  c: Pick<CycleDetail, 'grace_period_days' | 'late_fine_amount' | 'late_fine_delay_days' | 'open_days_before'>,
+  c: Pick<CycleDetail, 'grace_period_days' | 'late_fine_amount' | 'late_fine_delay_days' | 'open_days_before' | 'late_fine_served_amount'>,
   money: (amount: number) => string,
 ): string[] {
   const grace = c.grace_period_days > 0 ? c.grace_period_days : DEFAULT_GRACE_DAYS
@@ -73,7 +73,7 @@ export function describeCycleRules(
       : 'Ouverture le jour de l\'échéance',
     `Clôture forcée ${days(grace)} après l'échéance${c.grace_period_days > 0 ? '' : ' (par défaut)'}`,
     c.late_fine_amount
-      ? `Amende de retard : ${money(c.late_fine_amount)}, ${c.late_fine_delay_days > 0 ? `${days(c.late_fine_delay_days)} après l'échéance` : 'dès l\'échéance'}`
+      ? `Amende de retard : ${money(c.late_fine_amount)}${c.late_fine_served_amount ? ` (${money(c.late_fine_served_amount)} après son pot)` : ''}, ${c.late_fine_delay_days > 0 ? `${days(c.late_fine_delay_days)} après l'échéance` : 'dès l\'échéance'}`
       : 'Pas d\'amende de retard',
   ]
 }

@@ -129,6 +129,10 @@ export function journalSentence(e: JournalEntry, currency = 'XAF', split = false
             return `Amende de ${member} levée${money}`
           case 'REJECT':
             return `Paiement de l'amende de ${member} refusé${money}`
+          case 'DEDUCTED':
+            return `Amende de ${member}${money} retenue sur sa cotisation du tour${roundNo}`
+          case 'REOPENED':
+            return `Amende de ${member}${money} de nouveau due : l'encaissement a été annulé`
           default:
             return `Amende de ${member} payée${money}`
         }
@@ -138,6 +142,10 @@ export function journalSentence(e: JournalEntry, currency = 'XAF', split = false
           return `${actor} a levé l'amende de ${member}${money}`
         case 'REJECT':
           return `${actor} a refusé le paiement de l'amende de ${member}${money}`
+        case 'DEDUCTED':
+          return `${actor} a retenu l'amende de ${member}${money} sur sa cotisation du tour${roundNo}`
+        case 'REOPENED':
+          return `${actor} a annulé l'encaissement : l'amende de ${member}${money} est de nouveau due`
         default:
           return `${actor} a noté l'amende de ${member} comme payée${money}`
       }
@@ -149,7 +157,11 @@ export function journalSentence(e: JournalEntry, currency = 'XAF', split = false
       return actor == null ? `Ouverture des tours : ${how}` : `${actor} a changé l'ouverture des tours : ${how}`
     }
     case 'LATE_FINE_RULE_CHANGED': {
-      const rule = e.amount == null ? null : `${formatAmount(e.amount, currency)}, ${days(e.count ?? 0)} après la date`
+      // The fine of a member already served rides in detail, as digits.
+      const served = e.detail != null && /^\d+$/.test(e.detail) ? Number(e.detail) : null
+      const rule = e.amount == null
+        ? null
+        : `${formatAmount(e.amount, currency)}${served == null ? '' : ` (${formatAmount(served, currency)} après son pot)`}, ${days(e.count ?? 0)} après la date`
       if (actor == null)
         return rule == null ? 'Plus d\'amende de retard' : `Amende de retard : ${rule}`
       return rule == null ? `${actor} a retiré l'amende de retard` : `${actor} a fixé l'amende de retard à ${rule}`

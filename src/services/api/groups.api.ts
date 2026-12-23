@@ -230,6 +230,8 @@ export interface CycleDetail extends Omit<CycleListItem, 'rounds_total' | 'round
   day_of_month: number | null
   grace_period_days: number
   late_fine_amount: number | null
+  /** The late fine of a member already served (a pot reached them); null: one amount. */
+  late_fine_served_amount?: number | null
   late_fine_delay_days: number
   open_days_before: number
   treasurer: PersonRef | null
