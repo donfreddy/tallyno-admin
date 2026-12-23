@@ -84,6 +84,9 @@ const errorText = computed(() => {
         <span v-if="cycle.treasurer" class="text-muted-foreground">Trésorier : {{ cycle.treasurer.name ?? 'Sans nom' }}</span>
         <span class="text-muted-foreground">Début le {{ formatDate(cycle.start_date) }}<template v-if="cycle.ended_at">, fin le {{ formatDate(cycle.ended_at) }}</template></span>
         <span v-if="cycle.closed_with_strategy" class="text-muted-foreground">Clôture : {{ STRATEGY_LABELS[cycle.closed_with_strategy] ?? cycle.closed_with_strategy }}</span>
+        <UiBadge v-if="cycle.resumed_at_meeting" variant="secondary">
+          Repris du cahier au tour {{ cycle.resumed_at_meeting }}
+        </UiBadge>
       </div>
 
       <UiCard>

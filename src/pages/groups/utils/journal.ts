@@ -26,6 +26,12 @@ export function journalSentence(e: JournalEntry, currency = 'XAF', split = false
       return actor == null ? `Le cycle ${e.cycle_number} a commencé` : `${actor} a lancé le cycle ${e.cycle_number}`
     case 'CYCLE_CLOSED':
       return actor == null ? `Le cycle ${e.cycle_number} est terminé` : `${actor} a clos le cycle ${e.cycle_number}`
+    case 'CYCLE_RESUMED':
+      return actor == null
+        ? `La tontine est passée du cahier à Tallyno au tour${roundNo}`
+        : `${actor} a passé la tontine du cahier à Tallyno au tour${roundNo}`
+    case 'OPENING_DEBT_RECORDED':
+      return `Le cahier note que ${member} doit ${formatAmount(e.amount ?? 0, currency)} à ${e.detail ?? 'un membre'} (tour${roundNo})`
     case 'MEMBER_ADDED':
       return actor == null ? `Arrivée de ${member} ${into}` : `${actor} a ajouté ${member} ${to}`
     case 'MEMBER_JOINED':
