@@ -72,14 +72,28 @@ const DEFAULT_GRACE_DAYS = 7
 
 const days = (n: number) => `${n} jour${n > 1 ? 's' : ''}`
 
+/** A meeting hour as the app says it in French: "20:00" is "20 h", "08:30" is "8 h 30". */
+export function meetingHour(hhmm: string): string {
+  if (!/^\d{2}:\d{2}$/.test(hhmm))
+    return hhmm
+  const [h, m] = hhmm.split(':').map(Number)
+  return m ? `${h} h ${String(m).padStart(2, '0')}` : `${h} h`
+}
+
 /**
- * When a late fine falls, said exactly (TONTINE.md §18.1): -1 at midnight as
- * the due day starts, 0 at midnight as it ends, N at the end of the Nth day
- * after.
+ * When a late fine falls, said exactly (TONTINE.md §18.1 and §32): -1 at
+ * midnight as the due day starts, whatever the hour; with a meeting hour, 0
+ * and N fall at that hour on the due day or N days after; without one, 0 at
+ * midnight as the due day ends, N at the end of the Nth day after.
  */
-function lateFineWhen(delayDays: number): string {
+function lateFineWhen(delayDays: number, meetingTime?: string | null): string {
   if (delayDays < 0)
     return 'avant le jour de l\'échéance (à minuit, au début du jour)'
+  if (meetingTime) {
+    return delayDays === 0
+      ? `le jour de l'échéance, à ${meetingHour(meetingTime)}`
+      : `${days(delayDays)} après l'échéance, à ${meetingHour(meetingTime)}`
+  }
   if (delayDays === 0)
     return 'le jour de l\'échéance (à minuit, à la fin du jour)'
   if (delayDays === 1)
@@ -102,11 +116,13 @@ export function lateFineWhenShort(delayDays: number): string {
  * currency formatting.
  */
 export function describeCycleRules(
-  c: Pick<CycleDetail, 'grace_period_days' | 'late_fine_amount' | 'late_fine_delay_days' | 'open_days_before' | 'opens_after_previous_round' | 'late_fine_served_amount' | 'send_with_fees'>,
+  c: Pick<CycleDetail, 'grace_period_days' | 'late_fine_amount' | 'late_fine_delay_days' | 'open_days_before' | 'opens_after_previous_round' | 'late_fine_served_amount' | 'send_with_fees' | 'meeting_time'>,
   money: (amount: number) => string,
 ): string[] {
   const grace = c.grace_period_days > 0 ? c.grace_period_days : DEFAULT_GRACE_DAYS
   return [
+    // Said only when set: without an hour the réunion lasts the whole day (TONTINE.md §32).
+    ...(c.meeting_time ? [`Réunion à ${meetingHour(c.meeting_time)}`] : []),
     c.opens_after_previous_round
       ? 'Ouverture dès le lendemain de la réunion précédente'
       : c.open_days_before > 0
@@ -114,7 +130,7 @@ export function describeCycleRules(
         : 'Ouverture le jour de l\'échéance',
     `Clôture forcée ${days(grace)} après l'échéance${c.grace_period_days > 0 ? '' : ' (par défaut)'}`,
     c.late_fine_amount
-      ? `Amende de retard : ${money(c.late_fine_amount)}${c.late_fine_served_amount ? ` (${money(c.late_fine_served_amount)} après son pot)` : ''}, ${lateFineWhen(c.late_fine_delay_days)}`
+      ? `Amende de retard : ${money(c.late_fine_amount)}${c.late_fine_served_amount ? ` (${money(c.late_fine_served_amount)} après son pot)` : ''}, ${lateFineWhen(c.late_fine_delay_days, c.meeting_time)}`
       : 'Pas d\'amende de retard',
     // Said only when on: the fee is a note on each payment (TONTINE.md §30).
     ...(c.send_with_fees ? ['Cotisations envoyées avec les frais de retrait, dits par chaque payeur'] : []),

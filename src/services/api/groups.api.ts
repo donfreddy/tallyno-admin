@@ -279,6 +279,8 @@ export interface CycleDetail extends Omit<CycleListItem, 'rounds_total' | 'round
   opens_after_previous_round?: boolean
   /** The réunion sends shares with the withdrawal fee: a reminder in the payment sheet. Absent from an older API. */
   send_with_fees?: boolean
+  /** The meeting hour, "HH:mm" in Douala time; the late fine falls at it. Null: all day. Absent from an older API. */
+  meeting_time?: string | null
   treasurer: PersonRef | null
   rounds: CycleRound[]
   /** Swaps asked or offered in the cycle, latest first. Absent from an older API. */
