@@ -272,8 +272,11 @@ export interface CycleDetail extends Omit<CycleListItem, 'rounds_total' | 'round
   late_fine_amount: number | null
   /** The late fine of a member already served (a pot reached them); null: one amount. */
   late_fine_served_amount?: number | null
+  /** -1: before the due day (needs early opening); 0: on it, the fine falls the next day. */
   late_fine_delay_days: number
   open_days_before: number
+  /** Each round opens the day after the previous meeting. Absent from an older API. */
+  opens_after_previous_round?: boolean
   /** The réunion sends shares with the withdrawal fee: a reminder in the payment sheet. Absent from an older API. */
   send_with_fees?: boolean
   treasurer: PersonRef | null

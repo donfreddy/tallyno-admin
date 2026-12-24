@@ -73,22 +73,48 @@ const DEFAULT_GRACE_DAYS = 7
 const days = (n: number) => `${n} jour${n > 1 ? 's' : ''}`
 
 /**
+ * When a late fine falls, said exactly (TONTINE.md §18.1): -1 at midnight as
+ * the due day starts, 0 at midnight as it ends, N at the end of the Nth day
+ * after.
+ */
+function lateFineWhen(delayDays: number): string {
+  if (delayDays < 0)
+    return 'avant le jour de l\'échéance (à minuit, au début du jour)'
+  if (delayDays === 0)
+    return 'le jour de l\'échéance (à minuit, à la fin du jour)'
+  if (delayDays === 1)
+    return `${days(1)} après l'échéance (à minuit, à la fin du lendemain)`
+  return `${days(delayDays)} après l'échéance (à minuit, à la fin du ${delayDays}e jour)`
+}
+
+/** The rule alone, word for word as the app's journal says it. */
+export function lateFineWhenShort(delayDays: number): string {
+  if (delayDays < 0)
+    return 'avant le jour de la réunion'
+  if (delayDays === 0)
+    return 'le jour de la réunion'
+  return `${days(delayDays)} après la réunion`
+}
+
+/**
  * The rules a cycle runs with, one line each: when a round opens, when it is
  * closed, and the late fine. Amounts go through [money] so the page keeps its
  * currency formatting.
  */
 export function describeCycleRules(
-  c: Pick<CycleDetail, 'grace_period_days' | 'late_fine_amount' | 'late_fine_delay_days' | 'open_days_before' | 'late_fine_served_amount' | 'send_with_fees'>,
+  c: Pick<CycleDetail, 'grace_period_days' | 'late_fine_amount' | 'late_fine_delay_days' | 'open_days_before' | 'opens_after_previous_round' | 'late_fine_served_amount' | 'send_with_fees'>,
   money: (amount: number) => string,
 ): string[] {
   const grace = c.grace_period_days > 0 ? c.grace_period_days : DEFAULT_GRACE_DAYS
   return [
-    c.open_days_before > 0
-      ? `Ouverture ${days(c.open_days_before)} avant l'échéance`
-      : 'Ouverture le jour de l\'échéance',
+    c.opens_after_previous_round
+      ? 'Ouverture dès le lendemain de la réunion précédente'
+      : c.open_days_before > 0
+        ? `Ouverture ${days(c.open_days_before)} avant l'échéance`
+        : 'Ouverture le jour de l\'échéance',
     `Clôture forcée ${days(grace)} après l'échéance${c.grace_period_days > 0 ? '' : ' (par défaut)'}`,
     c.late_fine_amount
-      ? `Amende de retard : ${money(c.late_fine_amount)}${c.late_fine_served_amount ? ` (${money(c.late_fine_served_amount)} après son pot)` : ''}, ${c.late_fine_delay_days > 0 ? `${days(c.late_fine_delay_days)} après l'échéance` : 'dès l\'échéance'}`
+      ? `Amende de retard : ${money(c.late_fine_amount)}${c.late_fine_served_amount ? ` (${money(c.late_fine_served_amount)} après son pot)` : ''}, ${lateFineWhen(c.late_fine_delay_days)}`
       : 'Pas d\'amende de retard',
     // Said only when on: the fee is a note on each payment (TONTINE.md §30).
     ...(c.send_with_fees ? ['Cotisations envoyées avec les frais de retrait, dits par chaque payeur'] : []),

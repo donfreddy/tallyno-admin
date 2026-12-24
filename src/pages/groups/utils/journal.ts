@@ -2,6 +2,8 @@ import type { JournalEntry } from '@/services/api/groups.api'
 
 import { formatAmount } from '@/utils/format'
 
+import { lateFineWhenShort } from './labels'
+
 /**
  * The decision in the members' words (same sentences as the app's journal), so support reads
  * exactly what the group reads. Who acted is never invented: without an author, the sentence
@@ -183,7 +185,7 @@ export function journalSentence(e: JournalEntry, currency = 'XAF', split = false
       const served = e.detail != null && /^\d+$/.test(e.detail) ? Number(e.detail) : null
       const rule = e.amount == null
         ? null
-        : `${formatAmount(e.amount, currency)}${served == null ? '' : ` (${formatAmount(served, currency)} après son pot)`}, ${days(e.count ?? 0)} après la date`
+        : `${formatAmount(e.amount, currency)}${served == null ? '' : ` (${formatAmount(served, currency)} après son pot)`}, ${lateFineWhenShort(e.count ?? 0)}`
       if (actor == null)
         return rule == null ? 'Plus d\'amende de retard' : `Amende de retard : ${rule}`
       return rule == null ? `${actor} a retiré l'amende de retard` : `${actor} a fixé l'amende de retard à ${rule}`
