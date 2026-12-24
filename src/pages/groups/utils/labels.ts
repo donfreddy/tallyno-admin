@@ -75,9 +75,9 @@ const days = (n: number) => `${n} jour${n > 1 ? 's' : ''}`
 /**
  * When a late fine falls, said exactly (TONTINE.md §18.1): -1 at midnight as
  * the due day starts, 0 at midnight as it ends, N at the end of the Nth day
- * after. The journal uses the same words.
+ * after.
  */
-export function lateFineWhen(delayDays: number): string {
+function lateFineWhen(delayDays: number): string {
   if (delayDays < 0)
     return 'avant le jour de l\'échéance (à minuit, au début du jour)'
   if (delayDays === 0)
@@ -87,13 +87,13 @@ export function lateFineWhen(delayDays: number): string {
   return `${days(delayDays)} après l'échéance (à minuit, à la fin du ${delayDays}e jour)`
 }
 
-/** The rule alone, as the journal says it: no hour. */
+/** The rule alone, word for word as the app's journal says it. */
 export function lateFineWhenShort(delayDays: number): string {
   if (delayDays < 0)
-    return 'avant le jour de l\'échéance'
+    return 'avant le jour de la réunion'
   if (delayDays === 0)
-    return 'le jour de l\'échéance'
-  return `${days(delayDays)} après l'échéance`
+    return 'le jour de la réunion'
+  return `${days(delayDays)} après la réunion`
 }
 
 /**
