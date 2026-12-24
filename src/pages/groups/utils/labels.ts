@@ -72,12 +72,12 @@ const DEFAULT_GRACE_DAYS = 7
 
 const days = (n: number) => `${n} jour${n > 1 ? 's' : ''}`
 
-/** A meeting hour as the app says it in French: "20:00" is "20 h", "08:30" is "8 h 30". */
 /** The hour itself when it is one ("HH:mm", a quarter hour), else null: all day. */
 export function validMeetingTime(value: string | null | undefined): string | null {
   return value != null && /^(?:[01]\d|2[0-3]):(?:00|15|30|45)$/.test(value) ? value : null
 }
 
+/** A meeting hour as the app says it in French: "20:00" is "20 h", "08:30" is "8 h 30". */
 export function meetingHour(hhmm: string): string {
   if (validMeetingTime(hhmm) == null)
     return hhmm
