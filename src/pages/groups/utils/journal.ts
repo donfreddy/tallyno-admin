@@ -183,7 +183,7 @@ export function journalSentence(e: JournalEntry, currency = 'XAF', split = false
       const served = e.detail != null && /^\d+$/.test(e.detail) ? Number(e.detail) : null
       const rule = e.amount == null
         ? null
-        : `${formatAmount(e.amount, currency)}${served == null ? '' : ` (${formatAmount(served, currency)} après son pot)`}, ${days(e.count ?? 0)} après la date`
+        : `${formatAmount(e.amount, currency)}${served == null ? '' : ` (${formatAmount(served, currency)} après son pot)`}, ${(e.count ?? 0) < 0 ? 'avant le jour de la réunion' : `${days(e.count ?? 0)} après la date`}`
       if (actor == null)
         return rule == null ? 'Plus d\'amende de retard' : `Amende de retard : ${rule}`
       return rule == null ? `${actor} a retiré l'amende de retard` : `${actor} a fixé l'amende de retard à ${rule}`

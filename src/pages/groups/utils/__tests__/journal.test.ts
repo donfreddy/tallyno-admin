@@ -97,6 +97,8 @@ describe('journalSentence', () => {
     expect(journalSentence(entry({ type: 'LATE_FINE_RULE_CHANGED', amount: null }))).toBe('Awa a retiré l\'amende de retard')
     expect(plain(journalSentence(entry({ type: 'LATE_FINE_RULE_CHANGED', amount: 500, count: 3 }))))
       .toBe('Awa a fixé l\'amende de retard à 500 XAF, 3 jours après la date')
+    expect(plain(journalSentence(entry({ type: 'LATE_FINE_RULE_CHANGED', amount: 500, count: -1 }))))
+      .toBe('Awa a fixé l\'amende de retard à 500 XAF, avant le jour de la réunion')
   })
 
   it('words the fee rule, with or without its author', () => {
