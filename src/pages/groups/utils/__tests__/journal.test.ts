@@ -103,6 +103,13 @@ describe('journalSentence', () => {
       .toBe('Awa a fixé l\'amende de retard à 500 XAF, le jour de la réunion')
   })
 
+  it('words the meeting hour, set or taken away, with or without its author', () => {
+    expect(journalSentence(entry({ type: 'MEETING_TIME_CHANGED', detail: '20:00' }))).toBe('Awa a fixé la réunion à 20 h')
+    expect(journalSentence(entry({ type: 'MEETING_TIME_CHANGED', detail: '08:30', actor_name: null }))).toBe('Réunion fixée à 8 h 30')
+    expect(journalSentence(entry({ type: 'MEETING_TIME_CHANGED', detail: null }))).toBe('Awa a retiré l\'heure de la réunion')
+    expect(journalSentence(entry({ type: 'MEETING_TIME_CHANGED', detail: null, actor_name: null }))).toBe('La réunion n\'a plus d\'heure')
+  })
+
   it('words the fee rule, with or without its author', () => {
     expect(journalSentence(entry({ type: 'FEES_RULE_CHANGED', detail: 'ON' })))
       .toBe('Awa a demandé d\'envoyer avec les frais de retrait')

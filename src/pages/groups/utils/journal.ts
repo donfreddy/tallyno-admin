@@ -2,7 +2,7 @@ import type { JournalEntry } from '@/services/api/groups.api'
 
 import { formatAmount } from '@/utils/format'
 
-import { lateFineWhenShort } from './labels'
+import { lateFineWhenShort, meetingHour } from './labels'
 
 /**
  * The decision in the members' words (same sentences as the app's journal), so support reads
@@ -179,6 +179,13 @@ export function journalSentence(e: JournalEntry, currency = 'XAF', split = false
       if (actor == null)
         return on ? 'Cotisations envoyées avec les frais de retrait' : 'Frais de retrait plus demandés'
       return on ? `${actor} a demandé d'envoyer avec les frais de retrait` : `${actor} ne demande plus les frais de retrait`
+    }
+    case 'MEETING_TIME_CHANGED': {
+      // detail is the new hour, "HH:mm", or null when it was taken away (TONTINE.md §32).
+      if (e.detail == null)
+        return actor == null ? 'La réunion n\'a plus d\'heure' : `${actor} a retiré l'heure de la réunion`
+      const at = meetingHour(e.detail)
+      return actor == null ? `Réunion fixée à ${at}` : `${actor} a fixé la réunion à ${at}`
     }
     case 'LATE_FINE_RULE_CHANGED': {
       // The fine of a member already served rides in detail, as digits.

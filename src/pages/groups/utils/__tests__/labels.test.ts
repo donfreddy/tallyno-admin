@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { contractLabel, describeContribution, describeCycleRules, describeSchedule, paidShare, potKnown, settlementParties, swapParties, swapRounds, swapStatus } from '../labels'
+import { contractLabel, describeContribution, describeCycleRules, describeSchedule, meetingHour, paidShare, potKnown, settlementParties, swapParties, swapRounds, swapStatus } from '../labels'
 
 describe('describeSchedule', () => {
   it('describes each recurrence kind', () => {
@@ -82,6 +82,41 @@ describe('describeCycleRules', () => {
     expect(describeCycleRules({ ...base, send_with_fees: true }, money).at(-1))
       .toBe('Cotisations envoyées avec les frais de retrait, dits par chaque payeur')
     expect(describeCycleRules({ ...base, send_with_fees: false }, money)).toHaveLength(3)
+  })
+})
+
+describe('the meeting hour (TONTINE.md §32)', () => {
+  const money = (n: number) => `${n} XAF`
+  const base = { grace_period_days: 0, late_fine_amount: 1000, open_days_before: 1 }
+
+  it('says the hour as the app does, minutes only when set', () => {
+    expect(meetingHour('20:00')).toBe('20 h')
+    expect(meetingHour('08:30')).toBe('8 h 30')
+    expect(meetingHour('00:15')).toBe('0 h 15')
+    expect(meetingHour('nope')).toBe('nope')
+  })
+
+  it('a cycle with an hour says it first, and the fine falls at it', () => {
+    expect(describeCycleRules({ ...base, late_fine_delay_days: 0, meeting_time: '20:00' }, money)).toEqual([
+      'Réunion à 20 h',
+      'Ouverture 1 jour avant l\'échéance',
+      'Clôture forcée 7 jours après l\'échéance (par défaut)',
+      'Amende de retard : 1000 XAF, à 20 h le jour de l\'échéance',
+    ])
+    expect(describeCycleRules({ ...base, late_fine_delay_days: 2, meeting_time: '08:30' }, money).at(-1))
+      .toBe('Amende de retard : 1000 XAF, à 8 h 30, 2 jours après l\'échéance')
+  })
+
+  it('a stored value that is not an hour reads as none', () => {
+    expect(describeCycleRules({ ...base, late_fine_delay_days: 0, meeting_time: '20h' }, money)).toEqual(
+      describeCycleRules({ ...base, late_fine_delay_days: 0, meeting_time: null }, money),
+    )
+  })
+
+  it('-1 ignores the hour, and no hour says nothing', () => {
+    expect(describeCycleRules({ ...base, late_fine_delay_days: -1, meeting_time: '20:00' }, money).at(-1))
+      .toBe('Amende de retard : 1000 XAF, avant le jour de l\'échéance (à minuit, au début du jour)')
+    expect(describeCycleRules({ ...base, late_fine_delay_days: 0, meeting_time: null }, money)).toHaveLength(3)
   })
 })
 
