@@ -98,9 +98,14 @@ describe('swaps', () => {
   const date = (iso: string) => iso.slice(0, 10)
 
   it('says who swaps with whom, a taker still awaited', () => {
-    expect(swapParties({ kind: 'DIRECT', requester_label: 'Awa', counterpart_label: 'Ben' })).toBe('Awa avec Ben')
-    expect(swapParties({ kind: 'OPEN', requester_label: 'Awa', counterpart_label: null })).toBe('Awa, sans preneur')
-    expect(swapParties({ kind: 'DIRECT', requester_label: null, counterpart_label: 'Ben' })).toBe('Compte supprimé avec Ben')
+    const now = new Date('2027-01-08T10:00:00.000Z')
+    const later = '2027-01-09T10:00:00.000Z'
+    const before = '2027-01-07T10:00:00.000Z'
+    expect(swapParties({ kind: 'DIRECT', status: 'ACCEPTED', expires_at: later, requester_label: 'Awa', counterpart_label: 'Ben' }, now)).toBe('Awa avec Ben')
+    expect(swapParties({ kind: 'OPEN', status: 'PENDING', expires_at: later, requester_label: 'Awa', counterpart_label: null }, now)).toBe('Awa, en attente d\'un preneur')
+    expect(swapParties({ kind: 'OPEN', status: 'PENDING', expires_at: before, requester_label: 'Awa', counterpart_label: null }, now)).toBe('Awa, sans preneur')
+    expect(swapParties({ kind: 'OPEN', status: 'CANCELLED', expires_at: later, requester_label: 'Awa', counterpart_label: null }, now)).toBe('Awa, sans preneur')
+    expect(swapParties({ kind: 'DIRECT', status: 'PENDING', expires_at: later, requester_label: null, counterpart_label: 'Ben' }, now)).toBe('Compte supprimé avec Ben')
   })
 
   it('says the two dates, or the cap of an offer', () => {
