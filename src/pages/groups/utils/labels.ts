@@ -102,6 +102,14 @@ export function paidShare(paid: number, expected: number): number | null {
   return expected > 0 ? Math.round((paid / expected) * 100) : null
 }
 
+/**
+ * The pot of a round is known, except for a meeting held in the paper book of a reciprocal cycle:
+ * what the members served there gave each other is not typed (TONTINE.md §29.6.3).
+ */
+export function potKnown(mode: string | undefined, roundStatus: string): boolean {
+  return !(mode === 'RECIPROCAL' && roundStatus === 'HELD_BEFORE_TALLYNO')
+}
+
 export const STRATEGY_LABELS: Record<string, string> = {
   CARRY_OVER_DEBT: 'Dette reportée',
   WRITTEN_OFF: 'Dette abandonnée',

@@ -254,6 +254,15 @@ export interface CycleSwap {
   expires_at: string
 }
 
+/** An amount typed from the paper book of a reciprocal cycle taken over (TONTINE.md §29.6). */
+export interface CycleBookGift {
+  meeting_number: number
+  /** Null for a deleted account. */
+  giver_label: string | null
+  receiver_label: string | null
+  amount: number
+}
+
 export interface CycleDetail extends Omit<CycleListItem, 'rounds_total' | 'rounds_settled' | 'rounds_settled_with_default' | 'rounds_held_before_tallyno'> {
   group_id: string
   day_of_week: number | null
@@ -271,6 +280,8 @@ export interface CycleDetail extends Omit<CycleListItem, 'rounds_total' | 'round
   rounds: CycleRound[]
   /** Swaps asked or offered in the cycle, latest first. Absent from an older API. */
   swaps?: CycleSwap[]
+  /** Only the typed amounts, any other is the base. Absent from an older API. */
+  book_gifts?: CycleBookGift[]
   debts: {
     /** Unsettled debts that count against this cycle: born here and not carried away, or carried in. */
     active_count: number
