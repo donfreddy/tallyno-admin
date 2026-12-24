@@ -183,6 +183,8 @@ export interface GroupSettlement {
   /** Null for a deleted account. */
   payer_label: string | null
   payee_label: string | null
+  /** Mobile Money fee the payer said they sent on top of a tontine share; never in amount. Absent from an older API. */
+  transfer_fee?: number
 }
 
 export interface SettlementTotals {
@@ -225,6 +227,8 @@ export interface CycleRound {
   status: RoundStatus
   paid_count: number
   expected_count: number
+  /** Mobile Money fees said with the shares received, outside the pot. Absent from an older API. */
+  transfer_fees?: number
 }
 
 export interface CycleDetail extends Omit<CycleListItem, 'rounds_total' | 'rounds_settled' | 'rounds_settled_with_default' | 'rounds_held_before_tallyno'> {
@@ -238,6 +242,8 @@ export interface CycleDetail extends Omit<CycleListItem, 'rounds_total' | 'round
   late_fine_served_amount?: number | null
   late_fine_delay_days: number
   open_days_before: number
+  /** The réunion sends shares with the withdrawal fee: a reminder in the payment sheet. Absent from an older API. */
+  send_with_fees?: boolean
   treasurer: PersonRef | null
   rounds: CycleRound[]
   debts: {

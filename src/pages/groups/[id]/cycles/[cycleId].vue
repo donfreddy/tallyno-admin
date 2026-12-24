@@ -143,6 +143,9 @@ const errorText = computed(() => {
                 </UiTableCell>
                 <UiTableCell class="text-right tabular-nums whitespace-nowrap">
                   {{ formatAmount(r.pot_amount, currency) }}
+                  <span v-if="r.transfer_fees" class="block text-xs text-muted-foreground">
+                    + {{ formatAmount(r.transfer_fees, currency) }} de frais
+                  </span>
                 </UiTableCell>
                 <UiTableCell>
                   <div class="flex items-center gap-2">

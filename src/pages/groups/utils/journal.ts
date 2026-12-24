@@ -156,6 +156,13 @@ export function journalSentence(e: JournalEntry, currency = 'XAF', split = false
         : n === 0 ? 'à leur date' : `${days(n)} avant leur date`
       return actor == null ? `Ouverture des tours : ${how}` : `${actor} a changé l'ouverture des tours : ${how}`
     }
+    case 'FEES_RULE_CHANGED': {
+      // The réunion's rule on the withdrawal fee (TONTINE.md §30.4).
+      const on = e.detail === 'ON'
+      if (actor == null)
+        return on ? 'Cotisations envoyées avec les frais de retrait' : 'Frais de retrait plus demandés'
+      return on ? `${actor} a demandé d'envoyer avec les frais de retrait` : `${actor} ne demande plus les frais de retrait`
+    }
     case 'LATE_FINE_RULE_CHANGED': {
       // The fine of a member already served rides in detail, as digits.
       const served = e.detail != null && /^\d+$/.test(e.detail) ? Number(e.detail) : null
