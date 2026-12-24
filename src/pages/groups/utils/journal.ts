@@ -70,6 +70,15 @@ export function journalSentence(e: JournalEntry, currency = 'XAF', split = false
       return actor == null ? `La caisse est maintenant tenue par ${member}` : `${actor} a confié la caisse à ${member}`
     case 'ROUNDS_REORDERED':
       return actor == null ? 'L\'ordre des tours a changé' : `${actor} a changé l'ordre des tours`
+    case 'ROUNDS_SWAPPED': {
+      // The actor accepted the request, or took the round given away (TONTINE.md §31).
+      const other = e.other_round_number
+      if (actor == null)
+        return `${member} a échangé le tour ${e.round_number} contre le tour ${other}`
+      return e.detail === 'OPEN'
+        ? `${actor} a pris le tour ${e.round_number}, cédé par ${member}`
+        : `${member} et ${actor} ont échangé les tours ${e.round_number} et ${other}`
+    }
     case 'ROUND_FORCE_CLOSED': {
       const left = e.count ?? 0
       const rest = left > 0 ? ` : ${left} ${left > 1 ? 'parts restent' : 'part reste'} à payer` : ''

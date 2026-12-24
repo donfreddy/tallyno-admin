@@ -1,4 +1,4 @@
-import type { CycleDetail, CycleListItem, CycleStatus, GroupSettlement, GroupType, MemberDetail, RoundStatus, SettlementStatus } from '@/services/api/groups.api'
+import type { CycleDetail, CycleListItem, CycleStatus, CycleSwap, GroupSettlement, GroupType, MemberDetail, RoundStatus, SettlementStatus, SwapKind, SwapStatus } from '@/services/api/groups.api'
 
 export const GROUP_TYPE_LABELS: Record<GroupType, string> = {
   SPLIT_BILL: 'Dépenses',
@@ -130,6 +130,50 @@ export const SETTLEMENT_TARGET_LABELS: Record<GroupSettlement['target_type'], st
 /** "Alice → Bob", with the name of a deleted account spelled out. */
 export function settlementParties(s: Pick<GroupSettlement, 'payer_label' | 'payee_label'>): string {
   return `${s.payer_label ?? 'Compte supprimé'} → ${s.payee_label ?? 'Compte supprimé'}`
+}
+
+/** A round swap (TONTINE.md §31): asked of a member, or given away. */
+export const SWAP_KIND_LABELS: Record<SwapKind, string> = {
+  DIRECT: 'Échange demandé',
+  OPEN: 'Tour cédé',
+}
+
+export const SWAP_STATUS_LABELS: Record<SwapStatus, { label: string, variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
+  PENDING: { label: 'En attente', variant: 'default' },
+  ACCEPTED: { label: 'Fait', variant: 'secondary' },
+  DECLINED: { label: 'Refusé', variant: 'outline' },
+  CANCELLED: { label: 'Annulé', variant: 'outline' },
+  EXPIRED: { label: 'Expiré', variant: 'outline' },
+}
+
+/**
+ * The status shown: a request still PENDING past its time is over, even
+ * before the daily pass marks it EXPIRED.
+ */
+export function swapStatus(s: Pick<CycleSwap, 'status' | 'expires_at'>, now: Date = new Date()): SwapStatus {
+  return s.status === 'PENDING' && new Date(s.expires_at).getTime() <= now.getTime() ? 'EXPIRED' : s.status
+}
+
+/**
+ * Who swaps with whom: "Awa avec Ben"; an offer not taken, "Awa, en attente
+ * d'un preneur" while it stands, "Awa, sans preneur" once it ended.
+ */
+export function swapParties(s: Pick<CycleSwap, 'kind' | 'status' | 'expires_at' | 'requester_label' | 'counterpart_label'>, now: Date = new Date()): string {
+  const requester = s.requester_label ?? 'Compte supprimé'
+  if (s.counterpart_label != null)
+    return `${requester} avec ${s.counterpart_label}`
+  if (s.kind !== 'OPEN')
+    return requester
+  return swapStatus(s, now) === 'PENDING' ? `${requester}, en attente d'un preneur` : `${requester}, sans preneur`
+}
+
+/** The rounds of a swap: "5 mars contre 5 juillet", "5 mars, pas après le tour 6". */
+export function swapRounds(s: Pick<CycleSwap, 'from_due_date' | 'to_due_date' | 'latest_meeting'>, date: (iso: string) => string): string {
+  if (s.to_due_date != null)
+    return `${date(s.from_due_date)} contre ${date(s.to_due_date)}`
+  return s.latest_meeting != null
+    ? `${date(s.from_due_date)}, pas après le tour ${s.latest_meeting}`
+    : date(s.from_due_date)
 }
 
 /** "Signé (anglais)": the contract and the language it was read in. */

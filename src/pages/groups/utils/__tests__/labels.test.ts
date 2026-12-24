@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { contractLabel, describeContribution, describeCycleRules, describeSchedule, paidShare, settlementParties } from '../labels'
+import { contractLabel, describeContribution, describeCycleRules, describeSchedule, paidShare, settlementParties, swapParties, swapRounds, swapStatus } from '../labels'
 
 describe('describeSchedule', () => {
   it('describes each recurrence kind', () => {
@@ -91,5 +91,36 @@ describe('contractLabel', () => {
     expect(contractLabel({ contract_signed: false, contract_language: null })).toBe('Non signé')
     expect(contractLabel({ contract_signed: true, contract_language: 'fr' })).toBe('Signé (français)')
     expect(contractLabel({ contract_signed: true, contract_language: 'en' })).toBe('Signé (anglais)')
+  })
+})
+
+describe('swaps', () => {
+  const date = (iso: string) => iso.slice(0, 10)
+
+  it('says who swaps with whom, a taker still awaited', () => {
+    const now = new Date('2027-01-08T10:00:00.000Z')
+    const later = '2027-01-09T10:00:00.000Z'
+    const before = '2027-01-07T10:00:00.000Z'
+    expect(swapParties({ kind: 'DIRECT', status: 'ACCEPTED', expires_at: later, requester_label: 'Awa', counterpart_label: 'Ben' }, now)).toBe('Awa avec Ben')
+    expect(swapParties({ kind: 'OPEN', status: 'PENDING', expires_at: later, requester_label: 'Awa', counterpart_label: null }, now)).toBe('Awa, en attente d\'un preneur')
+    expect(swapParties({ kind: 'OPEN', status: 'PENDING', expires_at: before, requester_label: 'Awa', counterpart_label: null }, now)).toBe('Awa, sans preneur')
+    expect(swapParties({ kind: 'OPEN', status: 'CANCELLED', expires_at: later, requester_label: 'Awa', counterpart_label: null }, now)).toBe('Awa, sans preneur')
+    expect(swapParties({ kind: 'DIRECT', status: 'PENDING', expires_at: later, requester_label: null, counterpart_label: 'Ben' }, now)).toBe('Compte supprimé avec Ben')
+  })
+
+  it('says the two dates, or the cap of an offer', () => {
+    expect(swapRounds({ from_due_date: '2027-03-05T10:00:00Z', to_due_date: '2027-07-05T10:00:00Z', latest_meeting: null }, date))
+      .toBe('2027-03-05 contre 2027-07-05')
+    expect(swapRounds({ from_due_date: '2027-03-05T10:00:00Z', to_due_date: null, latest_meeting: 6 }, date))
+      .toBe('2027-03-05, pas après le tour 6')
+    expect(swapRounds({ from_due_date: '2027-03-05T10:00:00Z', to_due_date: null, latest_meeting: null }, date))
+      .toBe('2027-03-05')
+  })
+
+  it('reads a pending request past its time as expired', () => {
+    const now = new Date('2027-01-08T10:00:00.000Z')
+    expect(swapStatus({ status: 'PENDING', expires_at: '2027-01-08T11:00:00.000Z' }, now)).toBe('PENDING')
+    expect(swapStatus({ status: 'PENDING', expires_at: '2027-01-08T10:00:00.000Z' }, now)).toBe('EXPIRED')
+    expect(swapStatus({ status: 'DECLINED', expires_at: '2027-01-01T10:00:00.000Z' }, now)).toBe('DECLINED')
   })
 })

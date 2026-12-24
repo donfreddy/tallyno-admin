@@ -108,6 +108,13 @@ describe('journalSentence', () => {
       .toBe('Frais de retrait plus demandés')
   })
 
+  it('words a round swap, asked or taken, with or without its author', () => {
+    const swap = { type: 'ROUNDS_SWAPPED', actor_name: 'Clé', member_name: 'Ben', round_number: 2, other_round_number: 3, detail: 'DIRECT' }
+    expect(journalSentence(entry(swap))).toBe('Ben et Clé ont échangé les tours 2 et 3')
+    expect(journalSentence(entry({ ...swap, detail: 'OPEN' }))).toBe('Clé a pris le tour 2, cédé par Ben')
+    expect(journalSentence(entry({ ...swap, actor_name: null }))).toBe('Ben a échangé le tour 2 contre le tour 3')
+  })
+
   it('words a forced close and a fine with its reason', () => {
     expect(journalSentence(entry({ type: 'ROUND_FORCE_CLOSED', actor_name: null, round_number: 4, count: 2 })))
       .toBe('Le tour 4 a été clos automatiquement : 2 parts restent à payer')

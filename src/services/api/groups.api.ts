@@ -18,6 +18,8 @@ export interface JournalEntry {
   member_name: string | null
   amount: number | null
   round_number: number | null
+  /** A swap's other meeting (TONTINE.md §31). Absent from an older API. */
+  other_round_number?: number | null
   cycle_number: number | null
   count: number | null
   detail: string | null
@@ -231,6 +233,27 @@ export interface CycleRound {
   transfer_fees?: number
 }
 
+export type SwapKind = 'DIRECT' | 'OPEN'
+export type SwapStatus = 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'CANCELLED' | 'EXPIRED'
+
+/** A round swap between two members (TONTINE.md §31), read only. */
+export interface CycleSwap {
+  id: string
+  kind: SwapKind
+  status: SwapStatus
+  /** Null for a deleted account. */
+  requester_label: string | null
+  /** DIRECT: the member asked. OPEN: the taker, once taken. */
+  counterpart_label: string | null
+  from_due_date: string
+  to_due_date: string | null
+  /** OPEN: the latest meeting the requester accepts to land on. */
+  latest_meeting: number | null
+  created_at: string
+  decided_at: string | null
+  expires_at: string
+}
+
 export interface CycleDetail extends Omit<CycleListItem, 'rounds_total' | 'rounds_settled' | 'rounds_settled_with_default' | 'rounds_held_before_tallyno'> {
   group_id: string
   day_of_week: number | null
@@ -246,6 +269,8 @@ export interface CycleDetail extends Omit<CycleListItem, 'rounds_total' | 'round
   send_with_fees?: boolean
   treasurer: PersonRef | null
   rounds: CycleRound[]
+  /** Swaps asked or offered in the cycle, latest first. Absent from an older API. */
+  swaps?: CycleSwap[]
   debts: {
     /** Unsettled debts that count against this cycle: born here and not carried away, or carried in. */
     active_count: number
