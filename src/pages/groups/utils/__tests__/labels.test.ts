@@ -92,7 +92,7 @@ describe('the meeting hour (TONTINE.md §32)', () => {
   it('says the hour as the app does, minutes only when set', () => {
     expect(meetingHour('20:00')).toBe('20 h')
     expect(meetingHour('08:30')).toBe('8 h 30')
-    expect(meetingHour('00:05')).toBe('0 h 05')
+    expect(meetingHour('00:15')).toBe('0 h 15')
     expect(meetingHour('nope')).toBe('nope')
   })
 
@@ -105,6 +105,12 @@ describe('the meeting hour (TONTINE.md §32)', () => {
     ])
     expect(describeCycleRules({ ...base, late_fine_delay_days: 2, meeting_time: '08:30' }, money).at(-1))
       .toBe('Amende de retard : 1000 XAF, à 8 h 30, 2 jours après l\'échéance')
+  })
+
+  it('a stored value that is not an hour reads as none', () => {
+    expect(describeCycleRules({ ...base, late_fine_delay_days: 0, meeting_time: '20h' }, money)).toEqual(
+      describeCycleRules({ ...base, late_fine_delay_days: 0, meeting_time: null }, money),
+    )
   })
 
   it('-1 ignores the hour, and no hour says nothing', () => {

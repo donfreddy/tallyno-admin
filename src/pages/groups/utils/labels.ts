@@ -73,8 +73,13 @@ const DEFAULT_GRACE_DAYS = 7
 const days = (n: number) => `${n} jour${n > 1 ? 's' : ''}`
 
 /** A meeting hour as the app says it in French: "20:00" is "20 h", "08:30" is "8 h 30". */
+/** The hour itself when it is one ("HH:mm", a quarter hour), else null: all day. */
+export function validMeetingTime(value: string | null | undefined): string | null {
+  return value != null && /^(?:[01]\d|2[0-3]):(?:00|15|30|45)$/.test(value) ? value : null
+}
+
 export function meetingHour(hhmm: string): string {
-  if (!/^\d{2}:\d{2}$/.test(hhmm))
+  if (validMeetingTime(hhmm) == null)
     return hhmm
   const [h, m] = hhmm.split(':').map(Number)
   return m ? `${h} h ${String(m).padStart(2, '0')}` : `${h} h`
@@ -86,7 +91,8 @@ export function meetingHour(hhmm: string): string {
  * and N fall at that hour on the due day or N days after; without one, 0 at
  * midnight as the due day ends, N at the end of the Nth day after.
  */
-function lateFineWhen(delayDays: number, meetingTime?: string | null): string {
+function lateFineWhen(delayDays: number, stored?: string | null): string {
+  const meetingTime = validMeetingTime(stored)
   if (delayDays < 0)
     return 'avant le jour de l\'échéance (à minuit, au début du jour)'
   if (meetingTime) {
@@ -122,7 +128,7 @@ export function describeCycleRules(
   const grace = c.grace_period_days > 0 ? c.grace_period_days : DEFAULT_GRACE_DAYS
   return [
     // Said only when set: without an hour the réunion lasts the whole day (TONTINE.md §32).
-    ...(c.meeting_time ? [`Réunion à ${meetingHour(c.meeting_time)}`] : []),
+    ...(validMeetingTime(c.meeting_time) ? [`Réunion à ${meetingHour(c.meeting_time!)}`] : []),
     c.opens_after_previous_round
       ? 'Ouverture dès le lendemain de la réunion précédente'
       : c.open_days_before > 0
