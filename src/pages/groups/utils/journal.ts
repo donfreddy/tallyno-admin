@@ -32,6 +32,12 @@ export function journalSentence(e: JournalEntry, currency = 'XAF', split = false
         : `${actor} a passé la tontine du cahier à Tallyno au tour${roundNo}`
     case 'OPENING_DEBT_RECORDED':
       return `Le cahier note que ${member} doit ${formatAmount(e.amount ?? 0, currency)} à ${e.detail ?? 'un membre'} (tour${roundNo})`
+    case 'BOOK_GIFT_CORRECTED': {
+      // An amount of the paper book corrected (TONTINE.md §29.6.2): the
+      // receiver rides in detail, the amount before in count.
+      const what = `au tour${roundNo}, ${member} a versé ${formatAmount(e.amount ?? 0, currency)} à ${e.detail ?? 'un membre'} (${formatAmount(e.count ?? 0, currency)} avant)`
+      return actor == null ? `Le cahier a été corrigé : ${what}` : `${actor} a corrigé le cahier : ${what}`
+    }
     case 'MEMBER_ADDED':
       return actor == null ? `Arrivée de ${member} ${into}` : `${actor} a ajouté ${member} ${to}`
     case 'MEMBER_JOINED':
