@@ -146,6 +146,14 @@ export const SWAP_STATUS_LABELS: Record<SwapStatus, { label: string, variant: 'd
   EXPIRED: { label: 'Expiré', variant: 'outline' },
 }
 
+/**
+ * The status shown: a request still PENDING past its time is over, even
+ * before the daily pass marks it EXPIRED.
+ */
+export function swapStatus(s: Pick<CycleSwap, 'status' | 'expires_at'>, now: Date = new Date()): SwapStatus {
+  return s.status === 'PENDING' && new Date(s.expires_at).getTime() <= now.getTime() ? 'EXPIRED' : s.status
+}
+
 /** Who swaps with whom: "Awa avec Ben", "Awa, en attente d'un volontaire". */
 export function swapParties(s: Pick<CycleSwap, 'kind' | 'requester_label' | 'counterpart_label'>): string {
   const requester = s.requester_label ?? 'Compte supprimé'

@@ -11,7 +11,7 @@ import { ApiError } from '@/services/api-client'
 import { useCycleQuery, useGroupQuery, useMembersDetailRead } from '@/services/api/groups.api'
 import { formatAmount, formatDate } from '@/utils/format'
 
-import { COLLECTION_LABELS, contractLabel, CYCLE_STATUS_LABELS, describeContribution, describeCycleRules, describeSchedule, paidShare, ROUND_STATUS_LABELS, STRATEGY_LABELS, SWAP_KIND_LABELS, SWAP_STATUS_LABELS, swapParties, swapRounds } from '../../utils/labels'
+import { COLLECTION_LABELS, contractLabel, CYCLE_STATUS_LABELS, describeContribution, describeCycleRules, describeSchedule, paidShare, ROUND_STATUS_LABELS, STRATEGY_LABELS, SWAP_KIND_LABELS, SWAP_STATUS_LABELS, swapParties, swapRounds, swapStatus } from '../../utils/labels'
 
 const route = useRoute('/groups/[id]/cycles/[cycleId]')
 const groupId = computed(() => route.params.id)
@@ -198,8 +198,8 @@ const errorText = computed(() => {
                   {{ swapRounds(s, formatDate) }}
                 </UiTableCell>
                 <UiTableCell>
-                  <UiBadge :variant="SWAP_STATUS_LABELS[s.status].variant">
-                    {{ SWAP_STATUS_LABELS[s.status].label }}
+                  <UiBadge :variant="SWAP_STATUS_LABELS[swapStatus(s)].variant">
+                    {{ SWAP_STATUS_LABELS[swapStatus(s)].label }}
                   </UiBadge>
                   <span v-if="s.decided_at" class="block text-xs text-muted-foreground">le {{ formatDate(s.decided_at) }}</span>
                 </UiTableCell>
