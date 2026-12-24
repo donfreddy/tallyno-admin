@@ -91,8 +91,8 @@ function lateFineWhen(delayDays: number, meetingTime?: string | null): string {
     return 'avant le jour de l\'échéance (à minuit, au début du jour)'
   if (meetingTime) {
     return delayDays === 0
-      ? `le jour de l'échéance, à ${meetingHour(meetingTime)}`
-      : `${days(delayDays)} après l'échéance, à ${meetingHour(meetingTime)}`
+      ? `à ${meetingHour(meetingTime)} le jour de l'échéance`
+      : `à ${meetingHour(meetingTime)}, ${days(delayDays)} après l'échéance`
   }
   if (delayDays === 0)
     return 'le jour de l\'échéance (à minuit, à la fin du jour)'

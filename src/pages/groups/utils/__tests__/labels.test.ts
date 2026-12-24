@@ -101,10 +101,10 @@ describe('the meeting hour (TONTINE.md §32)', () => {
       'Réunion à 20 h',
       'Ouverture 1 jour avant l\'échéance',
       'Clôture forcée 7 jours après l\'échéance (par défaut)',
-      'Amende de retard : 1000 XAF, le jour de l\'échéance, à 20 h',
+      'Amende de retard : 1000 XAF, à 20 h le jour de l\'échéance',
     ])
     expect(describeCycleRules({ ...base, late_fine_delay_days: 2, meeting_time: '08:30' }, money).at(-1))
-      .toBe('Amende de retard : 1000 XAF, 2 jours après l\'échéance, à 8 h 30')
+      .toBe('Amende de retard : 1000 XAF, à 8 h 30, 2 jours après l\'échéance')
   })
 
   it('-1 ignores the hour, and no hour says nothing', () => {
