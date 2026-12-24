@@ -55,13 +55,18 @@ describe('describeCycleRules', () => {
     expect(describeCycleRules({ grace_period_days: 3, late_fine_amount: 500, late_fine_delay_days: 1, open_days_before: 2 }, money)).toEqual([
       'Ouverture 2 jours avant l\'échéance',
       'Clôture forcée 3 jours après l\'échéance',
-      'Amende de retard : 500 XAF, 1 jour après l\'échéance',
+      'Amende de retard : 500 XAF, 1 jour après l\'échéance (à minuit, à la fin du lendemain)',
     ])
   })
 
-  it('a fine on the due day falls the next day, and says so', () => {
+  it('a fine on the due day falls as it ends, and says so', () => {
     expect(describeCycleRules({ grace_period_days: 1, late_fine_amount: 1000, late_fine_delay_days: 0, open_days_before: 1 }, money)[2])
-      .toBe('Amende de retard : 1000 XAF, le jour de l\'échéance (amende le lendemain)')
+      .toBe('Amende de retard : 1000 XAF, le jour de l\'échéance (à minuit, à la fin du jour)')
+  })
+
+  it('a fine some days after says which day ends', () => {
+    expect(describeCycleRules({ grace_period_days: 0, late_fine_amount: 1000, late_fine_delay_days: 3, open_days_before: 0 }, money)[2])
+      .toBe('Amende de retard : 1000 XAF, 3 jours après l\'échéance (à minuit, à la fin du 3e jour)')
   })
 
   it('a fine before the due day, with rounds opening after the previous meeting', () => {

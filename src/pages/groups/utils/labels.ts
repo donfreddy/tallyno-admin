@@ -73,22 +73,34 @@ const DEFAULT_GRACE_DAYS = 7
 const days = (n: number) => `${n} jour${n > 1 ? 's' : ''}`
 
 /**
+ * When a late fine falls, said exactly (TONTINE.md §18.1): -1 at midnight as
+ * the due day starts, 0 at midnight as it ends, N at the end of the Nth day
+ * after. The journal uses the same words.
+ */
+export function lateFineWhen(delayDays: number): string {
+  if (delayDays < 0)
+    return 'avant le jour de l\'échéance (à minuit, au début du jour)'
+  if (delayDays === 0)
+    return 'le jour de l\'échéance (à minuit, à la fin du jour)'
+  if (delayDays === 1)
+    return `${days(1)} après l'échéance (à minuit, à la fin du lendemain)`
+  return `${days(delayDays)} après l'échéance (à minuit, à la fin du ${delayDays}e jour)`
+}
+
+/** The rule alone, as the journal says it: no hour. */
+export function lateFineWhenShort(delayDays: number): string {
+  if (delayDays < 0)
+    return 'avant le jour de l\'échéance'
+  if (delayDays === 0)
+    return 'le jour de l\'échéance'
+  return `${days(delayDays)} après l'échéance`
+}
+
+/**
  * The rules a cycle runs with, one line each: when a round opens, when it is
  * closed, and the late fine. Amounts go through [money] so the page keeps its
  * currency formatting.
  */
-/**
- * When a late fine falls, said exactly (TONTINE.md §18.1): -1 at midnight as
- * the due day starts, 0 the next day, N at the end of the Nth day after.
- */
-function lateFineWhen(delayDays: number): string {
-  if (delayDays < 0)
-    return 'avant le jour de l\'échéance (à minuit, au début du jour)'
-  if (delayDays === 0)
-    return 'le jour de l\'échéance (amende le lendemain)'
-  return `${days(delayDays)} après l'échéance`
-}
-
 export function describeCycleRules(
   c: Pick<CycleDetail, 'grace_period_days' | 'late_fine_amount' | 'late_fine_delay_days' | 'open_days_before' | 'opens_after_previous_round' | 'late_fine_served_amount' | 'send_with_fees'>,
   money: (amount: number) => string,
