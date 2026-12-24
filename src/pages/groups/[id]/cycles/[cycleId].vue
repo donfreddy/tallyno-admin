@@ -11,7 +11,7 @@ import { ApiError } from '@/services/api-client'
 import { useCycleQuery, useGroupQuery, useMembersDetailRead } from '@/services/api/groups.api'
 import { formatAmount, formatDate } from '@/utils/format'
 
-import { COLLECTION_LABELS, contractLabel, CYCLE_STATUS_LABELS, describeContribution, describeCycleRules, describeSchedule, paidShare, ROUND_STATUS_LABELS, STRATEGY_LABELS } from '../../utils/labels'
+import { COLLECTION_LABELS, contractLabel, CYCLE_STATUS_LABELS, describeContribution, describeCycleRules, describeSchedule, paidShare, ROUND_STATUS_LABELS, STRATEGY_LABELS, SWAP_KIND_LABELS, SWAP_STATUS_LABELS, swapParties, swapRounds } from '../../utils/labels'
 
 const route = useRoute('/groups/[id]/cycles/[cycleId]')
 const groupId = computed(() => route.params.id)
@@ -164,6 +164,48 @@ const errorText = computed(() => {
           <p v-if="cycle.rounds_truncated" class="px-6 pt-2 text-sm text-muted-foreground">
             Liste coupée à 500 tours.
           </p>
+        </UiCardContent>
+      </UiCard>
+
+      <UiCard v-if="cycle.swaps?.length">
+        <UiCardHeader>
+          <UiCardTitle class="text-base">
+            Échanges de tour
+          </UiCardTitle>
+          <UiCardDescription>Entre membres, sans le bureau. Les plus récents d'abord.</UiCardDescription>
+        </UiCardHeader>
+        <UiCardContent class="px-0 overflow-x-auto">
+          <UiTable>
+            <UiTableHeader>
+              <UiTableRow>
+                <UiTableHead>Demandé le</UiTableHead>
+                <UiTableHead>Type</UiTableHead>
+                <UiTableHead>Membres</UiTableHead>
+                <UiTableHead>Tours</UiTableHead>
+                <UiTableHead>Statut</UiTableHead>
+              </UiTableRow>
+            </UiTableHeader>
+            <UiTableBody>
+              <UiTableRow v-for="s in cycle.swaps" :key="s.id">
+                <UiTableCell class="whitespace-nowrap">
+                  {{ formatDate(s.created_at) }}
+                </UiTableCell>
+                <UiTableCell>{{ SWAP_KIND_LABELS[s.kind] }}</UiTableCell>
+                <UiTableCell class="font-medium">
+                  {{ swapParties(s) }}
+                </UiTableCell>
+                <UiTableCell class="whitespace-nowrap">
+                  {{ swapRounds(s, formatDate) }}
+                </UiTableCell>
+                <UiTableCell>
+                  <UiBadge :variant="SWAP_STATUS_LABELS[s.status].variant">
+                    {{ SWAP_STATUS_LABELS[s.status].label }}
+                  </UiBadge>
+                  <span v-if="s.decided_at" class="block text-xs text-muted-foreground">le {{ formatDate(s.decided_at) }}</span>
+                </UiTableCell>
+              </UiTableRow>
+            </UiTableBody>
+          </UiTable>
         </UiCardContent>
       </UiCard>
 

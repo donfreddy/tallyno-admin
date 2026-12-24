@@ -1,4 +1,4 @@
-import type { CycleDetail, CycleListItem, CycleStatus, GroupSettlement, GroupType, MemberDetail, RoundStatus, SettlementStatus } from '@/services/api/groups.api'
+import type { CycleDetail, CycleListItem, CycleStatus, CycleSwap, GroupSettlement, GroupType, MemberDetail, RoundStatus, SettlementStatus, SwapKind, SwapStatus } from '@/services/api/groups.api'
 
 export const GROUP_TYPE_LABELS: Record<GroupType, string> = {
   SPLIT_BILL: 'Dépenses',
@@ -133,6 +133,36 @@ export function settlementParties(s: Pick<GroupSettlement, 'payer_label' | 'paye
 }
 
 /** "Signé (anglais)": the contract and the language it was read in. */
+export const SWAP_KIND_LABELS: Record<SwapKind, string> = {
+  DIRECT: 'Échange demandé',
+  OPEN: 'Tour cédé',
+}
+
+export const SWAP_STATUS_LABELS: Record<SwapStatus, { label: string, variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
+  PENDING: { label: 'En attente', variant: 'default' },
+  ACCEPTED: { label: 'Fait', variant: 'secondary' },
+  DECLINED: { label: 'Refusé', variant: 'outline' },
+  CANCELLED: { label: 'Annulé', variant: 'outline' },
+  EXPIRED: { label: 'Expiré', variant: 'outline' },
+}
+
+/** Who swaps with whom: "Awa avec Ben", "Awa, en attente d'un volontaire". */
+export function swapParties(s: Pick<CycleSwap, 'kind' | 'requester_label' | 'counterpart_label'>): string {
+  const requester = s.requester_label ?? 'Compte supprimé'
+  if (s.counterpart_label != null)
+    return `${requester} avec ${s.counterpart_label}`
+  return s.kind === 'OPEN' ? `${requester}, sans preneur` : requester
+}
+
+/** The rounds of a swap: "5 mars contre 5 juillet", "5 mars, pas après le tour 6". */
+export function swapRounds(s: Pick<CycleSwap, 'from_due_date' | 'to_due_date' | 'latest_meeting'>, date: (iso: string) => string): string {
+  if (s.to_due_date != null)
+    return `${date(s.from_due_date)} contre ${date(s.to_due_date)}`
+  return s.latest_meeting != null
+    ? `${date(s.from_due_date)}, pas après le tour ${s.latest_meeting}`
+    : date(s.from_due_date)
+}
+
 export function contractLabel(m: Pick<MemberDetail, 'contract_signed' | 'contract_language'>): string {
   if (!m.contract_signed)
     return 'Non signé'
