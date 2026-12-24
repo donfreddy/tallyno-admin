@@ -190,7 +190,7 @@ const errorText = computed(() => {
               </UiTableRow>
             </UiTableHeader>
             <UiTableBody>
-              <UiTableRow v-for="g in cycle.book_gifts" :key="`${g.meeting_number}-${g.giver_label}-${g.receiver_label}`">
+              <UiTableRow v-for="(g, i) in cycle.book_gifts" :key="i">
                 <UiTableCell class="tabular-nums">
                   {{ g.meeting_number }}
                 </UiTableCell>
@@ -204,6 +204,9 @@ const errorText = computed(() => {
               </UiTableRow>
             </UiTableBody>
           </UiTable>
+          <p v-if="cycle.book_gifts_truncated" class="px-6 pt-2 text-sm text-muted-foreground">
+            Liste coupée à 500 montants.
+          </p>
         </UiCardContent>
       </UiCard>
 

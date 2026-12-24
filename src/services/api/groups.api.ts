@@ -282,6 +282,8 @@ export interface CycleDetail extends Omit<CycleListItem, 'rounds_total' | 'round
   swaps?: CycleSwap[]
   /** Only the typed amounts, any other is the base. Absent from an older API. */
   book_gifts?: CycleBookGift[]
+  /** True when there are more typed amounts than the API returns (cap of 500). */
+  book_gifts_truncated?: boolean
   debts: {
     /** Unsettled debts that count against this cycle: born here and not carried away, or carried in. */
     active_count: number
