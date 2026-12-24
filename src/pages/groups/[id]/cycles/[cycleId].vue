@@ -11,7 +11,7 @@ import { ApiError } from '@/services/api-client'
 import { useCycleQuery, useGroupQuery, useMembersDetailRead } from '@/services/api/groups.api'
 import { formatAmount, formatDate } from '@/utils/format'
 
-import { COLLECTION_LABELS, contractLabel, CYCLE_STATUS_LABELS, describeContribution, describeCycleRules, describeSchedule, paidShare, ROUND_STATUS_LABELS, STRATEGY_LABELS, SWAP_KIND_LABELS, SWAP_STATUS_LABELS, swapParties, swapRounds, swapStatus } from '../../utils/labels'
+import { COLLECTION_LABELS, contractLabel, CYCLE_STATUS_LABELS, describeContribution, describeCycleRules, describeSchedule, paidShare, potKnown, ROUND_STATUS_LABELS, STRATEGY_LABELS, SWAP_KIND_LABELS, SWAP_STATUS_LABELS, swapParties, swapRounds, swapStatus } from '../../utils/labels'
 
 const route = useRoute('/groups/[id]/cycles/[cycleId]')
 const groupId = computed(() => route.params.id)
@@ -142,7 +142,10 @@ const errorText = computed(() => {
                   {{ formatDate(r.due_date) }}
                 </UiTableCell>
                 <UiTableCell class="text-right tabular-nums whitespace-nowrap">
-                  {{ formatAmount(r.pot_amount, currency) }}
+                  <template v-if="potKnown(cycle.contribution_mode, r.status)">
+                    {{ formatAmount(r.pot_amount, currency) }}
+                  </template>
+                  <span v-else class="text-muted-foreground" title="Ce que les servis du cahier se sont versé n'est pas noté">Non noté</span>
                   <span v-if="r.transfer_fees" class="block text-xs text-muted-foreground">
                     + {{ formatAmount(r.transfer_fees, currency) }} de frais
                   </span>
@@ -163,6 +166,46 @@ const errorText = computed(() => {
           </UiTable>
           <p v-if="cycle.rounds_truncated" class="px-6 pt-2 text-sm text-muted-foreground">
             Liste coupée à 500 tours.
+          </p>
+        </UiCardContent>
+      </UiCard>
+
+      <UiCard v-if="cycle.book_gifts?.length">
+        <UiCardHeader>
+          <UiCardTitle class="text-base">
+            Montants du cahier
+          </UiCardTitle>
+          <UiCardDescription>Saisis à la reprise ou corrigés par le bureau. Tout autre membre a versé la base. Chacun récupère son montant à son tour.</UiCardDescription>
+        </UiCardHeader>
+        <UiCardContent class="px-0 overflow-x-auto">
+          <UiTable>
+            <UiTableHeader>
+              <UiTableRow>
+                <UiTableHead>Tour</UiTableHead>
+                <UiTableHead>A versé</UiTableHead>
+                <UiTableHead>À</UiTableHead>
+                <UiTableHead class="text-right">
+                  Montant
+                </UiTableHead>
+              </UiTableRow>
+            </UiTableHeader>
+            <UiTableBody>
+              <UiTableRow v-for="(g, i) in cycle.book_gifts" :key="i">
+                <UiTableCell class="tabular-nums">
+                  {{ g.meeting_number }}
+                </UiTableCell>
+                <UiTableCell class="font-medium">
+                  {{ g.giver_label ?? 'Compte supprimé' }}
+                </UiTableCell>
+                <UiTableCell>{{ g.receiver_label ?? 'Compte supprimé' }}</UiTableCell>
+                <UiTableCell class="text-right tabular-nums whitespace-nowrap">
+                  {{ formatAmount(g.amount, currency) }}
+                </UiTableCell>
+              </UiTableRow>
+            </UiTableBody>
+          </UiTable>
+          <p v-if="cycle.book_gifts_truncated" class="px-6 pt-2 text-sm text-muted-foreground">
+            Liste coupée à 500 montants.
           </p>
         </UiCardContent>
       </UiCard>

@@ -108,6 +108,14 @@ describe('journalSentence', () => {
       .toBe('Frais de retrait plus demandés')
   })
 
+  it('words a correction of the paper book, with the amount before', () => {
+    const fix = { type: 'BOOK_GIFT_CORRECTED', member_name: 'Louis', amount: 10000, round_number: 3, count: 5000, detail: 'Moses' }
+    expect(plain(journalSentence(entry(fix))))
+      .toBe('Awa a corrigé le cahier : au tour 3, Louis a versé 10 000 XAF à Moses (5 000 XAF avant)')
+    expect(plain(journalSentence(entry({ ...fix, actor_name: null }))))
+      .toBe('Le cahier a été corrigé : au tour 3, Louis a versé 10 000 XAF à Moses (5 000 XAF avant)')
+  })
+
   it('words a round swap, asked or taken, with or without its author', () => {
     const swap = { type: 'ROUNDS_SWAPPED', actor_name: 'Clé', member_name: 'Ben', round_number: 2, other_round_number: 3, detail: 'DIRECT' }
     expect(journalSentence(entry(swap))).toBe('Ben et Clé ont échangé les tours 2 et 3')

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { contractLabel, describeContribution, describeCycleRules, describeSchedule, paidShare, settlementParties, swapParties, swapRounds, swapStatus } from '../labels'
+import { contractLabel, describeContribution, describeCycleRules, describeSchedule, paidShare, potKnown, settlementParties, swapParties, swapRounds, swapStatus } from '../labels'
 
 describe('describeSchedule', () => {
   it('describes each recurrence kind', () => {
@@ -28,6 +28,15 @@ describe('paidShare', () => {
   it('computes a rounded share and handles nobody expected', () => {
     expect(paidShare(10, 12)).toBe(83)
     expect(paidShare(0, 0)).toBeNull()
+  })
+})
+
+describe('potKnown', () => {
+  it('hides the pot of a meeting of the book in a reciprocal cycle only', () => {
+    expect(potKnown('RECIPROCAL', 'HELD_BEFORE_TALLYNO')).toBe(false)
+    expect(potKnown('RECIPROCAL', 'SETTLED')).toBe(true)
+    expect(potKnown('FIXED', 'HELD_BEFORE_TALLYNO')).toBe(true)
+    expect(potKnown(undefined, 'HELD_BEFORE_TALLYNO')).toBe(true)
   })
 })
 
