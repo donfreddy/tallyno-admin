@@ -41,6 +41,11 @@ describe('voucherFormSchema', () => {
     expect(voucherFormSchema.safeParse({ ...valid, max_uses: 0 }).success).toBe(false)
     expect(voucherFormSchema.safeParse({ ...valid, max_per_user: 1.5 }).success).toBe(false)
   })
+
+  it('allows a single use per person, the most the API counts', () => {
+    expect(voucherFormSchema.safeParse({ ...valid, max_per_user: 1 }).success).toBe(true)
+    expect(voucherFormSchema.safeParse({ ...valid, max_per_user: 2 }).success).toBe(false)
+  })
 })
 
 describe('toCreatePayload', () => {
