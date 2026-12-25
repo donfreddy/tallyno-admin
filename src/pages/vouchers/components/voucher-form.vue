@@ -172,6 +172,7 @@ function toggleCountry(code: (typeof COUNTRIES)[number], on: boolean) {
               id="v-per-user"
               type="number"
               min="1"
+              max="1"
               :model-value="field.state.value"
               @input="field.handleChange(parseNullableInt(($event.target as HTMLInputElement).value) ?? 1)"
             />

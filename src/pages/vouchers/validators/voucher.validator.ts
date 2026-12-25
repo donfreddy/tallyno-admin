@@ -25,7 +25,8 @@ export const voucherFormSchema = z.object({
   target: z.enum(['subscription', 'pact', 'total']),
   max_discount_amount: nullableInt(0),
   max_uses: nullableInt(1),
-  max_per_user: z.number().int().min(1, 'Au moins 1'),
+  // The API counts one redemption per person and voucher, no more.
+  max_per_user: z.number().int().min(1, 'Au moins 1').max(1, 'Une seule utilisation par personne pour l\'instant'),
   min_amount: nullableInt(0),
   countries: z.array(z.enum(COUNTRIES)),
   new_users_only: z.boolean(),
