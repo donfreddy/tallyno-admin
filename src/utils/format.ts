@@ -1,14 +1,9 @@
-/** Decimal places of each currency's smallest unit (XAF and XOF have none). */
-const MINOR_DIGITS: Record<string, number> = { XAF: 0, XOF: 0, GHS: 2, NGN: 2 }
-
-/** The API stores money as integers in the smallest unit; this renders it for people. */
+/**
+ * The API stores money as integers in whole units of the currency, for every
+ * currency (francs, cedis, nairas; never cents): printed as stored.
+ */
 export function formatAmount(amount: number, currency = 'XAF'): string {
-  const digits = MINOR_DIGITS[currency] ?? 2
-  const value = amount / 10 ** digits
-  const text = new Intl.NumberFormat('fr-FR', {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  }).format(value)
+  const text = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(amount)
   return `${text} ${currency}`
 }
 

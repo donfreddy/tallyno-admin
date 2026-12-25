@@ -11,11 +11,9 @@ describe('formatAmount', () => {
     expect(normalise(formatAmount(1_200_000))).toBe('1 200 000 XAF')
   })
 
-  it('treats GHS and NGN amounts as minor units', () => {
-    expect(normalise(formatAmount(12_550, 'GHS'))).toBe('125,50 GHS')
-  })
-
-  it('falls back to two decimals for an unknown currency', () => {
-    expect(normalise(formatAmount(100, 'EUR'))).toBe('1,00 EUR')
+  it('prints every currency in whole units, as stored', () => {
+    expect(normalise(formatAmount(500, 'GHS'))).toBe('500 GHS')
+    expect(normalise(formatAmount(12_550, 'NGN'))).toBe('12 550 NGN')
+    expect(normalise(formatAmount(100, 'EUR'))).toBe('100 EUR')
   })
 })
