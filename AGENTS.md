@@ -1,35 +1,30 @@
 # AGENTS.md
 
+Back office of Tallyno (Vue 3). What it does, setup, environment and layout:
+[README.md](README.md). Design reasoning and security rules:
+[docs/ADMIN_DESIGN.md](docs/ADMIN_DESIGN.md).
+
 ## Commands
 
-- `pnpm dev` # Start dev server
-- `pnpm build` # Typecheck + build (CI-like sanity check)
-- `pnpm lint:fix` # Auto-fix linting issues
+- `pnpm dev`: dev server
+- `pnpm build`: typecheck (`vue-tsc -b`) and production build
+- `pnpm lint:fix`: ESLint with fixes
+- `pnpm test`: unit tests (Vitest)
 
-Run `pnpm lint:fix` after code changes.
+## Rules
 
-If the project has tests configured (e.g. a `test` script), run them as well.
-
-## Strong Constraints (Required)
-
-- Always run `pnpm build` for any non-trivial change (not just UI text).
-- If you modify core logic (e.g. `src/lib/**`, `src/utils/**`, `src/composables/**`, `src/services/**`, `src/router/**`, `src/stores/**`):
-  - If the repo has a test runner/script (e.g. `pnpm test` / `pnpm test:unit`): add/adjust automated tests in the same change and run the tests.
-  - If the repo still has no test runner:
-    - Tests are optional but strongly recommended.
-    - Add “Testing Notes” in the PR/commit description explaining the risk and the manual/alternative checks performed.
-    - Consider adding a minimal unit test setup (recommended) once the team decides to introduce testing.
+- Run `pnpm lint:fix` after a code change, and `pnpm build` for any
+  non-trivial change (not just UI text).
+- A change to core logic (`src/lib/`, `src/utils/`, `src/composables/`,
+  `src/services/`, `src/router/`, `src/stores/`) adds or adjusts its tests in
+  `__tests__/` next to the code, then runs `pnpm test`.
+- The API owns the role matrix: the front only checks permission keys
+  (`src/constants/permissions.ts`), and a page declares `meta.requires` in its
+  `<route>` block.
+- UI copy in French, code and comments in English.
 
 ## Stack
 
-- vue, shadcn-vue, tailwindcss, tanstack/vue-form, typescript, zod
-
-## Structure
-
-- `src/` - Vue application
-- `vite.config.ts` - vite config
-
-## Further Reading
-
-- `.agents/skills/shadcn-vue-admin/references/SYSTEM_KNOWLEDGE_MAP.md`
-- `.agents/skills/shadcn-vue-admin/references/testing-strategy.md`
+Vue 3, TypeScript, Vite, shadcn-vue (reka-ui), Tailwind CSS 4, Pinia,
+vue-router (file based), TanStack Query, TanStack Form with Zod, ofetch,
+Firebase web SDK (phone sign-in only), Vitest.

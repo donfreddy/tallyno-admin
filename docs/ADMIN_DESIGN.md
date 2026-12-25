@@ -1,6 +1,6 @@
 # Tallyno Admin: design and API proposal
 
-Status: proposal, nothing implemented. Written after reading `tallyno-api` (Prisma schema, controllers, PRICING.md, LAUNCH_BACKLOG.md), `tallyno-mobile` (features, V1_BACKLOG.md) and this template.
+Status on 2026-12-25: largely implemented; the code is the truth. Of the 35 routes proposed in section 5, 8 were not built (`GET /admin/entitlements`, `GET /admin/subscriptions`, `GET /admin/groups/:id/events`, `GET /admin/stats/account-deletions`, `GET /admin/users/:id/payments`, `GET /admin/users/:id/referral`, `GET /admin/vouchers/:id/redemptions`, `POST /admin/payments/:id/refund`); refunds go through `/admin/refunds`, and the API has about 30 admin routes that this proposal does not list (journal, recap, phones, admins, platform...). The proposal was written after reading `tallyno-api` (Prisma schema, controllers, PRICING.md, LAUNCH_BACKLOG.md), `tallyno-mobile` (features, V1_BACKLOG.md) and this template.
 
 ## 1. What the platform is, and what that implies for an admin
 
