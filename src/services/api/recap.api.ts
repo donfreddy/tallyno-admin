@@ -14,6 +14,8 @@ export interface AdminYearRecap {
   on_time: number
   pots: number
   expenses: number
+  /** Groups holding the year's shared expenses; absent from an older API. */
+  groups?: number
   repayments: number
   /** One line per currency, the most used first. Never summed across currencies. */
   money: { currency: string, contributed: number, received: number, shared_expenses: number }[]

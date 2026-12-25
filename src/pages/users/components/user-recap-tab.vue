@@ -128,6 +128,10 @@ const onTimePercent = computed(() => {
             <dd class="tabular-nums font-medium">
               {{ recap.expenses }}
             </dd>
+            <dt>Groupes de partage</dt>
+            <dd class="tabular-nums font-medium">
+              {{ recap.groups ?? 0 }}
+            </dd>
             <dt>Remboursements</dt>
             <dd class="tabular-nums font-medium">
               {{ recap.repayments }}
