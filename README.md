@@ -8,9 +8,9 @@ The design reasoning (screens, API contract, security rules, phasing) is in [doc
 
 - **Dashboard**: new users and groups, active users, tontine round health, tracked money (never held), SMS volume, Pass revenue, activation funnel.
 - **Users and groups**: masked phone numbers everywhere, groups with their tontine cycles and rounds, device sign-out, account suspension.
-- **Finance**: manual payment confirmation (including reopening a failed one with a reason), promo codes, referral, Mobile Money fee grid.
+- **Finance**: manual payment confirmation (including reopening a failed one with a reason), refunds of payments that bought nothing (Pass already active, or paid after the checkout expired), made by hand and recorded here, promo codes, referral, Mobile Money fee grid.
 - **Operations**: an inbox of what waits for a decision, SMS and notification delivery logs, the audit journal, read-only platform settings.
-- **Access**: roles (super admin, support, finance) with permissions decided by the API.
+- **Access**: admins and their roles (super admin, support, finance), with permissions decided by the API.
 
 Sensitive data (a full phone number, expense lines, per-member cycle figures) is shown only after the admin gives a reason. The API writes that reason and the admin's identity to the audit log before it answers.
 

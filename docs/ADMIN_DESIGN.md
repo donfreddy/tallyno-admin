@@ -1,6 +1,6 @@
 # Tallyno Admin: design and API proposal
 
-Status: proposal, nothing implemented. Written after reading `tallyno-api` (Prisma schema, controllers, PRICING.md, LAUNCH_BACKLOG.md), `tallyno-mobile` (features, V1_BACKLOG.md) and this template.
+Status on 2026-12-25: largely implemented; the code is the truth. Of the 35 routes proposed in section 5, 8 were not built (`GET /admin/entitlements`, `GET /admin/subscriptions`, `GET /admin/groups/:id/events`, `GET /admin/stats/account-deletions`, `GET /admin/users/:id/payments`, `GET /admin/users/:id/referral`, `GET /admin/vouchers/:id/redemptions`, `POST /admin/payments/:id/refund`); refunds go through `/admin/refunds`, and the API has about 30 admin routes that this proposal does not list (journal, recap, phones, admins, platform...). The proposal was written after reading `tallyno-api` (Prisma schema, controllers, PRICING.md, LAUNCH_BACKLOG.md), `tallyno-mobile` (features, V1_BACKLOG.md) and this template.
 
 ## 1. What the platform is, and what that implies for an admin
 
@@ -13,15 +13,15 @@ Two consequences drive every design choice below:
 
 ### What the admin is actually for (today)
 
-| Job                                                               | Why now                                                                                          |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Know if the product works (activation, retention, tontine health) | Beta, PMF validation, `FEATURE_PRICING=false`                                                    |
-| Support a user (find by phone, see groups, sessions, plan)        | Phone is the account key, people lose phones/numbers                                             |
-| Confirm manual payments, handle refunds                           | `PAYMENT_PROVIDER=manual`; duplicate Pass payments are "logged for a manual refund" (PRICING.md) |
-| Manage vouchers                                                   | API already exists (`/admin/vouchers`)                                                           |
-| Tag pilot groups as founders                                      | PRICING.md: "An admin can tag a pilot group by hand"                                             |
-| Watch messaging cost and abuse                                    | SMS and WhatsApp cost per message, SMS pumping limits exist                                      |
-| Maintain the MoMo fee grid                                        | `FeeGrid` is versioned, append only, nobody can edit it without SQL today                        |
+| Job                                                               | Why now                                                                                       |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Know if the product works (activation, retention, tontine health) | Beta, PMF validation, `FEATURE_PRICING=false`                                                 |
+| Support a user (find by phone, see groups, sessions, plan)        | Phone is the account key, people lose phones/numbers                                          |
+| Confirm manual payments, handle refunds                           | `PAYMENT_PROVIDER=manual`; duplicate Pass payments open a refund task (API `docs/PRICING.md`) |
+| Manage vouchers                                                   | API already exists (`/admin/vouchers`)                                                        |
+| Tag pilot groups as founders                                      | API `docs/PRICING.md`: "An admin can tag a pilot group by hand"                               |
+| Watch messaging cost and abuse                                    | SMS and WhatsApp cost per message, SMS pumping limits exist                                   |
+| Maintain the MoMo fee grid                                        | `FeeGrid` is versioned, append only, nobody can edit it without SQL today                     |
 
 ### What the admin must NOT do
 
@@ -40,7 +40,7 @@ These are facts from the code, not preferences.
 5. **CORS**: `CORS_ORIGINS` on staging contains only `https://tallyno.meragix.dev`. The admin origin must be added or every call fails in the browser.
 6. **URL prefix mismatch**: this template's `.env` has `VITE_SERVER_API_PREFIX=/api`, the API uses `api/v1` (`app.setGlobalPrefix('api/v1')`). Swagger is served at `/docs`.
 7. **Response shape**: success is `{ status: 'success', data, meta: { pagination } }`, keys are **snake_case** (interceptor converts). The template's `IResponse` (`code`, `message`, `success`, `extra`) does not match and must be replaced.
-8. `archi.md` in the API repo is outdated (7 migrations, no tontine). Trust `prisma/schema.prisma`.
+8. The API's old `archi.md` was outdated and is deleted. Trust `prisma/schema.prisma`.
 
 ## 3. Information architecture
 
