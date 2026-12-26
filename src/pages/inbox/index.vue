@@ -6,6 +6,8 @@ import { useInboxQuery } from '@/services/api/inbox.api'
 import { count, formatDateTime } from '@/utils/format'
 import { loadErrorText } from '@/utils/load-error'
 
+import { inboxItemLink } from './utils/links'
+
 interface CategoryView {
   title: string
   empty: string
@@ -47,13 +49,6 @@ const categories = computed<InboxCategory[]>(() => data.value?.categories ?? [])
 function itemDate(item: InboxItem) {
   const iso = item.grace_period_ends_at ?? item.created_at
   return iso ? formatDateTime(iso) : ''
-}
-
-function itemLink(key: InboxCategoryKey, item: InboxItem): string | null {
-  if (key === 'grace_period_subscriptions' && item.user_id) {
-    return `/users/${item.user_id}`
-  }
-  return null
 }
 
 const errorText = computed(() => {
@@ -111,10 +106,9 @@ const errorText = computed(() => {
           <ul v-else class="divide-y">
             <li v-for="item in c.items" :key="item.id" class="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
               <div class="min-w-0">
-                <RouterLink v-if="itemLink(c.key, item)" :to="itemLink(c.key, item)!" class="font-medium hover:underline">
+                <RouterLink :to="inboxItemLink(c.key, item)" class="font-medium hover:underline">
                   {{ item.label }}
                 </RouterLink>
-                <span v-else class="font-medium">{{ item.label }}</span>
                 <div v-if="item.detail" class="text-muted-foreground break-words">
                   {{ item.detail }}
                 </div>

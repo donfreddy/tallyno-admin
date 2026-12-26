@@ -15,6 +15,7 @@ const AUDIT_LABELS: Record<string, string> = {
   PHONE_QUARANTINE_RELEASE: 'Quarantaine d\'un numéro levée',
   USER_PHONE_REVEAL: 'Numéro complet affiché',
   USER_SEARCH: 'Recherche par numéro',
+  SMS_SEARCH: 'Recherche de SMS par numéro',
   USER_SUSPEND: 'Compte suspendu',
   USER_UNSUSPEND: 'Suspension levée',
   ADMIN_ROLE_SET: 'Rôle d\'administrateur accordé',

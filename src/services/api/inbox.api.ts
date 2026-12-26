@@ -15,7 +15,8 @@ export interface InboxItem {
   detail: string | null
   created_at?: string
   grace_period_ends_at?: string
-  user_id?: string
+  /** The account to open: a failed SMS has none when its number had no account then. */
+  user_id?: string | null
 }
 
 export interface InboxCategory {

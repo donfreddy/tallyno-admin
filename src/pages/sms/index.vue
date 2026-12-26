@@ -3,10 +3,12 @@ import type { DeliveryStatus, NotificationChannel, SmsPurpose, SmsStatus } from 
 import type { PeriodDays } from '@/services/api/stats.api'
 
 import { BasicPage } from '@/components/global-layout'
+import ReasonDialog from '@/components/reason-dialog.vue'
 import SimplePagination from '@/components/simple-pagination.vue'
 import { useDeliveriesQuery, useSmsQuery, useTopRequestersQuery } from '@/services/api/comms.api'
 import { formatDateTime } from '@/utils/format'
 import { loadErrorText } from '@/utils/load-error'
+import { maskPhone, toE164 } from '@/utils/phone'
 
 import { CHANNEL_LABELS, DELIVERY_STATUS_LABELS, PURPOSE_LABELS, SMS_STATUS_LABELS } from './utils/labels'
 
@@ -17,8 +19,44 @@ const status = useUrlState<'' | SmsStatus | DeliveryStatus>('status', '', ['', '
 const purpose = useUrlState<'' | SmsPurpose>('purpose', '', ['', 'INVITE', 'NOTIFICATION'])
 const channel = useUrlState<'' | NotificationChannel>('channel', '', ['', 'IN_APP', 'PUSH', 'SMS', 'WHATSAPP', 'EMAIL'])
 const period = useUrlState<'7' | '30' | '90'>('period', '30', ['7', '30', '90'])
+const from = useUrlState('from', '')
+const to = useUrlState('to', '')
+
+// A search by number: one whole number, audited with a reason by the API (never the digits). The
+// number stays in memory, never in the URL, so it does not end up in the browser history.
+const recipientInput = ref('')
+const recipientHint = ref('')
+const recipient = ref<{ phone: string, reason: string } | null>(null)
+const pendingPhone = ref('')
+const reasonOpen = ref(false)
+
+function askRecipient() {
+  const text = recipientInput.value.trim()
+  if (!text) {
+    clearRecipient()
+    return
+  }
+  const phone = toE164(text)
+  if (!phone) {
+    recipientHint.value = 'Saisissez le numéro entier, avec l\'indicatif (+237...).'
+    return
+  }
+  recipientHint.value = ''
+  pendingPhone.value = phone
+  reasonOpen.value = true
+}
+function confirmRecipient(reason: string) {
+  recipient.value = { phone: pendingPhone.value, reason }
+  reasonOpen.value = false
+}
+function clearRecipient() {
+  recipient.value = null
+  recipientInput.value = ''
+  recipientHint.value = ''
+}
+
 const page = ref(1)
-watch([tab, status, purpose, channel], () => {
+watch([tab, status, purpose, channel, from, to, recipient], () => {
   page.value = 1
 })
 
@@ -26,12 +64,17 @@ const smsStatus = computed(() => (status.value === 'DELIVERED' ? undefined : (st
 const sms = useSmsQuery(() => ({
   status: smsStatus.value,
   purpose: purpose.value || undefined,
+  phone: recipient.value?.phone,
+  from: from.value || undefined,
+  to: to.value || undefined,
   page: page.value,
   page_size: 20,
-}))
+}), () => recipient.value?.reason)
 const deliveries = useDeliveriesQuery(() => ({
   status: (status.value || undefined) as DeliveryStatus | undefined,
   channel: channel.value || undefined,
+  from: from.value || undefined,
+  to: to.value || undefined,
   page: page.value,
   page_size: 20,
 }))
@@ -84,7 +127,42 @@ function messageOf(e: unknown) {
                   {{ label }}
                 </UiNativeSelectOption>
               </UiNativeSelect>
+              <label class="flex items-center gap-2 text-sm text-muted-foreground">
+                Du
+                <UiInput v-model="from" type="date" :max="to || undefined" class="w-auto" />
+              </label>
+              <label class="flex items-center gap-2 text-sm text-muted-foreground">
+                Au
+                <UiInput v-model="to" type="date" :min="from || undefined" class="w-auto" />
+              </label>
             </div>
+            <form class="grid gap-1" @submit.prevent="askRecipient">
+              <UiLabel for="sms-recipient">
+                Destinataire
+              </UiLabel>
+              <div class="flex flex-wrap gap-2">
+                <UiInput
+                  id="sms-recipient"
+                  v-model="recipientInput"
+                  inputmode="tel"
+                  autocomplete="off"
+                  placeholder="Numéro complet, avec l'indicatif"
+                  class="w-64 max-w-full"
+                />
+                <UiButton type="submit" variant="outline">
+                  Chercher
+                </UiButton>
+                <UiButton v-if="recipient" type="button" variant="ghost" @click="clearRecipient">
+                  Effacer
+                </UiButton>
+              </div>
+              <p v-if="recipientHint" class="text-xs text-destructive" role="alert">
+                {{ recipientHint }}
+              </p>
+              <p v-else-if="recipient" class="text-xs text-muted-foreground">
+                SMS envoyés au {{ maskPhone(recipient.phone) }}. Recherche enregistrée dans le journal d'audit, sans le numéro.
+              </p>
+            </form>
             <div class="overflow-x-auto">
               <UiTable>
                 <UiTableHeader>
@@ -113,7 +191,7 @@ function messageOf(e: unknown) {
                   </UiTableRow>
                   <UiTableRow v-else-if="!sms.data.value?.items.length">
                     <UiTableCell colspan="7" class="text-center text-muted-foreground">
-                      Aucun SMS.
+                      {{ recipient ? 'Aucun SMS envoyé à ce numéro avec ces filtres.' : 'Aucun SMS.' }}
                     </UiTableCell>
                   </UiTableRow>
                   <UiTableRow v-for="m in sms.data.value?.items" :key="m.id">
@@ -169,6 +247,14 @@ function messageOf(e: unknown) {
                   {{ label }}
                 </UiNativeSelectOption>
               </UiNativeSelect>
+              <label class="flex items-center gap-2 text-sm text-muted-foreground">
+                Du
+                <UiInput v-model="from" type="date" :max="to || undefined" class="w-auto" />
+              </label>
+              <label class="flex items-center gap-2 text-sm text-muted-foreground">
+                Au
+                <UiInput v-model="to" type="date" :min="from || undefined" class="w-auto" />
+              </label>
             </div>
             <div class="overflow-x-auto">
               <UiTable>
@@ -287,6 +373,14 @@ function messageOf(e: unknown) {
         </UiCard>
       </UiTabsContent>
     </UiTabs>
+
+    <ReasonDialog
+      v-model:open="reasonOpen"
+      title="Chercher les SMS d'un numéro"
+      description="La recherche est enregistrée dans le journal d'audit avec ce motif, sans le numéro."
+      confirm-text="Chercher"
+      @confirm="confirmRecipient"
+    />
   </BasicPage>
 </template>
 
