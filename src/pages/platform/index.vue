@@ -4,6 +4,8 @@ import { usePlatformQuery } from '@/services/api/platform.api'
 import { formatAmount } from '@/utils/format'
 import { loadErrorText, PAGE_NOT_FOUND } from '@/utils/load-error'
 
+import InstalledVersionsCard from './components/installed-versions-card.vue'
+
 const { data, isLoading, error } = usePlatformQuery()
 
 const errorText = computed(() => {
@@ -125,6 +127,8 @@ const errorText = computed(() => {
           </dl>
         </UiCardContent>
       </UiCard>
+
+      <InstalledVersionsCard v-if="data.installed_versions" :installed="data.installed_versions" :policy="data.app_versions" />
 
       <UiCard>
         <UiCardHeader>
