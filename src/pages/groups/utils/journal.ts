@@ -4,6 +4,13 @@ import { formatAmount } from '@/utils/format'
 
 import { lateFineWhenShort, meetingHour } from './labels'
 
+/** The three reasons a refusal may give, as the app words them. */
+const REFUSAL_REASONS: Record<string, string> = {
+  NOTHING_RECEIVED: 'Rien reçu',
+  AMOUNT_SHORT: 'Montant incomplet',
+  OTHER_NUMBER: 'Autre numéro',
+}
+
 /**
  * The decision in the members' words (same sentences as the app's journal), so support reads
  * exactly what the group reads. Who acted is never invented: without an author, the sentence
@@ -96,8 +103,14 @@ export function journalSentence(e: JournalEntry, currency = 'XAF', split = false
       return actor == null ? `Le tirage du cycle ${e.cycle_number} a été dévoilé` : `${actor} a dévoilé le tirage du cycle ${e.cycle_number}`
     case 'COLLECTION_CANCELLED':
       return actor == null ? `Encaissement de ${member}${round} annulé${money}` : `${actor} a annulé l'encaissement de ${member}${round}${money}`
-    case 'PAYMENT_REFUSED':
-      return actor == null ? `Déclaration de ${member}${round} refusée${money}` : `${actor} a refusé la déclaration de ${member}${round}${money}`
+    case 'PAYMENT_REFUSED': {
+      const refused = actor == null ? `Déclaration de ${member}${round} refusée${money}` : `${actor} a refusé la déclaration de ${member}${round}${money}`
+      // The reason the bureau chose, when it gave one.
+      const reason = e.detail == null ? undefined : REFUSAL_REASONS[e.detail]
+      return reason == null ? refused : `${refused} • ${reason}`
+    }
+    case 'DECLARATION_WITHDRAWN':
+      return `${member} a retiré sa déclaration${round}${money}`
     case 'POT_HANDED_OVER':
       return actor == null ? `Pot${roundNo} remis à ${member}${money}` : `${actor} a remis le pot${round} à ${member}${money}`
     case 'POT_RECEIVED':
