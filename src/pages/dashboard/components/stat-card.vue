@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ApiError } from '@/services/api-client'
+import { loadErrorText, PAGE_NOT_FOUND } from '@/utils/load-error'
 
 const props = defineProps<{
   title: string
@@ -10,12 +10,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ (e: 'retry'): void }>()
 
-const errorText = computed(() => {
-  if (!props.error) {
-    return null
-  }
-  return props.error instanceof ApiError ? props.error.message : 'Chargement impossible.'
-})
+const errorText = computed(() => loadErrorText(props.error, PAGE_NOT_FOUND))
 </script>
 
 <template>

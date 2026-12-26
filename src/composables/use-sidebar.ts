@@ -33,7 +33,7 @@ export function useSidebar() {
     {
       title: 'Pilotage',
       items: [
-        { title: 'Dashboard', url: '/dashboard', icon: LayoutDashboardIcon, requires: 'dashboard.read' },
+        { title: 'Tableau de bord', url: '/dashboard', icon: LayoutDashboardIcon, requires: 'dashboard.read' },
         { title: 'À traiter', url: '/inbox', icon: InboxIcon, requires: 'inbox.read', badge: inbox.data.value?.total },
       ],
     },

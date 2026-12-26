@@ -2,7 +2,50 @@ import { describe, expect, it } from 'vitest'
 
 import { auditActionLabel, deletionBlockersOf, deletionBlockerText, displayName, normalisePhoneInput, shortId, tontineRoleLabel, tontineStatusLabel } from '../labels'
 
+/**
+ * Every action tallyno-api writes to the admin audit log, copied from
+ * AdminAuditAction in src/application/admin/admin-audit.service.ts
+ * (26 December 2026). Add the new one here when the API adds an action.
+ */
+const API_AUDIT_ACTIONS = [
+  'ADMIN_SIGN_IN',
+  'PAYMENT_CONFIRM',
+  'PAYMENT_FAIL',
+  'PAYMENT_REOPEN',
+  'PAYMENT_CONFIRM_ERROR',
+  'VOUCHER_CREATE',
+  'VOUCHER_UPDATE',
+  'VOUCHER_DELETE',
+  'SESSION_REVOKE',
+  'SESSIONS_REVOKE_ALL',
+  'PHONE_QUARANTINE_RELEASE',
+  'USER_DELETE',
+  'USER_PHONE_REVEAL',
+  'USER_SEARCH',
+  'USER_SUSPEND',
+  'USER_UNSUSPEND',
+  'ADMIN_ROLE_SET',
+  'ADMIN_ROLE_REVOKE',
+  'GROUP_FOUNDER_SET',
+  'GROUP_RESTORE',
+  'GROUP_EXPENSES_VIEW',
+  'GROUP_SETTLEMENTS_VIEW',
+  'GROUP_CYCLE_DETAIL_VIEW',
+  'GROUP_JOURNAL_VIEW',
+  'GROUP_BUREAU_VIEW',
+  'USER_RECAP_VIEW',
+  'YEAR_RECAP_RESEND',
+  'FEE_GRID_PUBLISH',
+  'REFUND_RESOLVE',
+]
+
 describe('auditActionLabel', () => {
+  it('has a French label for every action of the API', () => {
+    const missing = API_AUDIT_ACTIONS.filter(a => auditActionLabel(a) === a)
+    expect(missing).toEqual([])
+    expect(auditActionLabel('GROUP_RESTORE')).toBe('Groupe restauré')
+  })
+
   it('translates known actions and keeps unknown ones visible', () => {
     expect(auditActionLabel('USER_PHONE_REVEAL')).toBe('Numéro complet affiché')
     expect(auditActionLabel('SOMETHING_NEW')).toBe('SOMETHING_NEW')

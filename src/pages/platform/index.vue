@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { BasicPage } from '@/components/global-layout'
-import { ApiError } from '@/services/api-client'
 import { usePlatformQuery } from '@/services/api/platform.api'
 import { formatAmount } from '@/utils/format'
+import { loadErrorText, PAGE_NOT_FOUND } from '@/utils/load-error'
 
 const { data, isLoading, error } = usePlatformQuery()
 
 const errorText = computed(() => {
   const e = error.value
-  return !e ? null : e instanceof ApiError && e.status === 404 ? 'Le serveur ne propose pas encore cette page.' : e instanceof ApiError ? e.message : 'Chargement impossible.'
+  return loadErrorText(e, PAGE_NOT_FOUND)
 })
 </script>
 

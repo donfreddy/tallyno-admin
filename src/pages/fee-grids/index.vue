@@ -4,9 +4,9 @@ import { PlusIcon } from '@lucide/vue'
 import type { FeeGridSet } from '@/services/api/fees.api'
 
 import { BasicPage } from '@/components/global-layout'
-import { ApiError } from '@/services/api-client'
 import { useFeeGridsQuery } from '@/services/api/fees.api'
 import { formatAmount, formatDateTime } from '@/utils/format'
+import { loadErrorText, PAGE_NOT_FOUND } from '@/utils/load-error'
 
 import PublishFeeGrid from './components/publish-fee-grid.vue'
 import { formatBasisPoints } from './utils/brackets'
@@ -35,7 +35,7 @@ function status(set: FeeGridSet): { label: string, variant: 'default' | 'seconda
 
 const errorText = computed(() => {
   const e = error.value
-  return !e ? null : e instanceof ApiError && e.status === 404 ? 'Le serveur ne propose pas encore la grille de frais.' : e instanceof ApiError ? e.message : 'Chargement impossible.'
+  return loadErrorText(e, PAGE_NOT_FOUND)
 })
 </script>
 

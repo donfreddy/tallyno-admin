@@ -9,7 +9,7 @@ import ReasonDialog from '@/components/reason-dialog.vue'
 import { tontineStatusLabel } from '@/pages/users/utils/labels'
 import { ApiError } from '@/services/api-client'
 import { useCycleQuery, useGroupQuery, useMembersDetailRead } from '@/services/api/groups.api'
-import { formatAmount, formatDate } from '@/utils/format'
+import { count, formatAmount, formatDate } from '@/utils/format'
 
 import { COLLECTION_LABELS, contractLabel, CYCLE_STATUS_LABELS, describeContribution, describeCycleRules, describeSchedule, paidShare, potKnown, ROUND_STATUS_LABELS, STRATEGY_LABELS, SWAP_KIND_LABELS, SWAP_STATUS_LABELS, swapParties, swapRounds, swapStatus } from '../../utils/labels'
 
@@ -267,10 +267,10 @@ const errorText = computed(() => {
               {{ formatAmount(cycle.debts.active_amount, currency) }} suivis
             </div>
             <div v-if="cycle.debts.carried_in_count" class="text-sm text-muted-foreground">
-              dont {{ cycle.debts.carried_in_count }} reportée(s) d'un cycle précédent ({{ formatAmount(cycle.debts.carried_in_amount, currency) }})
+              dont {{ count(cycle.debts.carried_in_count, 'reportée') }} d'un cycle précédent ({{ formatAmount(cycle.debts.carried_in_amount, currency) }})
             </div>
             <div v-if="cycle.debts.carried_out_count" class="text-sm text-muted-foreground">
-              {{ cycle.debts.carried_out_count }} reportée(s) vers le cycle suivant
+              {{ count(cycle.debts.carried_out_count, 'reportée') }} vers le cycle suivant
             </div>
           </UiCardContent>
         </UiCard>

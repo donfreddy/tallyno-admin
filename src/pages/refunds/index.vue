@@ -8,6 +8,7 @@ import SimplePagination from '@/components/simple-pagination.vue'
 import { ApiError } from '@/services/api-client'
 import { useRefundsQuery, useResolveRefund } from '@/services/api/refunds.api'
 import { formatAmount, formatDateTime } from '@/utils/format'
+import { loadErrorText } from '@/utils/load-error'
 
 import ResolveRefundDialog from './components/resolve-refund-dialog.vue'
 
@@ -60,7 +61,7 @@ async function resolve(payload: { reference: string, reason: string }) {
 
 const errorText = computed(() => {
   const e = error.value
-  return !e ? null : e instanceof ApiError && e.status === 404 ? 'Le serveur ne propose pas encore les remboursements.' : e instanceof ApiError ? e.message : 'Chargement impossible.'
+  return loadErrorText(e)
 })
 </script>
 
@@ -159,7 +160,7 @@ const errorText = computed(() => {
         </UiTable>
       </UiCardContent>
       <UiCardFooter v-if="data?.pagination && data.pagination.total_pages > 1">
-        <SimplePagination v-model:page="page" class="w-full" :pagination="data.pagination" :busy="isFetching" noun="remboursement(s)" />
+        <SimplePagination v-model:page="page" class="w-full" :pagination="data.pagination" :busy="isFetching" noun="remboursement" />
       </UiCardFooter>
     </UiCard>
 

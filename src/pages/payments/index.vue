@@ -9,6 +9,7 @@ import { ApiError } from '@/services/api-client'
 import { usePaymentsQuery, useResolvePayment } from '@/services/api/payments.api'
 import { isValidReason } from '@/utils/admin-reason'
 import { formatAmount, formatDateTime } from '@/utils/format'
+import { loadErrorText } from '@/utils/load-error'
 
 import { describePayment, describeSettleResult, STATUS_LABELS } from './utils/labels'
 
@@ -65,9 +66,7 @@ const errorText = computed(() => {
   if (!e) {
     return null
   }
-  return e instanceof ApiError && e.status === 404
-    ? 'Le serveur ne propose pas encore la liste des paiements (GET /admin/payments).'
-    : e instanceof ApiError ? e.message : 'Chargement impossible.'
+  return loadErrorText(e)
 })
 
 async function run() {

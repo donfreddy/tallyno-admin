@@ -6,9 +6,9 @@ import type { CountryCode } from '@/services/api/stats.api'
 
 import { BasicPage } from '@/components/global-layout'
 import SimplePagination from '@/components/simple-pagination.vue'
-import { ApiError } from '@/services/api-client'
 import { useGroupsQuery } from '@/services/api/groups.api'
 import { formatDate, formatDateTime } from '@/utils/format'
+import { loadErrorText } from '@/utils/load-error'
 
 import { GROUP_TYPE_LABELS } from './utils/labels'
 
@@ -82,9 +82,7 @@ const errorText = computed(() => {
   if (!e) {
     return null
   }
-  return e instanceof ApiError && e.status === 404
-    ? 'Le serveur ne propose pas encore la liste des groupes (GET /admin/groups).'
-    : e instanceof ApiError ? e.message : 'Chargement impossible.'
+  return loadErrorText(e)
 })
 </script>
 
@@ -227,7 +225,7 @@ const errorText = computed(() => {
           </UiTable>
         </div>
 
-        <SimplePagination v-model:page="page" :pagination="pagination" :busy="isFetching" noun="groupe(s)" />
+        <SimplePagination v-model:page="page" :pagination="pagination" :busy="isFetching" noun="groupe" />
       </UiCardContent>
     </UiCard>
   </BasicPage>
