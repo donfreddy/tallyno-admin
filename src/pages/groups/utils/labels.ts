@@ -171,6 +171,13 @@ export const SETTLEMENT_STATUS_LABELS: Record<SettlementStatus, { label: string,
   CANCELLED: { label: 'Annulé', variant: 'outline' },
 }
 
+/** The badge of a payment: a cancelled one says whether the payee refused it. */
+export function settlementStatusLabel(s: Pick<GroupSettlement, 'status' | 'refused'>): { label: string, variant: 'default' | 'secondary' | 'outline' } {
+  if (s.status === 'CANCELLED' && s.refused)
+    return { label: 'Pas reçu', variant: 'outline' }
+  return SETTLEMENT_STATUS_LABELS[s.status] ?? { label: s.status, variant: 'outline' }
+}
+
 export const SETTLEMENT_METHOD_LABELS: Record<GroupSettlement['method'], string> = {
   CASH: 'Espèces',
   MANUAL_MOBILE_MONEY: 'Mobile Money',

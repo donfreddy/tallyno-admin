@@ -187,6 +187,8 @@ export interface GroupSettlement {
   payee_label: string | null
   /** Mobile Money fee the payer said they sent on top of a tontine share; never in amount. Absent from an older API. */
   transfer_fee?: number
+  /** Cancelled by the payee ("pas reçu") rather than withdrawn by the payer. Absent from an older API. */
+  refused?: boolean
 }
 
 export interface SettlementTotals {

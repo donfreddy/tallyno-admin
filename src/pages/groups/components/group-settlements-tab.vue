@@ -10,7 +10,7 @@ import { ApiError } from '@/services/api-client'
 import { useGroupSettlementsRead } from '@/services/api/groups.api'
 import { formatAmount, formatDateTime } from '@/utils/format'
 
-import { SETTLEMENT_METHOD_LABELS, SETTLEMENT_STATUS_LABELS, SETTLEMENT_TARGET_LABELS, settlementParties } from '../utils/labels'
+import { SETTLEMENT_METHOD_LABELS, SETTLEMENT_TARGET_LABELS, settlementParties, settlementStatusLabel } from '../utils/labels'
 
 const props = defineProps<{ groupId: string, currency: string }>()
 const auth = useAuthStore()
@@ -125,8 +125,8 @@ watch(() => props.groupId, () => {
                     </span>
                   </UiTableCell>
                   <UiTableCell>
-                    <UiBadge :variant="SETTLEMENT_STATUS_LABELS[s.status]?.variant ?? 'outline'">
-                      {{ SETTLEMENT_STATUS_LABELS[s.status]?.label ?? s.status }}
+                    <UiBadge :variant="settlementStatusLabel(s).variant">
+                      {{ settlementStatusLabel(s).label }}
                     </UiBadge>
                   </UiTableCell>
                 </UiTableRow>
