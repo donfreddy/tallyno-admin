@@ -8,7 +8,7 @@ import ConfirmDialog from '@/components/confirm-dialog.vue'
 import { BasicPage } from '@/components/global-layout'
 import { ApiError } from '@/services/api-client'
 import { useDeleteVoucher, useUpdateVoucher, useVouchersQuery } from '@/services/api/vouchers.api'
-import { formatDate } from '@/utils/format'
+import { count, formatDate } from '@/utils/format'
 
 import VoucherForm from './components/voucher-form.vue'
 import VoucherPreview from './components/voucher-preview.vue'
@@ -112,7 +112,7 @@ async function confirmDelete() {
                 <UiTableCell>{{ describeDiscount(v) }}</UiTableCell>
                 <UiTableCell>{{ targetLabel(v.target) }}</UiTableCell>
                 <UiTableCell class="text-muted-foreground">
-                  {{ v.used_count !== undefined ? `${v.used_count} utilisé(s) sur ` : '' }}{{ v.max_uses ? `${v.max_uses}` : 'illimité' }}, {{ v.max_per_user }} par personne
+                  {{ v.used_count !== undefined ? `${count(v.used_count, 'utilisé')} sur ` : '' }}{{ v.max_uses ? `${v.max_uses}` : 'illimité' }}, {{ v.max_per_user }} par personne
                 </UiTableCell>
                 <UiTableCell>
                   <UiBadge v-if="isExpired(v.expires_at)" variant="destructive">

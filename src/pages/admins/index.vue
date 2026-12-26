@@ -47,7 +47,7 @@ const roles = Object.keys(ADMIN_ROLE_LABELS) as AdminRole[]
     description="Qui peut entrer dans cette administration, et avec quels droits."
     sticky
   >
-    <div class="grid gap-4">
+    <div class="grid grid-cols-[minmax(0,1fr)] gap-4">
       <UiCard>
         <UiCardHeader>
           <UiCardTitle class="text-base">

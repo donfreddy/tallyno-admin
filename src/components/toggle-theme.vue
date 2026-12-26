@@ -11,26 +11,26 @@ const mode = useColorMode()
       <UiButton
         variant="outline"
         size="icon"
-        aria-label="Toggle theme"
-        title="Toggle theme"
+        aria-label="Changer de thème"
+        title="Changer de thème"
       >
         <SunIcon class="rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
         <MoonIcon class="absolute rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-        <span class="sr-only">Toggle theme</span>
+        <span class="sr-only">Changer de thème</span>
       </UiButton>
     </UiDropdownMenuTrigger>
     <UiDropdownMenuContent align="end">
       <UiDropdownMenuItem @click="mode = 'light'">
         <SunIcon />
-        Light
+        Clair
       </UiDropdownMenuItem>
       <UiDropdownMenuItem @click="mode = 'dark'">
         <MoonIcon />
-        Dark
+        Sombre
       </UiDropdownMenuItem>
       <UiDropdownMenuItem @click="mode = 'auto'">
         <SunMoonIcon />
-        System
+        Comme l'appareil
       </UiDropdownMenuItem>
     </UiDropdownMenuContent>
   </UiDropdownMenu>

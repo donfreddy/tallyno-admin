@@ -3,9 +3,9 @@ import type { PeriodDays } from '@/services/api/stats.api'
 
 import { BasicPage } from '@/components/global-layout'
 import SimplePagination from '@/components/simple-pagination.vue'
-import { ApiError } from '@/services/api-client'
 import { useReferralActivationsQuery, useReferralStatsQuery } from '@/services/api/referral.api'
 import { formatAmount, formatDateTime } from '@/utils/format'
+import { loadErrorText, PAGE_NOT_FOUND } from '@/utils/load-error'
 
 const period = useUrlState<'7' | '30' | '90'>('period', '30', ['7', '30', '90'])
 const page = ref(1)
@@ -17,7 +17,7 @@ function select(event: Event) {
   return (event.target as HTMLSelectElement).value as '7' | '30' | '90'
 }
 function messageOf(e: unknown) {
-  return e instanceof ApiError && e.status === 404 ? 'Le serveur ne propose pas encore le parrainage.' : e instanceof ApiError ? e.message : 'Chargement impossible.'
+  return loadErrorText(e, PAGE_NOT_FOUND)
 }
 </script>
 
@@ -155,7 +155,7 @@ function messageOf(e: unknown) {
               </UiTableBody>
             </UiTable>
           </div>
-          <SimplePagination v-model:page="page" :pagination="activations.data.value?.pagination" :busy="activations.isFetching.value" noun="activation(s)" />
+          <SimplePagination v-model:page="page" :pagination="activations.data.value?.pagination" :busy="activations.isFetching.value" noun="activation" />
         </UiCardContent>
       </UiCard>
     </div>

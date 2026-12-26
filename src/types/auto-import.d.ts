@@ -109,10 +109,4 @@ declare global {
   // @ts-ignore
   export type { AdminPermission, AdminRole } from '../constants/permissions'
   import('../constants/permissions')
-  // @ts-ignore
-  export type { Theme, Radius, ContentLayout } from '../constants/themes'
-  import('../constants/themes')
-  // @ts-ignore
-  export type { NavigationMode } from '../stores/sidebar-config'
-  import('../stores/sidebar-config')
 }

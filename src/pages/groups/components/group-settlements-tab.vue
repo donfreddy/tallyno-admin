@@ -133,7 +133,7 @@ watch(() => props.groupId, () => {
               </UiTableBody>
             </UiTable>
           </div>
-          <SimplePagination v-model:page="page" :pagination="pagination" :busy="isPending" noun="règlement(s)" />
+          <SimplePagination v-model:page="page" :pagination="pagination" :busy="isPending" noun="règlement" />
         </template>
       </UiCardContent>
     </UiCard>

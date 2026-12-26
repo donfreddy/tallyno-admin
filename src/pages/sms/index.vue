@@ -4,9 +4,9 @@ import type { PeriodDays } from '@/services/api/stats.api'
 
 import { BasicPage } from '@/components/global-layout'
 import SimplePagination from '@/components/simple-pagination.vue'
-import { ApiError } from '@/services/api-client'
 import { useDeliveriesQuery, useSmsQuery, useTopRequestersQuery } from '@/services/api/comms.api'
 import { formatDateTime } from '@/utils/format'
+import { loadErrorText } from '@/utils/load-error'
 
 import { CHANNEL_LABELS, DELIVERY_STATUS_LABELS, PURPOSE_LABELS, SMS_STATUS_LABELS } from './utils/labels'
 
@@ -41,7 +41,7 @@ function select(event: Event) {
   return (event.target as HTMLSelectElement).value
 }
 function messageOf(e: unknown) {
-  return e instanceof ApiError && e.status === 404 ? 'Le serveur ne propose pas encore cette liste.' : e instanceof ApiError ? e.message : 'Chargement impossible.'
+  return loadErrorText(e)
 }
 </script>
 
@@ -144,7 +144,7 @@ function messageOf(e: unknown) {
                 </UiTableBody>
               </UiTable>
             </div>
-            <SimplePagination v-model:page="page" :pagination="sms.data.value?.pagination" :busy="sms.isFetching.value" noun="SMS" />
+            <SimplePagination v-model:page="page" :pagination="sms.data.value?.pagination" :busy="sms.isFetching.value" noun="SMS" noun-plural="SMS" />
           </UiCardContent>
         </UiCard>
       </UiTabsContent>
@@ -219,7 +219,7 @@ function messageOf(e: unknown) {
                 </UiTableBody>
               </UiTable>
             </div>
-            <SimplePagination v-model:page="page" :pagination="deliveries.data.value?.pagination" :busy="deliveries.isFetching.value" noun="envoi(s)" />
+            <SimplePagination v-model:page="page" :pagination="deliveries.data.value?.pagination" :busy="deliveries.isFetching.value" noun="envoi" />
           </UiCardContent>
         </UiCard>
       </UiTabsContent>

@@ -5,7 +5,7 @@ import { BasicPage } from '@/components/global-layout'
 import { ADMIN_PERMISSIONS, ADMIN_ROLE_HINTS, ADMIN_ROLE_LABELS, PERMISSION_LABELS } from '@/constants/permissions'
 import { ApiError } from '@/services/api-client'
 import { useMyProfileQuery, useUpdateMyName } from '@/services/api/profile.api'
-import { formatDate, formatDateTime } from '@/utils/format'
+import { count, formatDate, formatDateTime } from '@/utils/format'
 
 import { NAME_MAX, normaliseName, validateName } from './utils/name'
 
@@ -148,7 +148,7 @@ async function save() {
           <UiCardTitle class="text-base">
             Ce que vous pouvez faire
           </UiCardTitle>
-          <UiCardDescription>{{ myPermissions.length }} permission(s), décidées par l'API.</UiCardDescription>
+          <UiCardDescription>{{ count(myPermissions.length, 'permission') }}, {{ myPermissions.length >= 2 ? 'décidées' : 'décidée' }} par l'API.</UiCardDescription>
         </UiCardHeader>
         <UiCardContent>
           <ul class="grid gap-1 text-sm sm:grid-cols-2">

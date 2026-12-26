@@ -150,7 +150,7 @@ const errorText = computed(() => {
             </UiTableBody>
           </UiTable>
         </div>
-        <SimplePagination v-model:page="page" :pagination="data?.pagination" :busy="isFetching" noun="ligne(s)" />
+        <SimplePagination v-model:page="page" :pagination="data?.pagination" :busy="isFetching" noun="ligne" />
       </UiCardContent>
     </UiCard>
   </BasicPage>

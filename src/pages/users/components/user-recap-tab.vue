@@ -6,7 +6,7 @@ import type { AdminYearRecap } from '@/services/api/recap.api'
 import ReasonDialog from '@/components/reason-dialog.vue'
 import { ApiError } from '@/services/api-client'
 import { monthName, useResendRecap, useUserRecapRead } from '@/services/api/recap.api'
-import { formatAmount } from '@/utils/format'
+import { count, formatAmount } from '@/utils/format'
 
 const props = defineProps<{ userId: string }>()
 const auth = useAuthStore()
@@ -142,7 +142,7 @@ const onTimePercent = computed(() => {
                 <RouterLink :to="`/groups/${recap.top_tontine.group_id}`" class="underline underline-offset-4">
                   {{ recap.top_tontine.name }}
                 </RouterLink>
-                <span class="text-muted-foreground"> • {{ recap.top_tontine.contributions }} cotisation(s)</span>
+                <span class="text-muted-foreground"> • {{ count(recap.top_tontine.contributions, 'cotisation') }}</span>
               </dd>
             </template>
             <template v-if="recap.busiest_month">

@@ -2,15 +2,14 @@
 import type { InboxCategory, InboxCategoryKey, InboxItem } from '@/services/api/inbox.api'
 
 import { BasicPage } from '@/components/global-layout'
-import { ApiError } from '@/services/api-client'
 import { useInboxQuery } from '@/services/api/inbox.api'
-import { formatDateTime } from '@/utils/format'
+import { count, formatDateTime } from '@/utils/format'
+import { loadErrorText } from '@/utils/load-error'
 
 interface CategoryView {
   title: string
   empty: string
   to: string
-  linkLabel: string
 }
 
 const VIEWS: Record<InboxCategoryKey, CategoryView> = {
@@ -18,31 +17,26 @@ const VIEWS: Record<InboxCategoryKey, CategoryView> = {
     title: 'Paiements en attente',
     empty: 'Aucun paiement à confirmer.',
     to: '/payments',
-    linkLabel: 'Ouvrir la file',
   },
   refunds_to_do: {
     title: 'Remboursements à faire',
     empty: 'Aucun remboursement à faire.',
     to: '/refunds',
-    linkLabel: 'Voir les remboursements',
   },
   grace_period_subscriptions: {
     title: 'Abonnements en période de grâce',
     empty: 'Aucun abonnement en période de grâce.',
     to: '/users',
-    linkLabel: 'Utilisateurs',
   },
   failed_sms_24h: {
     title: 'SMS en échec sur 24 h',
     empty: 'Aucun SMS en échec.',
     to: '/sms?status=FAILED',
-    linkLabel: 'Voir les SMS en échec (tout l\'historique)',
   },
   failed_notifications_24h: {
     title: 'Notifications en échec sur 24 h',
     empty: 'Aucune notification en échec.',
     to: '/sms?tab=notifications&status=FAILED',
-    linkLabel: 'Voir les envois en échec (tout l\'historique)',
   },
 }
 
@@ -67,9 +61,7 @@ const errorText = computed(() => {
   if (!e) {
     return null
   }
-  return e instanceof ApiError && e.status === 404
-    ? 'Le serveur ne propose pas encore la boîte (GET /admin/inbox).'
-    : e instanceof ApiError ? e.message : 'Chargement impossible.'
+  return loadErrorText(e)
 })
 </script>
 
@@ -94,11 +86,11 @@ const errorText = computed(() => {
 
     <div v-else class="grid gap-4">
       <p class="text-sm text-muted-foreground">
-        {{ data?.total ?? 0 }} élément(s) à regarder. Mis à jour à {{ data ? formatDateTime(data.generated_at) : '' }}.
+        {{ count(data?.total ?? 0, 'élément') }} à regarder. Mis à jour à {{ data ? formatDateTime(data.generated_at) : '' }}.
       </p>
       <UiCard v-for="c in categories" :key="c.key">
         <UiCardHeader>
-          <UiCardTitle class="flex items-center gap-2 text-base">
+          <UiCardTitle class="flex min-w-0 flex-wrap items-center gap-2 text-base">
             {{ VIEWS[c.key]?.title ?? c.key }}
             <UiBadge :variant="c.count > 0 ? 'default' : 'secondary'">
               {{ c.count }}
@@ -106,8 +98,8 @@ const errorText = computed(() => {
           </UiCardTitle>
           <div v-if="VIEWS[c.key]" class="col-start-2 row-span-2 row-start-1 self-start justify-self-end">
             <UiButton variant="link" as-child class="h-auto p-0">
-              <RouterLink :to="VIEWS[c.key].to">
-                {{ VIEWS[c.key].linkLabel }}
+              <RouterLink :to="VIEWS[c.key].to" :aria-label="`Tout voir : ${VIEWS[c.key].title}`">
+                Tout voir
               </RouterLink>
             </UiButton>
           </div>
@@ -131,7 +123,7 @@ const errorText = computed(() => {
             </li>
           </ul>
           <p v-if="c.count > c.items.length" class="mt-2 text-xs text-muted-foreground">
-            {{ c.count - c.items.length }} autre(s) non affiché(s).
+            {{ c.count - c.items.length >= 2 ? `${c.count - c.items.length} autres non affichés.` : '1 autre non affiché.' }}
           </p>
         </UiCardContent>
       </UiCard>

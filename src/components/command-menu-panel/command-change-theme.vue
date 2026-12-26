@@ -12,15 +12,15 @@ const mode = useColorMode()
 </script>
 
 <template>
-  <UiCommandGroup heading="Theme">
+  <UiCommandGroup heading="Thème">
     <UiCommandItem value="light" @click="mode = 'light', $emit('click')">
-      <CommandItemHasIcon name="Light" :icon="SunIcon" />
+      <CommandItemHasIcon name="Clair" :icon="SunIcon" />
     </UiCommandItem>
     <UiCommandItem value="dark" @click="mode = 'dark', $emit('click')">
-      <CommandItemHasIcon name="Dark" :icon="MoonIcon" />
+      <CommandItemHasIcon name="Sombre" :icon="MoonIcon" />
     </UiCommandItem>
     <UiCommandItem value="system" @click="mode = 'auto', $emit('click')">
-      <CommandItemHasIcon name="System" :icon="SunMoonIcon" />
+      <CommandItemHasIcon name="Comme l'appareil" :icon="SunMoonIcon" />
     </UiCommandItem>
   </UiCommandGroup>
 </template>

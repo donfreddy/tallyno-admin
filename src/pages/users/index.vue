@@ -5,9 +5,9 @@ import type { CountryCode } from '@/services/api/stats.api'
 import type { UserPlan, UserSort } from '@/services/api/users.api'
 
 import { BasicPage } from '@/components/global-layout'
-import { ApiError } from '@/services/api-client'
 import { useUsersQuery } from '@/services/api/users.api'
-import { formatDate, formatDateTime } from '@/utils/format'
+import { count, formatDate, formatDateTime } from '@/utils/format'
+import { loadErrorText } from '@/utils/load-error'
 
 import ReleaseQuarantineDialog from './components/release-quarantine-dialog.vue'
 import { displayName, SORT_OPTIONS } from './utils/labels'
@@ -65,9 +65,7 @@ const errorText = computed(() => {
   if (!e) {
     return null
   }
-  return e instanceof ApiError && e.status === 404
-    ? 'Le serveur ne propose pas encore la liste des utilisateurs (GET /admin/users).'
-    : e instanceof ApiError ? e.message : 'Chargement impossible.'
+  return loadErrorText(e)
 })
 
 // A phone search is an exact match on the full number (no suffix: it would let a digit-by-digit walk
@@ -221,7 +219,7 @@ function open(id: string) {
 
         <div v-if="pagination" class="flex items-center justify-between">
           <span class="text-sm text-muted-foreground">
-            {{ pagination.total_items.toLocaleString('fr-FR') }} utilisateur(s), page {{ pagination.current_page }} sur {{ Math.max(pagination.total_pages, 1) }}
+            {{ count(pagination.total_items, 'utilisateur') }}, page {{ pagination.current_page }} sur {{ Math.max(pagination.total_pages, 1) }}
           </span>
           <div class="flex gap-2">
             <UiButton variant="outline" size="sm" :disabled="!pagination.has_previous || isFetching" @click="pageState = String(page - 1)">

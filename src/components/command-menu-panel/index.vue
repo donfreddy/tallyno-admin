@@ -31,17 +31,17 @@ const firstKey = computed(() => navigator?.userAgent.includes('Mac OS') ? '⌘' 
     >
       <div class="flex items-center gap-2">
         <SearchIcon class="size-4" />
-        <span class="text-xs font-semibold text-muted-foreground">{{ $t('homePage.searchKeyWords') }}</span>
+        <span class="text-xs font-semibold text-muted-foreground">Aller à une page</span>
       </div>
       <UiKbd>{{ firstKey }} + k</UiKbd>
     </div>
 
-    <UiButton variant="outline" size="icon" class="md:hidden" @click="handleOpenChange">
+    <UiButton variant="outline" size="icon" class="md:hidden" aria-label="Aller à une page" @click="handleOpenChange">
       <SearchIcon />
     </UiButton>
 
     <UiCommandDialog v-model:open="open">
-      <UiCommandInput placeholder="Type a command or search..." />
+      <UiCommandInput placeholder="Nom d'une page ou d'une commande" />
       <UiCommandList>
         <UiCommandEmpty>
           <Empty>
@@ -49,9 +49,9 @@ const firstKey = computed(() => navigator?.userAgent.includes('Mac OS') ? '⌘' 
               <EmptyMedia variant="icon">
                 <MenuIcon />
               </EmptyMedia>
-              <EmptyTitle>No menu found.</EmptyTitle>
+              <EmptyTitle>Aucune page trouvée.</EmptyTitle>
               <EmptyDescription>
-                Try searching for a command or check the spelling.
+                Essayez un autre mot ou vérifiez l'orthographe.
               </EmptyDescription>
             </EmptyHeader>
           </Empty>

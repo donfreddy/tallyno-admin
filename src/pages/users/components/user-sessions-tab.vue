@@ -7,7 +7,7 @@ import ConfirmDialog from '@/components/confirm-dialog.vue'
 import ReasonDialog from '@/components/reason-dialog.vue'
 import { ApiError } from '@/services/api-client'
 import { useRevokeAllSessions, useRevokeSession, useUserSessionsQuery } from '@/services/api/users.api'
-import { formatDateTime } from '@/utils/format'
+import { count, formatDateTime } from '@/utils/format'
 
 const props = defineProps<{ userId: string }>()
 const auth = useAuthStore()
@@ -19,7 +19,7 @@ const allOpen = ref(false)
 async function runAll(reason: string) {
   try {
     const { revoked } = await revokeAll({ reason })
-    toast.success(revoked > 0 ? `${revoked} appareil(s) déconnecté(s).` : 'Aucun appareil à déconnecter.')
+    toast.success(revoked > 0 ? `${count(revoked, 'appareil déconnecté', 'appareils déconnectés')}.` : 'Aucun appareil à déconnecter.')
   }
   catch (e) {
     toast.error(e instanceof ApiError ? e.message : 'Déconnexion impossible.')

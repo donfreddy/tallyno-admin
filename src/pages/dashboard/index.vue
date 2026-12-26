@@ -11,7 +11,7 @@ import {
   useTimeseriesQuery,
   useTontineHealthQuery,
 } from '@/services/api/stats.api'
-import { formatAmount, formatDateTime } from '@/utils/format'
+import { count, formatAmount, formatDateTime } from '@/utils/format'
 
 import KpiTile from './components/kpi-tile.vue'
 import LineChart from './components/line-chart.vue'
@@ -69,7 +69,7 @@ function onCountryChange(event: Event) {
 
 <template>
   <BasicPage
-    title="Dashboard"
+    title="Tableau de bord"
     description="Ce qui se passe sur la plateforme, sur la période choisie."
     sticky
   >
@@ -88,7 +88,7 @@ function onCountryChange(event: Event) {
 
     <div class="grid gap-4">
       <p v-if="overview.error.value" class="text-sm text-destructive" role="alert">
-        Les indicateurs ne se chargent pas. Vérifiez que l'API expose bien /admin/stats.
+        Les indicateurs ne se chargent pas. Réessayez. Si ça dure, l'adresse de l'API est peut-être mal réglée.
         <UiButton variant="link" class="h-auto p-0 ml-1" @click="overview.refetch()">
           Réessayer
         </UiButton>
@@ -312,7 +312,7 @@ function onCountryChange(event: Event) {
         <template v-if="departures.data.value">
           <p class="mb-3 text-sm">
             <span class="text-2xl font-semibold tabular-nums">{{ departures.data.value.deleted_accounts }}</span>
-            compte(s) supprimé(s), {{ departures.data.value.answered }} avec une raison
+            {{ departures.data.value.deleted_accounts >= 2 ? 'comptes supprimés' : 'compte supprimé' }}, {{ departures.data.value.answered }} avec une raison
           </p>
           <ul v-if="departures.data.value.answered" class="grid gap-2 text-sm">
             <li v-for="row in departureRows" :key="row.reason" class="grid gap-1">
@@ -342,7 +342,7 @@ function onCountryChange(event: Event) {
           </p>
           <ul v-if="overview.data.value.revenue.length" class="grid gap-1 text-sm">
             <li v-for="r in overview.data.value.revenue" :key="r.currency" class="flex justify-between">
-              <span>{{ r.count ?? 0 }} paiement(s)</span>
+              <span>{{ count(r.count ?? 0, 'paiement') }}</span>
               <span class="font-medium tabular-nums">{{ formatAmount(r.amount, r.currency) }}</span>
             </li>
           </ul>
