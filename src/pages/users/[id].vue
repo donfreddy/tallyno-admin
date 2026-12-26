@@ -16,12 +16,13 @@ import { formatAmount, formatDate, formatDateTime } from '@/utils/format'
 import RevealPhoneDialog from './components/reveal-phone-dialog.vue'
 import UserGroupsTab from './components/user-groups-tab.vue'
 import UserJournalTab from './components/user-journal-tab.vue'
+import UserMessagesTab from './components/user-messages-tab.vue'
 import UserPaymentsTab from './components/user-payments-tab.vue'
 import UserRecapTab from './components/user-recap-tab.vue'
 import UserSessionsTab from './components/user-sessions-tab.vue'
 import { deletionBlockersOf, deletionBlockerText, displayName } from './utils/labels'
 
-const TABS = ['overview', 'groups', 'devices', 'payments', 'recap', 'journal'] as const
+const TABS = ['overview', 'groups', 'devices', 'payments', 'messages', 'recap', 'journal'] as const
 
 const route = useRoute('/users/[id]')
 const userId = computed(() => route.params.id)
@@ -32,6 +33,7 @@ const auth = useAuthStore()
 function tabAllowed(t: (typeof TABS)[number]) {
   switch (t) {
     case 'payments': return auth.can('payments.read')
+    case 'messages': return auth.can('comms.read')
     case 'journal': return auth.can('audit.read')
     case 'recap': return auth.can('groups.sensitive') || auth.can('comms.send')
     default: return true
@@ -232,6 +234,9 @@ const errorText = computed(() => {
           <UiTabsTrigger v-if="auth.can('payments.read')" value="payments">
             Paiements
           </UiTabsTrigger>
+          <UiTabsTrigger v-if="tabAllowed('messages')" value="messages">
+            Messages
+          </UiTabsTrigger>
           <UiTabsTrigger v-if="tabAllowed('recap')" value="recap">
             Bilan
           </UiTabsTrigger>
@@ -337,6 +342,9 @@ const errorText = computed(() => {
         </UiTabsContent>
         <UiTabsContent v-if="auth.can('payments.read')" value="payments">
           <UserPaymentsTab :user-id="user.id" />
+        </UiTabsContent>
+        <UiTabsContent v-if="tabAllowed('messages')" value="messages">
+          <UserMessagesTab :user-id="user.id" />
         </UiTabsContent>
         <UiTabsContent v-if="tabAllowed('recap')" value="recap">
           <UserRecapTab :user-id="user.id" />

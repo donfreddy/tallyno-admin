@@ -2,6 +2,8 @@ import type { MaybeRefOrGetter } from 'vue'
 
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
 
+import { ADMIN_REASON_HEADER, toHeaderValue } from '@/utils/admin-reason'
+
 import type { PaginationMeta } from '../types/response.type'
 import type { PeriodDays } from './stats.api'
 
@@ -28,6 +30,13 @@ export interface SmsItem {
 export interface SmsQuery {
   status?: SmsStatus
   purpose?: SmsPurpose
+  /** One whole number in E.164; the API audits the search (with its reason). */
+  phone?: string
+  /** The numbers of one account, each only while it was theirs. Not with `phone`. */
+  user_id?: string
+  /** YYYY-MM-DD, both days included. */
+  from?: string
+  to?: string
   page: number
   page_size: number
 }
@@ -53,6 +62,10 @@ export interface DeliveryItem {
 export interface DeliveriesQuery {
   status?: DeliveryStatus
   channel?: NotificationChannel
+  user_id?: string
+  /** YYYY-MM-DD, both days included. */
+  from?: string
+  to?: string
   page: number
   page_size: number
 }
@@ -62,11 +75,21 @@ export interface Paged<T> {
   pagination: PaginationMeta | undefined
 }
 
-export function useSmsQuery(params: MaybeRefOrGetter<SmsQuery>) {
+/**
+ * The SMS log. `reason` goes in the audit header: a search by number is recorded with it (never
+ * the digits). It is not part of the cache key, so a new reason for the same number reuses the
+ * cached page while the refetch records the new search.
+ */
+export function useSmsQuery(params: MaybeRefOrGetter<SmsQuery>, reason?: MaybeRefOrGetter<string | undefined>) {
   return useQuery({
     queryKey: computed(() => ['admin', 'sms', toValue(params)]),
     queryFn: async (): Promise<Paged<SmsItem>> => {
-      const { data, meta } = await http.get<SmsItem[]>('/admin/sms', toValue(params))
+      const why = toValue(reason)
+      const { data, meta } = await http.request<SmsItem[]>('/admin/sms', {
+        method: 'GET',
+        query: toValue(params),
+        headers: why ? { [ADMIN_REASON_HEADER]: toHeaderValue(why) } : undefined,
+      })
       return { items: data, pagination: meta?.pagination }
     },
     placeholderData: keepPreviousData,
