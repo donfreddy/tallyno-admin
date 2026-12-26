@@ -80,6 +80,15 @@ describe('journalSentence', () => {
       .toBe('Awa a refusé la déclaration de Bob du tour 3 (10 000 XAF)')
   })
 
+  it('a refusal says why; a declaration taken back says who', () => {
+    expect(plain(journalSentence(entry({ type: 'PAYMENT_REFUSED', round_number: 3, amount: 10000, detail: 'AMOUNT_SHORT' }), 'XAF')))
+      .toBe('Awa a refusé la déclaration de Bob du tour 3 (10 000 XAF) • Montant incomplet')
+    expect(journalSentence(entry({ type: 'PAYMENT_REFUSED', round_number: 3, detail: 'SOMETHING_NEW' })))
+      .toBe('Awa a refusé la déclaration de Bob du tour 3')
+    expect(plain(journalSentence(entry({ type: 'DECLARATION_WITHDRAWN', actor_name: 'Bob', round_number: 3, amount: 10000 }), 'XAF')))
+      .toBe('Bob a retiré sa déclaration du tour 3 (10 000 XAF)')
+  })
+
   it('tells a pot received by oneself apart from one confirmed by another', () => {
     expect(journalSentence(entry({ type: 'POT_RECEIVED', member_name: 'Awa', round_number: 2 })))
       .toBe('Awa a confirmé avoir reçu le pot du tour 2')
