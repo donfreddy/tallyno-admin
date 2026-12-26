@@ -40,7 +40,7 @@ pnpm dev
 | Variable                                                                                                 | Meaning                                                                       |
 | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | `VITE_SERVER_API_URL`                                                                                    | Base URL of tallyno-api                                                       |
-| `VITE_SERVER_API_PREFIX`                                                                                 | API prefix, `/api/v1`                                                         |
+| `VITE_SERVER_API_PREFIX`                                                                                 | API prefix, `/v1`                                                             |
 | `VITE_SERVER_API_TIMEOUT`                                                                                | Request timeout in milliseconds                                               |
 | `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID` | Firebase **web** app of the Tallyno project (public identifiers, not secrets) |
 

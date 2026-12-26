@@ -243,7 +243,7 @@ Every admin write, and every "sensitive view", as a row: admin, action, target t
 
 Conventions (match the existing API, do not invent a second style):
 
-- Prefix `/api/v1/admin/...`, all behind `SessionGuard` then `AdminGuard`, decorated with `@AppResponse()`.
+- Prefix `/v1/admin/...` (`/api/v1` before 2026-11-19), all behind `SessionGuard` then `AdminGuard`, decorated with `@AppResponse()`.
 - Envelope `{ status, data, meta: { pagination: { current_page, page_size, total_items, total_pages, has_next, has_previous } } }`, snake_case keys.
 - Query params for lists: `page`, `page_size`, `sort` (`created_at:desc`), `q`, plus typed filters. Dates ISO 8601 UTC.
 - Money in the smallest unit as integers, with a `currency` field, as everywhere else.
