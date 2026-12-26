@@ -219,7 +219,7 @@ const errorText = computed(() => {
       </div>
 
       <UiTabs v-model="tab">
-        <UiTabsList class="mb-4">
+        <UiTabsList class="mb-4 max-w-full justify-start overflow-x-auto">
           <UiTabsTrigger value="overview">
             Vue d'ensemble
           </UiTabsTrigger>
