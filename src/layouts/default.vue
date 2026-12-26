@@ -1,19 +1,12 @@
 <script setup lang="ts">
 import { useCookies } from '@vueuse/integrations/useCookies'
-import { storeToRefs } from 'pinia'
 
 import AppSidebar from '@/components/app-sidebar/index.vue'
 import CommandMenuPanel from '@/components/command-menu-panel/index.vue'
-import ThemePopover from '@/components/custom-theme/theme-popover.vue'
-import LanguageChange from '@/components/language-change.vue'
 import ToggleTheme from '@/components/toggle-theme.vue'
 import { SIDEBAR_COOKIE_NAME } from '@/components/ui/sidebar/utils'
-import { cn } from '@/lib/utils'
-import { useThemeStore } from '@/stores/theme'
 
 const defaultOpen = useCookies([SIDEBAR_COOKIE_NAME])
-const themeStore = useThemeStore()
-const { contentLayout } = storeToRefs(themeStore)
 </script>
 
 <template>
@@ -28,18 +21,11 @@ const { contentLayout } = storeToRefs(themeStore)
         <CommandMenuPanel />
         <div class="flex-1" />
         <div class="ml-auto flex items-center space-x-4">
-          <LanguageChange />
           <ToggleTheme />
-          <ThemePopover />
         </div>
       </header>
 
-      <main
-        :class="cn(
-          'p-4 grow',
-          contentLayout === 'centered' ? 'container mx-auto ' : '',
-        )"
-      >
+      <main class="container mx-auto p-4 grow">
         <router-view />
       </main>
     </UiSidebarInset>
