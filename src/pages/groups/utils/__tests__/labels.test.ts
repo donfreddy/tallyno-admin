@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { contractLabel, describeContribution, describeCycleRules, describeSchedule, meetingHour, paidShare, potKnown, settlementParties, swapParties, swapRounds, swapStatus } from '../labels'
+import { contractLabel, describeContribution, describeCycleRules, describeSchedule, meetingHour, paidShare, potKnown, settlementParties, settlementStatusLabel, swapParties, swapRounds, swapStatus } from '../labels'
 
 describe('describeSchedule', () => {
   it('describes each recurrence kind', () => {
@@ -133,6 +133,16 @@ describe('describeContribution', () => {
       .toBe('Chacun choisit sa cotisation : au moins 5000 XAF, rendue au tour de celui qui a donné, plafond 25000 XAF')
     expect(describeContribution({ cycle_amount: 5000, contribution_mode: 'RECIPROCAL', max_contribution: null }, money))
       .toBe('Chacun choisit sa cotisation : au moins 5000 XAF, rendue au tour de celui qui a donné, sans plafond')
+  })
+})
+
+describe('settlementStatusLabel', () => {
+  it('tells a refused payment from a withdrawn one', () => {
+    expect(settlementStatusLabel({ status: 'CANCELLED', refused: true }).label).toBe('Pas reçu')
+    expect(settlementStatusLabel({ status: 'CANCELLED', refused: false }).label).toBe('Annulé')
+    // An older API sends no flag.
+    expect(settlementStatusLabel({ status: 'CANCELLED' }).label).toBe('Annulé')
+    expect(settlementStatusLabel({ status: 'CONFIRMED' }).label).toBe('Confirmé')
   })
 })
 
