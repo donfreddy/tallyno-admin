@@ -34,7 +34,7 @@ export interface JournalPage {
   next_before: string | null
 }
 
-/** One member's punctuality on the running cycle, as the bureau sees it. */
+/** One member's punctuality on a cycle, as the bureau sees it. */
 export interface BureauMember {
   member_id: string
   name: string
@@ -43,6 +43,10 @@ export interface BureauMember {
   late: number
   missed: number
   follow_up: boolean
+  /** Shares past their day and not said paid; absent from an older API. */
+  owed?: number
+  /** The day of the oldest share still owed. */
+  owed_since?: string | null
 }
 
 export interface BureauRound {
@@ -53,6 +57,8 @@ export interface BureauRound {
   status: string
   expected: number
   collected: number
+  /** The pot went to its beneficiary; null when members pay them directly. */
+  handed_over?: boolean | null
 }
 
 export interface PayBucket {
@@ -60,14 +66,36 @@ export interface PayBucket {
   amount: number
 }
 
+/** A cycle in six figures: money of the rounds opened, meetings counted over all members. */
+export interface BureauSummary {
+  expected: number
+  collected: number
+  due: number
+  on_time: number
+  late: number
+  missed: number
+}
+
 /** GET /admin/groups/:id/bureau: the bureau's dashboard, same as the app's. */
 export interface BureauDashboard {
   cycle_number: number | null
+  cycle_status?: string | null
   collection_type: string | null
+  /** Every cycle of the group: a closed one can be read too. */
+  cycles?: { cycle_number: number, status: string }[]
+  summary?: BureauSummary | null
+  previous?: (BureauSummary & { cycle_number: number }) | null
   members: BureauMember[]
   rounds: BureauRound[]
+  next_round?: { round_id: string, meeting: number, beneficiary_name: string, due_date: string | null } | null
   methods: { mobile_money: PayBucket, cash: PayBucket, other: PayBucket } | null
   avg_confirmation_hours: number | null
+  /** With a treasurer only. `fund`: fines paid over every cycle. */
+  fines?: { issued: PayBucket, paid: PayBucket, due: PayBucket, waived: PayBucket, fund: number } | null
+  pending?: { count: number, oldest_at: string | null }
+  /** `followed`: reminders the member followed with a payment within 48 hours. */
+  reminders?: { sent: number, followed: number }
+  contract?: { accepted: number, total: number, missing: string[] } | null
 }
 
 export type GroupType = 'SPLIT_BILL' | 'TONTINE'
@@ -472,8 +500,8 @@ export function useGroupJournalRead(id: MaybeRefOrGetter<string>) {
 /** The bureau's dashboard of a tontine: rates members by name, so read behind a reason. */
 export function useGroupBureauRead(id: MaybeRefOrGetter<string>) {
   return useMutation({
-    mutationFn: async ({ reason }: { reason: string }) =>
-      (await http.request<BureauDashboard>(`/admin/groups/${toValue(id)}/bureau`, {
+    mutationFn: async ({ reason, cycle }: { reason: string, cycle?: number }) =>
+      (await http.request<BureauDashboard>(`/admin/groups/${toValue(id)}/bureau${cycle ? `?cycle=${cycle}` : ''}`, {
         method: 'GET',
         headers: reasonHeaders(reason),
       })).data,
