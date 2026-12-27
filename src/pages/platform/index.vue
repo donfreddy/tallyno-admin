@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { BasicPage } from '@/components/global-layout'
 import { usePlatformQuery } from '@/services/api/platform.api'
-import { formatAmount } from '@/utils/format'
+import { formatAmount, formatDate } from '@/utils/format'
 import { loadErrorText, PAGE_NOT_FOUND } from '@/utils/load-error'
 
 import InstalledVersionsCard from './components/installed-versions-card.vue'
+import { tierLabel } from './utils/pass-grid'
 
 const { data, isLoading, error } = usePlatformQuery()
 
@@ -142,21 +143,15 @@ const errorText = computed(() => {
             <dd class="tabular-nums">
               {{ data.trial_days }} jours
             </dd>
-            <dt>Taux sur les cagnottes</dt>
+            <template v-for="(tier, i) in data.pass.tiers ?? []" :key="i">
+              <dt>{{ tierLabel(data.pass.tiers!, i) }}</dt>
+              <dd class="tabular-nums">
+                {{ formatAmount(tier.price) }} • {{ tier.messages }} messages
+              </dd>
+            </template>
+            <dt>Fin de l'offre Fondateurs</dt>
             <dd class="tabular-nums">
-              {{ (data.pass.rate_permille / 10).toLocaleString('fr-FR') }} %
-            </dd>
-            <dt>Prix minimum</dt>
-            <dd class="tabular-nums">
-              {{ formatAmount(data.pass.floor) }}
-            </dd>
-            <dt>Prix maximum</dt>
-            <dd class="tabular-nums">
-              {{ formatAmount(data.pass.cap) }}
-            </dd>
-            <dt>Arrondi au</dt>
-            <dd class="tabular-nums">
-              {{ formatAmount(data.pass.step) }} supérieur
+              {{ data.pass.founders_until ? formatDate(data.pass.founders_until) : 'aucune date' }}
             </dd>
             <dt>Tontines gratuites par organisateur</dt>
             <dd class="tabular-nums">

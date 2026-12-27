@@ -6,9 +6,9 @@ import type { BureauDashboard, PayBucket } from '@/services/api/groups.api'
 import ReasonDialog from '@/components/reason-dialog.vue'
 import { ApiError } from '@/services/api-client'
 import { useGroupBureauRead } from '@/services/api/groups.api'
-import { formatAmount } from '@/utils/format'
+import { count, formatAmount } from '@/utils/format'
 
-import { collectedPercent, confirmationDelay, problemsLine, punctualityLine, roundDay } from '../utils/bureau'
+import { collectedPercent, comparedLine, confirmationDelay, handoverLabel, owedSince, pendingWait, problemsLine, punctualityLine, roundDay, summaryLine } from '../utils/bureau'
 
 const props = defineProps<{ groupId: string, currency: string }>()
 const auth = useAuthStore()
@@ -22,10 +22,17 @@ const toFollowUp = computed(() => board.value?.members.filter(m => m.follow_up) 
 const others = computed(() => board.value?.members.filter(m => !m.follow_up) ?? [])
 const isEmpty = computed(() => !board.value?.members.length && !board.value?.rounds.length)
 
-async function load(reason: string) {
+// The reason given once covers the other cycles of the same visit: each read is still audited.
+const reason = ref('')
+const otherCycles = computed(() =>
+  (board.value?.cycles ?? []).filter(c => c.cycle_number !== board.value?.cycle_number),
+)
+
+async function load(why: string, cycle?: number) {
   const id = props.groupId
   try {
-    const answer = await mutateAsync({ reason })
+    const answer = await mutateAsync({ reason: why, cycle })
+    reason.value = why
     // Another group opened meanwhile: this answer is not its board.
     if (id === props.groupId)
       board.value = answer
@@ -41,8 +48,13 @@ function payments(b: PayBucket): string {
   return `${b.count} paiement${b.count > 1 ? 's' : ''} • ${formatAmount(b.amount, props.currency)}`
 }
 
+function fines(b: PayBucket): string {
+  return `${count(b.count, 'amende')} • ${formatAmount(b.amount, props.currency)}`
+}
+
 watch(() => props.groupId, () => {
   board.value = null
+  reason.value = ''
 })
 </script>
 
@@ -55,9 +67,9 @@ watch(() => props.groupId, () => {
           <span v-if="board?.cycle_number" class="text-muted-foreground font-normal"> • cycle {{ board.cycle_number }}</span>
         </UiCardTitle>
         <UiCardDescription>
-          Ce que voient le président et le trésorier sur le cycle en cours : qui relancer, la
-          ponctualité de chacun, la collecte par tour. Il nomme et note des membres : l'accès demande
-          un motif et est tracé.
+          Ce que voient le président et le trésorier sur un cycle : le cycle en chiffres, qui doit
+          combien, la collecte par tour, les amendes et la caisse. Il nomme et note des membres :
+          l'accès demande un motif et est tracé.
         </UiCardDescription>
       </UiCardHeader>
       <UiCardContent class="grid gap-6">
@@ -73,14 +85,74 @@ watch(() => props.groupId, () => {
           Rien à suivre pour le moment : pas de cycle en cours, ou aucun tour encore passé.
         </p>
         <template v-else>
+          <div v-if="otherCycles.length" class="flex flex-wrap items-center gap-2 text-sm">
+            <span class="text-muted-foreground">Autre cycle :</span>
+            <UiButton
+              v-for="c in otherCycles"
+              :key="c.cycle_number"
+              variant="outline"
+              size="sm"
+              :disabled="isPending"
+              @click="load(reason, c.cycle_number)"
+            >
+              Cycle {{ c.cycle_number }}
+            </UiButton>
+          </div>
+
+          <section v-if="board.summary" class="grid gap-1">
+            <h3 class="text-sm font-medium">
+              Le cycle en chiffres
+            </h3>
+            <p class="text-2xl font-semibold tabular-nums">
+              {{ formatAmount(board.summary.collected, currency) }}
+              <span class="text-sm font-normal text-muted-foreground">sur {{ formatAmount(board.summary.expected, currency) }} attendus</span>
+            </p>
+            <p class="text-sm text-muted-foreground">
+              {{ summaryLine(board.summary) }}
+            </p>
+            <p v-if="comparedLine(board)" class="text-sm text-muted-foreground">
+              {{ comparedLine(board) }}
+            </p>
+          </section>
+
+          <section v-if="board.next_round || board.pending?.count" class="grid gap-2">
+            <h3 class="text-sm font-medium">
+              À venir et à confirmer
+            </h3>
+            <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
+              <template v-if="board.next_round">
+                <dt>Prochain tour</dt>
+                <dd>
+                  Tour {{ board.next_round.meeting }} • pot de {{ board.next_round.beneficiary_name }}<template v-if="board.next_round.due_date">
+                    • {{ roundDay(board.next_round.due_date) }}
+                  </template>
+                </dd>
+              </template>
+              <template v-if="board.pending?.count">
+                <dt>Paiements à confirmer</dt>
+                <dd class="tabular-nums">
+                  {{ board.pending.count }}<template v-if="pendingWait(board.pending.oldest_at)">
+                    • le plus ancien attend depuis {{ pendingWait(board.pending.oldest_at) }}
+                  </template>
+                </dd>
+              </template>
+            </dl>
+          </section>
+
           <section v-if="toFollowUp.length" class="grid gap-2">
             <h3 class="text-sm font-medium">
               À relancer
             </h3>
             <ul class="grid divide-y rounded-md border border-red-500/40">
-              <li v-for="m in toFollowUp" :key="m.member_id" class="grid gap-0.5 px-4 py-3">
-                <span class="font-medium">{{ m.name }}</span>
-                <span class="text-xs text-muted-foreground">{{ problemsLine(m) }}</span>
+              <li v-for="m in toFollowUp" :key="m.member_id" class="flex items-center justify-between gap-4 px-4 py-3">
+                <div class="grid gap-0.5">
+                  <span class="font-medium">{{ m.name }}</span>
+                  <span class="text-xs text-muted-foreground">{{ problemsLine(m) }}</span>
+                </div>
+                <div v-if="m.owed" class="grid gap-0.5 text-right">
+                  <span class="tabular-nums">{{ formatAmount(m.owed, currency) }}</span>
+                  <span v-if="owedSince(m)" class="text-xs text-red-600">{{ owedSince(m) }}</span>
+                </div>
               </li>
             </ul>
           </section>
@@ -90,9 +162,15 @@ watch(() => props.groupId, () => {
               Ponctualité
             </h3>
             <ul class="grid divide-y rounded-md border">
-              <li v-for="m in others" :key="m.member_id" class="grid gap-0.5 px-4 py-3">
-                <span class="font-medium">{{ m.name }}</span>
-                <span class="text-xs text-muted-foreground">{{ punctualityLine(m) }}</span>
+              <li v-for="m in others" :key="m.member_id" class="flex items-center justify-between gap-4 px-4 py-3">
+                <div class="grid gap-0.5">
+                  <span class="font-medium">{{ m.name }}</span>
+                  <span class="text-xs text-muted-foreground">{{ punctualityLine(m) }}</span>
+                </div>
+                <div v-if="m.owed" class="grid gap-0.5 text-right">
+                  <span class="tabular-nums">{{ formatAmount(m.owed, currency) }}</span>
+                  <span v-if="owedSince(m)" class="text-xs text-muted-foreground">{{ owedSince(m) }}</span>
+                </div>
               </li>
             </ul>
           </section>
@@ -105,7 +183,9 @@ watch(() => props.groupId, () => {
               <li v-for="r in board.rounds" :key="r.round_id" class="flex items-center justify-between gap-4 px-4 py-3">
                 <div class="grid gap-0.5">
                   <span class="font-medium">Tour {{ r.meeting }} • pot de {{ r.beneficiary_name }}</span>
-                  <span v-if="r.due_date" class="text-xs text-muted-foreground">{{ roundDay(r.due_date) }}</span>
+                  <span v-if="r.due_date || handoverLabel(r)" class="text-xs text-muted-foreground">
+                    {{ [r.due_date ? roundDay(r.due_date) : null, handoverLabel(r)].filter(Boolean).join(' • ') }}
+                  </span>
                 </div>
                 <div class="grid gap-0.5 text-right">
                   <span class="tabular-nums">{{ formatAmount(r.collected, currency) }}</span>
@@ -118,6 +198,56 @@ watch(() => props.groupId, () => {
                 </div>
               </li>
             </ul>
+          </section>
+
+          <section v-if="board.fines" class="grid gap-2">
+            <h3 class="text-sm font-medium">
+              Amendes et caisse
+            </h3>
+            <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
+              <dt>Amendes du cycle</dt>
+              <dd class="tabular-nums">
+                {{ fines(board.fines.issued) }}
+              </dd>
+              <dt>Payées</dt>
+              <dd class="tabular-nums">
+                {{ fines(board.fines.paid) }}
+              </dd>
+              <dt>En attente</dt>
+              <dd class="tabular-nums">
+                {{ fines(board.fines.due) }}
+              </dd>
+              <dt>Pardonnées</dt>
+              <dd class="tabular-nums">
+                {{ fines(board.fines.waived) }}
+              </dd>
+              <dt>Caisse du groupe</dt>
+              <dd class="tabular-nums">
+                {{ formatAmount(board.fines.fund, currency) }} • amendes payées, tous cycles confondus
+              </dd>
+            </dl>
+          </section>
+
+          <section v-if="board.reminders?.sent || board.contract" class="grid gap-2">
+            <h3 class="text-sm font-medium">
+              Rappels et contrat
+            </h3>
+            <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
+              <template v-if="board.reminders?.sent">
+                <dt>Rappels envoyés</dt>
+                <dd class="tabular-nums">
+                  {{ board.reminders.sent }} • {{ count(board.reminders.followed, 'paiement') }} dans les 48 h qui ont suivi
+                </dd>
+              </template>
+              <template v-if="board.contract">
+                <dt>Contrat d'honneur</dt>
+                <dd>
+                  {{ board.contract.accepted }} sur {{ board.contract.total }} ont accepté<template v-if="board.contract.missing.length">
+                    • reste : {{ board.contract.missing.join(', ') }}
+                  </template>
+                </dd>
+              </template>
+            </dl>
           </section>
 
           <section v-if="board.methods" class="grid gap-2">
