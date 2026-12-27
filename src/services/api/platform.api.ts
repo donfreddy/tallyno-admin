@@ -11,13 +11,21 @@ export interface InstalledVersionRow {
   accounts: number
 }
 
+/** One tier of the Pass grid: cycles of up to `up_to` rounds (null on the open tier), its price in FCFA and its paid messages. */
+export interface PassTier {
+  up_to: number | null
+  price: number
+  messages: number
+}
+
 /** Read-only, whitelisted values of the platform configuration. Never a secret. */
 export interface PlatformInfo {
   environment: string
   pricing_enforced: boolean
   payment_provider: string
   trial_days: number
-  pass: { rate_permille: number, floor: number, step: number, cap: number }
+  /** The public size grid, smallest tier first, and the end of the founders offer (tiers absent on an older API). */
+  pass: { tiers?: PassTier[], founders_until?: string | null }
   free_max_tontine_or_collect: number
   admin_session_ttl_hours: number
   api_version?: string
