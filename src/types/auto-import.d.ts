@@ -80,6 +80,7 @@ declare global {
   const useAuthStore: typeof import('../stores/auth').useAuthStore
   const useCssModule: typeof import('vue').useCssModule
   const useCssVars: typeof import('vue').useCssVars
+  const useCsvExport: typeof import('../composables/use-csv-export').useCsvExport
   const useId: typeof import('vue').useId
   const useLink: typeof import('vue-router')['useLink']
   const useModal: typeof import('../composables/use-modal').useModal
@@ -106,6 +107,9 @@ declare global {
   // @ts-ignore
   export type { Component, Slot, Slots, ComponentPublicInstance, ComputedRef, DirectiveBinding, ExtractDefaultPropTypes, ExtractPropTypes, ExtractPublicPropTypes, InjectionKey, PropType, Ref, ShallowRef, MaybeRef, MaybeRefOrGetter, VNode, WritableComputedRef } from 'vue'
   import('vue')
+  // @ts-ignore
+  export type { CsvExportJob } from '../composables/use-csv-export'
+  import('../composables/use-csv-export')
   // @ts-ignore
   export type { AdminPermission, AdminRole } from '../constants/permissions'
   import('../constants/permissions')

@@ -25,6 +25,9 @@ export interface AuditQuery {
   target_id?: string
   admin_user_id?: string
   action?: string
+  /** Bare dates (YYYY-MM-DD); the API reads `to` as the end of that day, UTC. */
+  from?: string
+  to?: string
   page: number
   page_size: number
 }
@@ -44,5 +47,24 @@ export function useAuditLogsQuery(params: MaybeRefOrGetter<AuditQuery | null>) {
     enabled: () => toValue(params) !== null,
     placeholderData: keepPreviousData,
     staleTime: 0,
+  })
+}
+
+/** An admin who appears in the audit log, for the filter. */
+export interface AuditAdmin {
+  id: string
+  /** null for a deleted or unnamed account. */
+  name: string | null
+  last_action_at: string
+}
+
+export function useAuditAdminsQuery() {
+  return useQuery({
+    queryKey: ['admin', 'audit-logs', 'admins'],
+    queryFn: async (): Promise<AuditAdmin[]> => {
+      const { data } = await http.get<{ items: AuditAdmin[] }>('/admin/audit-logs/admins')
+      return data.items
+    },
+    staleTime: 5 * 60_000,
   })
 }

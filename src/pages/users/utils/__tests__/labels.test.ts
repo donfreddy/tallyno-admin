@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { auditActionLabel, deletionBlockersOf, deletionBlockerText, displayName, mutedFamiliesLabel, normalisePhoneInput, quietHoursLabel, shortId, tontineRoleLabel, tontineStatusLabel } from '../labels'
+import { AUDIT_ACTION_OPTIONS, auditActionLabel, auditAdminLabel, auditTargetLabel, deletionBlockersOf, deletionBlockerText, displayName, mutedFamiliesLabel, normalisePhoneInput, quietHoursLabel, shortId, tontineRoleLabel, tontineStatusLabel } from '../labels'
 
 /**
  * Every action tallyno-api writes to the admin audit log, copied from
@@ -125,5 +125,25 @@ describe('notification settings', () => {
     expect(mutedFamiliesLabel(settings)).toBe('Aucune')
     expect(mutedFamiliesLabel({ ...settings, muted_families: ['REMINDERS', 'GROUP_LIFE', 'PROMOS'] }))
       .toBe('Rappels, Vie du groupe, PROMOS')
+  })
+})
+
+describe('audit filters', () => {
+  it('offers every API action once, sorted by its French label', () => {
+    expect(AUDIT_ACTION_OPTIONS.map(o => o.value).sort()).toEqual([...API_AUDIT_ACTIONS].sort())
+    const labels = AUDIT_ACTION_OPTIONS.map(o => o.label)
+    expect(labels).toEqual([...labels].sort((a, b) => a.localeCompare(b, 'fr')))
+  })
+
+  it('names target types in French and keeps an unknown one', () => {
+    expect(auditTargetLabel('TransactionPayment')).toBe('Paiement')
+    expect(auditTargetLabel('Voucher')).toBe('Code promo')
+    expect(auditTargetLabel('Other')).toBe('Other')
+  })
+
+  it('shows an unnamed admin by the start of their id', () => {
+    expect(auditAdminLabel({ id: 'a1b2c3d4-0000-4000-8000-000000000000', name: 'Awa' })).toBe('Awa')
+    expect(auditAdminLabel({ id: 'a1b2c3d4-0000-4000-8000-000000000000', name: null })).toBe('Sans nom • a1b2c3d4')
+    expect(auditAdminLabel({ id: 'a1b2c3d4-0000-4000-8000-000000000000', name: '  ' })).toBe('Sans nom • a1b2c3d4')
   })
 })

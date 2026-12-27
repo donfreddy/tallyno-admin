@@ -10,7 +10,7 @@ import { formatDateTime } from '@/utils/format'
 import { loadErrorText } from '@/utils/load-error'
 import { maskPhone, toE164 } from '@/utils/phone'
 
-import { CHANNEL_LABELS, DELIVERY_STATUS_LABELS, PURPOSE_LABELS, SMS_STATUS_LABELS } from './utils/labels'
+import { CHANNEL_LABELS, DELIVERY_STATUS_LABELS, notificationTypeLabel, PURPOSE_LABELS, SMS_STATUS_LABELS } from './utils/labels'
 
 const TABS = ['sms', 'notifications', 'requesters'] as const
 const tab = useUrlState<(typeof TABS)[number]>('tab', 'sms', TABS)
@@ -288,8 +288,8 @@ function messageOf(e: unknown) {
                     <UiTableCell class="whitespace-nowrap text-muted-foreground">
                       {{ formatDateTime(d.attempted_at) }}
                     </UiTableCell>
-                    <UiTableCell class="font-mono text-xs">
-                      {{ d.notification_type }}
+                    <UiTableCell :title="d.notification_type">
+                      {{ notificationTypeLabel(d.notification_type) }}
                     </UiTableCell>
                     <UiTableCell>{{ CHANNEL_LABELS[d.channel] }}</UiTableCell>
                     <UiTableCell>

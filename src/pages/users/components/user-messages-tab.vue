@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import SimplePagination from '@/components/simple-pagination.vue'
-import { CHANNEL_LABELS, DELIVERY_STATUS_LABELS, PURPOSE_LABELS, SMS_STATUS_LABELS } from '@/pages/sms/utils/labels'
+import { CHANNEL_LABELS, DELIVERY_STATUS_LABELS, notificationTypeLabel, PURPOSE_LABELS, SMS_STATUS_LABELS } from '@/pages/sms/utils/labels'
 import { useDeliveriesQuery, useSmsQuery } from '@/services/api/comms.api'
 import { formatDateTime } from '@/utils/format'
 import { loadErrorText } from '@/utils/load-error'
@@ -149,8 +149,8 @@ function select(event: Event) {
                   <UiTableCell class="whitespace-nowrap text-muted-foreground">
                     {{ formatDateTime(d.attempted_at) }}
                   </UiTableCell>
-                  <UiTableCell class="font-mono text-xs">
-                    {{ d.notification_type }}
+                  <UiTableCell :title="d.notification_type">
+                    {{ notificationTypeLabel(d.notification_type) }}
                   </UiTableCell>
                   <UiTableCell>{{ CHANNEL_LABELS[d.channel] }}</UiTableCell>
                   <UiTableCell>

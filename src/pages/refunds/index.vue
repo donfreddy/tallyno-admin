@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { DownloadIcon } from '@lucide/vue'
 import { toast } from 'vue-sonner'
 
 import type { RefundItem, RefundStatus } from '@/services/api/refunds.api'
@@ -6,19 +7,15 @@ import type { RefundItem, RefundStatus } from '@/services/api/refunds.api'
 import { BasicPage } from '@/components/global-layout'
 import SimplePagination from '@/components/simple-pagination.vue'
 import { ApiError } from '@/services/api-client'
-import { useRefundsQuery, useResolveRefund } from '@/services/api/refunds.api'
+import { fetchRefunds, useRefundsQuery, useResolveRefund } from '@/services/api/refunds.api'
 import { formatAmount, formatDateTime } from '@/utils/format'
 import { loadErrorText } from '@/utils/load-error'
 
 import ResolveRefundDialog from './components/resolve-refund-dialog.vue'
+import { REASON_LABELS, refundsCsv } from './utils/labels'
 
 const STATUSES: RefundStatus[] = ['OPEN', 'REFUNDED', 'WAIVED']
 const TAB_LABELS: Record<RefundStatus, string> = { OPEN: 'À rembourser', REFUNDED: 'Remboursés', WAIVED: 'Abandonnés' }
-const REASON_LABELS = {
-  DUPLICATE_PASS: 'Pass payé deux fois',
-  PAID_AFTER_EXPIRY: 'Payé après expiration',
-  OTHER: 'Autre',
-} as const
 
 const auth = useAuthStore()
 const status = useUrlState<RefundStatus>('status', 'OPEN', STATUSES)
@@ -29,6 +26,17 @@ watch(status, () => {
 
 const { data, isLoading, isFetching, error } = useRefundsQuery(() => ({ status: status.value, page: page.value, page_size: 20 }))
 const { mutateAsync, isPending } = useResolveRefund()
+
+const STATUS_FILE: Record<RefundStatus, string> = { OPEN: 'remboursements-a-faire', REFUNDED: 'remboursements-faits', WAIVED: 'remboursements-abandonnes' }
+const { exporting, run: runExport } = useCsvExport()
+function exportCsv() {
+  const current = status.value
+  void runExport({
+    name: STATUS_FILE[current],
+    fetchPage: (p, pageSize) => fetchRefunds({ status: current, page: p, page_size: pageSize }),
+    toRows: refundsCsv,
+  })
+}
 
 const target = ref<{ refund: RefundItem, outcome: 'REFUNDED' | 'WAIVED' } | null>(null)
 const dialogOpen = computed({
@@ -71,6 +79,12 @@ const errorText = computed(() => {
     description="Argent à rendre, par exemple un Pass payé deux fois. Tallyno ne tient pas de fonds : le remboursement se fait à la main par Mobile Money, puis on l'enregistre ici."
     sticky
   >
+    <template #actions>
+      <UiButton variant="outline" :disabled="exporting" @click="exportCsv">
+        <DownloadIcon />{{ exporting ? 'Export en cours...' : 'Exporter (CSV)' }}
+      </UiButton>
+    </template>
+
     <UiTabs v-model="status">
       <UiTabsList>
         <UiTabsTrigger v-for="s in STATUSES" :key="s" :value="s">

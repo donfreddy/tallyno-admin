@@ -1,34 +1,59 @@
 <script setup lang="ts">
 import { BasicPage } from '@/components/global-layout'
 import SimplePagination from '@/components/simple-pagination.vue'
-import { auditActionLabel, shortId } from '@/pages/users/utils/labels'
+import { AUDIT_ACTION_OPTIONS, AUDIT_TARGET_LABELS, auditActionLabel, auditAdminLabel, auditTargetLabel, shortId } from '@/pages/users/utils/labels'
 import { ApiError } from '@/services/api-client'
-import { useAuditLogsQuery } from '@/services/api/audit.api'
+import { useAuditAdminsQuery, useAuditLogsQuery } from '@/services/api/audit.api'
 import { formatDateTime } from '@/utils/format'
 
-const TARGET_TYPES = ['', 'User', 'Group', 'TransactionPayment', 'Voucher', 'FeeGrid'] as const
+const TARGET_TYPES = ['', ...Object.keys(AUDIT_TARGET_LABELS)]
 const TARGET_LINKS: Record<string, string> = { User: '/users', Group: '/groups' }
 
-const targetType = useUrlState<(typeof TARGET_TYPES)[number]>('target', '', TARGET_TYPES)
+const targetType = useUrlState('target', '', TARGET_TYPES)
 const action = useUrlState('action', '')
 const adminId = useUrlState('admin', '')
+const from = useUrlState('from', '')
+const to = useUrlState('to', '')
 const page = ref(1)
-watch([targetType, action, adminId], () => {
+watch([targetType, action, adminId, from, to], () => {
   page.value = 1
 })
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-const adminFilterValid = computed(() => adminId.value === '' || UUID.test(adminId.value))
+const DAY = /^\d{4}-\d{2}-\d{2}$/
+const filtersValid = computed(() =>
+  (adminId.value === '' || UUID.test(adminId.value))
+  && (from.value === '' || DAY.test(from.value))
+  && (to.value === '' || DAY.test(to.value))
+  && (from.value === '' || to.value === '' || from.value <= to.value))
 
-const { data, isLoading, isFetching, error } = useAuditLogsQuery(() => adminFilterValid.value
+// A shared link can name an action or an admin the lists do not hold (yet): keep it selectable.
+const actionOptions = computed(() => action.value && !AUDIT_ACTION_OPTIONS.some(o => o.value === action.value)
+  ? [{ value: action.value, label: action.value }, ...AUDIT_ACTION_OPTIONS]
+  : AUDIT_ACTION_OPTIONS)
+const { data: admins } = useAuditAdminsQuery()
+const adminOptions = computed(() => {
+  const list = (admins.value ?? []).map(a => ({ value: a.id, label: auditAdminLabel(a) }))
+  return adminId.value && !list.some(o => o.value === adminId.value)
+    ? [{ value: adminId.value, label: auditAdminLabel({ id: adminId.value, name: null }) }, ...list]
+    : list
+})
+
+const { data, isLoading, isFetching, error } = useAuditLogsQuery(() => filtersValid.value
   ? {
       target_type: targetType.value || undefined,
-      action: action.value.trim() || undefined,
+      action: action.value || undefined,
       admin_user_id: adminId.value || undefined,
+      from: from.value || undefined,
+      to: to.value || undefined,
       page: page.value,
       page_size: 20,
     }
   : null)
+
+function selectValue(event: Event): string {
+  return (event.target as HTMLSelectElement).value
+}
 
 function link(type: string, id: string | null): string | null {
   return id && TARGET_LINKS[type] ? `${TARGET_LINKS[type]}/${id}` : null
@@ -54,30 +79,56 @@ const errorText = computed(() => {
       <UiCardContent class="grid gap-4">
         <div class="flex flex-wrap items-end gap-3">
           <div class="grid gap-1">
-            <UiLabel for="audit-target">
-              Sur
+            <UiLabel for="audit-action">
+              Action
             </UiLabel>
-            <UiNativeSelect id="audit-target" :model-value="targetType" @change="targetType = ($event.target as HTMLSelectElement).value as (typeof TARGET_TYPES)[number]">
-              <UiNativeSelectOption v-for="t in TARGET_TYPES" :key="t" :value="t">
-                {{ t || 'Tout' }}
+            <UiNativeSelect id="audit-action" :model-value="action" class="max-w-72" @change="action = selectValue($event)">
+              <UiNativeSelectOption value="">
+                Toutes
+              </UiNativeSelectOption>
+              <UiNativeSelectOption v-for="o in actionOptions" :key="o.value" :value="o.value">
+                {{ o.label }}
               </UiNativeSelectOption>
             </UiNativeSelect>
           </div>
           <div class="grid gap-1">
-            <UiLabel for="audit-action">
-              Action (code exact)
+            <UiLabel for="audit-admin">
+              Administrateur
             </UiLabel>
-            <UiInput id="audit-action" :model-value="action" placeholder="USER_PHONE_REVEAL" @change="action = ($event.target as HTMLInputElement).value" />
+            <UiNativeSelect id="audit-admin" :model-value="adminId" class="max-w-60" @change="adminId = selectValue($event)">
+              <UiNativeSelectOption value="">
+                Tous
+              </UiNativeSelectOption>
+              <UiNativeSelectOption v-for="o in adminOptions" :key="o.value" :value="o.value">
+                {{ o.label }}
+              </UiNativeSelectOption>
+            </UiNativeSelect>
           </div>
           <div class="grid gap-1">
-            <UiLabel for="audit-admin">
-              Administrateur (identifiant)
+            <UiLabel for="audit-target">
+              Sur
             </UiLabel>
-            <UiInput id="audit-admin" :model-value="adminId" placeholder="UUID" @change="adminId = ($event.target as HTMLInputElement).value.trim()" />
-            <p v-if="!adminFilterValid" class="text-xs text-destructive">
-              Identifiant invalide.
-            </p>
+            <UiNativeSelect id="audit-target" :model-value="targetType" @change="targetType = selectValue($event)">
+              <UiNativeSelectOption v-for="t in TARGET_TYPES" :key="t" :value="t">
+                {{ t ? auditTargetLabel(t) : 'Tout' }}
+              </UiNativeSelectOption>
+            </UiNativeSelect>
           </div>
+          <div class="grid gap-1">
+            <UiLabel for="audit-from">
+              Du
+            </UiLabel>
+            <UiInput id="audit-from" v-model="from" type="date" :max="to || undefined" />
+          </div>
+          <div class="grid gap-1">
+            <UiLabel for="audit-to">
+              Au
+            </UiLabel>
+            <UiInput id="audit-to" v-model="to" type="date" :min="from || undefined" />
+          </div>
+          <p v-if="!filtersValid" class="basis-full text-xs text-destructive">
+            Filtres invalides : vérifiez l'administrateur et les dates.
+          </p>
         </div>
 
         <div class="overflow-x-auto">
@@ -127,7 +178,7 @@ const errorText = computed(() => {
                   </div>
                 </UiTableCell>
                 <UiTableCell class="whitespace-nowrap">
-                  {{ entry.target_type }}
+                  {{ auditTargetLabel(entry.target_type) }}
                   <template v-if="entry.target_id">
                     <RouterLink v-if="link(entry.target_type, entry.target_id)" :to="link(entry.target_type, entry.target_id)!" class="ml-1 font-mono text-xs hover:underline">
                       {{ shortId(entry.target_id) }}
