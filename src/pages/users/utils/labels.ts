@@ -1,4 +1,4 @@
-import type { DeletionBlocker, UserSort } from '@/services/api/users.api'
+import type { DeletionBlocker, NotificationSettings, UserSort } from '@/services/api/users.api'
 
 const AUDIT_LABELS: Record<string, string> = {
   ADMIN_SIGN_IN: 'Connexion à l\'administration',
@@ -103,4 +103,24 @@ export function normalisePhoneInput(raw: string): string | null {
   const cleaned = raw.replace(/[\s\-().]/g, '')
   const e164 = cleaned.startsWith('00') ? `+${cleaned.slice(2)}` : cleaned
   return /^\+\d{8,15}$/.test(e164) ? e164 : null
+}
+
+const FAMILY_LABELS: Record<string, string> = {
+  REMINDERS: 'Rappels',
+  NEW_EXPENSES: 'Nouvelles dépenses',
+  GROUP_LIFE: 'Vie du groupe',
+}
+
+/** "22:00 à 07:00 (Africa/Douala)", or "Désactivées". */
+export function quietHoursLabel(s: NotificationSettings): string {
+  return s.quiet_hours
+    ? `${s.quiet_hours_start} à ${s.quiet_hours_end} (${s.time_zone})`
+    : 'Désactivées'
+}
+
+/** The families muted, readable ("Rappels, Vie du groupe"), or "Aucune". */
+export function mutedFamiliesLabel(s: NotificationSettings): string {
+  return s.muted_families.length
+    ? s.muted_families.map(f => FAMILY_LABELS[f] ?? f).join(', ')
+    : 'Aucune'
 }
