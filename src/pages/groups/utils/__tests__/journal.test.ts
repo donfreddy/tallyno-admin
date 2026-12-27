@@ -171,4 +171,17 @@ describe('journalSentence of a split group', () => {
   it('a tontine keeps its words', () => {
     expect(journalSentence(entry({ type: 'MEMBER_ADDED', actor_name: 'Awa', member_name: 'Bob' }))).toBe('Awa a ajouté Bob à la tontine')
   })
+
+  it('someone who left is a former member, never a made-up name', () => {
+    expect(journalSentence(entry({ actor_name: null, actor_gone: true }))).toBe('Un ancien membre a ajouté Bob à la tontine')
+    expect(journalSentence(entry({ member_name: null, member_gone: true }))).toBe('Awa a ajouté un ancien membre à la tontine')
+    expect(journalSentence(entry({ type: 'MEMBER_JOINED', actor_name: null, member_name: null, member_gone: true }))).toBe(
+      'Un ancien membre a rejoint la tontine avec le lien',
+    )
+    expect(
+      plain(journalSentence(entry({ type: 'OPENING_DEBT_RECORDED', amount: 5000, round_number: 2, detail: null, detail_gone: true }))),
+    ).toContain('à un ancien membre (tour 2)')
+    // No author at all stays a sentence without anyone.
+    expect(journalSentence(entry({ type: 'MEMBER_ADDED', actor_name: null }))).toBe('Arrivée de Bob dans la tontine')
+  })
 })
