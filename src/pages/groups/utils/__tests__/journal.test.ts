@@ -164,6 +164,8 @@ describe('journalSentence of a split group', () => {
     expect(split({ type: 'ROLE_CHANGED', actor_name: 'Awa', member_name: 'Bob', detail: 'ADMIN' })).toBe('Awa a nommé Bob admin')
     expect(split({ type: 'GROUP_UPDATED', actor_name: 'Awa', detail: 'Coloc 2' })).toBe('Awa a renommé le groupe « Coloc 2 »')
     expect(split({ type: 'EXPENSE_DELETED', actor_name: 'Bob', detail: 'Gaz', amount: 4000 })).toMatch(/^Bob a supprimé la dépense « Gaz » \(4.000 XAF\)$/)
+    expect(split({ type: 'EXPENSE_ENTERED_FOR', actor_name: 'Awa', member_name: 'Maman', detail: 'Gaz', amount: 3000 })).toMatch(/^Awa a noté que Maman a payé « Gaz » \(3.000 XAF\)$/)
+    expect(split({ type: 'REPAYMENT_UNDONE', actor_name: 'Awa', member_name: 'Paul', amount: 8000 })).toMatch(/^Awa a annulé le remboursement de Paul \(8.000 XAF\)$/)
   })
 
   it('a tontine keeps its words', () => {

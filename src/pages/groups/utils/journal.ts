@@ -81,6 +81,14 @@ export function journalSentence(e: JournalEntry, currency = 'XAF', split = false
         ? `${what[0].toUpperCase()}${what.slice(1)} a été supprimée${money}`
         : `${actor} a supprimé ${what}${money}`
     }
+    case 'EXPENSE_ENTERED_FOR': {
+      const what = e.detail == null ? 'une dépense' : `« ${e.detail} »`
+      return `${actor ?? 'Un membre'} a noté que ${member} a payé ${what}${money}`
+    }
+    case 'REPAYMENT_UNDONE':
+      return actor == null
+        ? `Le remboursement de ${member} a été annulé${money}`
+        : `${actor} a annulé le remboursement de ${member}${money}`
     case 'TREASURER_CHANGED':
       return actor == null ? `La caisse est maintenant tenue par ${member}` : `${actor} a confié la caisse à ${member}`
     case 'ROUNDS_REORDERED':

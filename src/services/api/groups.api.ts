@@ -193,6 +193,8 @@ export interface GroupSettlement {
   transfer_fee?: number
   /** Cancelled by the payee ("pas reçu") rather than withdrawn by the payer. Absent from an older API. */
   refused?: boolean
+  /** Noted received by the creditor, then undone by them. Absent from an older API. */
+  undone?: boolean
 }
 
 export interface SettlementTotals {
