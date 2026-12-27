@@ -61,14 +61,15 @@ export interface SettleResult {
 
 const PAYMENTS_KEY = ['admin', 'payments'] as const
 
+export async function fetchPayments(query: PaymentsQuery): Promise<PaymentsPage> {
+  const { data, meta } = await http.get<AdminPayment[]>('/admin/payments', query)
+  return { items: data, pagination: meta?.pagination }
+}
+
 export function usePaymentsQuery(params: MaybeRefOrGetter<PaymentsQuery>) {
   return useQuery({
     queryKey: computed(() => [...PAYMENTS_KEY, toValue(params)]),
-    queryFn: async (): Promise<PaymentsPage> => {
-      const query = toValue(params)
-      const { data, meta } = await http.get<AdminPayment[]>('/admin/payments', query)
-      return { items: data, pagination: meta?.pagination }
-    },
+    queryFn: () => fetchPayments(toValue(params)),
     placeholderData: keepPreviousData,
     // A payment can be settled by the webhook or another admin at any time: never trust a cached queue.
     staleTime: 0,

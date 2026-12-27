@@ -38,6 +38,29 @@ export function auditActionLabel(action: string): string {
   return AUDIT_LABELS[action] ?? action
 }
 
+/** Every known audit action as a filter choice, sorted by its French label. */
+export const AUDIT_ACTION_OPTIONS: ReadonlyArray<{ value: string, label: string }> = Object.entries(AUDIT_LABELS)
+  .map(([value, label]) => ({ value, label }))
+  .sort((a, b) => a.label.localeCompare(b.label, 'fr'))
+
+/** French name of what an audit line is about. */
+export const AUDIT_TARGET_LABELS: Record<string, string> = {
+  User: 'Utilisateur',
+  Group: 'Groupe',
+  TransactionPayment: 'Paiement',
+  Voucher: 'Code promo',
+  FeeGrid: 'Grille de frais',
+}
+
+export function auditTargetLabel(type: string): string {
+  return AUDIT_TARGET_LABELS[type] ?? type
+}
+
+/** How an admin reads in the audit filter: their name, or "Sans nom" and the start of their id. */
+export function auditAdminLabel(admin: { id: string, name: string | null }): string {
+  return admin.name?.trim() || `Sans nom • ${shortId(admin.id)}`
+}
+
 export const SORT_OPTIONS: { value: UserSort, label: string }[] = [
   { value: 'created_at:desc', label: 'Inscription, récents d\'abord' },
   { value: 'created_at:asc', label: 'Inscription, anciens d\'abord' },

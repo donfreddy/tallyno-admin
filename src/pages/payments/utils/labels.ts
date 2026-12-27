@@ -1,4 +1,5 @@
 import type { AdminPayment, PaymentKind, PaymentStatus, SettleResult } from '@/services/api/payments.api'
+import type { CsvCell } from '@/utils/csv'
 
 type BadgeVariant = 'default' | 'secondary' | 'destructive' | 'outline'
 
@@ -58,4 +59,27 @@ export function describeSettleResult(result: SettleResult | undefined, outcome: 
     notices.push({ type: 'warning', message: 'Ce paiement n\'a pas consommé son crédit de parrainage (libéré lors de l\'échec). Vérifiez ce qu\'il est devenu avant de rassurer l\'utilisateur.' })
   }
   return notices
+}
+
+/** One CSV line per payment. The phone stays masked: the export shows nothing the list does not. */
+export function paymentsCsv(items: readonly AdminPayment[]): { header: string[], rows: CsvCell[][] } {
+  return {
+    header: ['Date', 'Utilisateur', 'Téléphone (masqué)', 'Achat', 'Montant', 'Devise', 'Pays', 'Statut', 'Référence', 'Code promo', 'Remise', 'Crédit utilisé', 'Identifiant utilisateur', 'Identifiant paiement'],
+    rows: items.map(p => [
+      p.created_at,
+      p.user_name,
+      p.user_phone_masked,
+      describePayment(p),
+      p.amount,
+      p.currency,
+      p.country_code,
+      STATUS_LABELS[p.status]?.label ?? p.status,
+      p.provider_ref,
+      p.voucher_code,
+      p.discount_amount,
+      p.credit_amount,
+      p.user_id,
+      p.id,
+    ]),
+  }
 }

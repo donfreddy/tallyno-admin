@@ -41,13 +41,15 @@ export interface RefundsPage {
 
 const REFUNDS_KEY = ['admin', 'refunds'] as const
 
+export async function fetchRefunds(query: RefundsQuery): Promise<RefundsPage> {
+  const { data, meta } = await http.get<RefundItem[]>('/admin/refunds', query)
+  return { items: data, pagination: meta?.pagination }
+}
+
 export function useRefundsQuery(params: MaybeRefOrGetter<RefundsQuery>) {
   return useQuery({
     queryKey: computed(() => [...REFUNDS_KEY, toValue(params)]),
-    queryFn: async (): Promise<RefundsPage> => {
-      const { data, meta } = await http.get<RefundItem[]>('/admin/refunds', toValue(params))
-      return { items: data, pagination: meta?.pagination }
-    },
+    queryFn: () => fetchRefunds(toValue(params)),
     placeholderData: keepPreviousData,
     // Another admin may have just handled one: never serve the queue from cache.
     staleTime: 0,

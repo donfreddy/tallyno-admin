@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { DownloadIcon } from '@lucide/vue'
 import { toast } from 'vue-sonner'
 
 import type { AdminPayment, PaymentStatus } from '@/services/api/payments.api'
@@ -6,12 +7,12 @@ import type { AdminPayment, PaymentStatus } from '@/services/api/payments.api'
 import ConfirmDialog from '@/components/confirm-dialog.vue'
 import { BasicPage } from '@/components/global-layout'
 import { ApiError } from '@/services/api-client'
-import { usePaymentsQuery, useResolvePayment } from '@/services/api/payments.api'
+import { fetchPayments, usePaymentsQuery, useResolvePayment } from '@/services/api/payments.api'
 import { isValidReason } from '@/utils/admin-reason'
 import { formatAmount, formatDateTime } from '@/utils/format'
 import { loadErrorText } from '@/utils/load-error'
 
-import { describePayment, describeSettleResult, STATUS_LABELS } from './utils/labels'
+import { describePayment, describeSettleResult, paymentsCsv, STATUS_LABELS } from './utils/labels'
 
 const PAGE_SIZE = 20
 
@@ -31,6 +32,17 @@ const { data, isLoading, isFetching, error, refetch } = usePaymentsQuery(() => (
   page_size: PAGE_SIZE,
 }))
 const { mutateAsync: resolve, isPending: isResolving } = useResolvePayment()
+
+const TAB_FILE: Record<typeof tab.value, string> = { pending: 'paiements-a-confirmer', failed: 'paiements-en-echec', all: 'paiements' }
+const { exporting, run: runExport } = useCsvExport()
+function exportCsv() {
+  const current = status.value
+  void runExport({
+    name: TAB_FILE[tab.value],
+    fetchPage: (p, pageSize) => fetchPayments({ status: current, page: p, page_size: pageSize }),
+    toRows: paymentsCsv,
+  })
+}
 
 const items = computed(() => data.value?.items ?? [])
 const pagination = computed(() => data.value?.pagination)
@@ -97,6 +109,12 @@ async function run() {
     description="Confirmation manuelle des paiements Pass et abonnements."
     sticky
   >
+    <template #actions>
+      <UiButton variant="outline" :disabled="exporting" @click="exportCsv">
+        <DownloadIcon />{{ exporting ? 'Export en cours...' : 'Exporter (CSV)' }}
+      </UiButton>
+    </template>
+
     <UiTabs v-model="tab" class="w-full">
       <UiTabsList>
         <UiTabsTrigger value="pending">
@@ -151,9 +169,9 @@ async function run() {
                 {{ formatDateTime(p.created_at) }}
               </UiTableCell>
               <UiTableCell class="whitespace-nowrap">
-                <div class="font-medium">
+                <RouterLink :to="`/users/${p.user_id}`" class="font-medium hover:underline">
                   {{ p.user_name ?? 'Sans nom' }}
-                </div>
+                </RouterLink>
                 <div class="font-mono text-xs text-muted-foreground">
                   {{ p.user_phone_masked }}
                 </div>

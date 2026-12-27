@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { describePayment, describeSettleResult } from '../labels'
+import { describePayment, describeSettleResult, paymentsCsv } from '../labels'
 
 describe('describeSettleResult', () => {
   it('says plainly when the call changed nothing', () => {
@@ -35,5 +35,31 @@ describe('describePayment', () => {
   it('shows a subscription with its duration and a Pass without one', () => {
     expect(describePayment({ kind: 'SUBSCRIPTION', duration: 'MONTH_3' })).toBe('Abonnement, 3 mois')
     expect(describePayment({ kind: 'TONTINE_PACT', duration: 'ONE_TIME' })).toBe('Pass tontine')
+  })
+})
+
+describe('paymentsCsv', () => {
+  it('writes one line per payment, phone masked, labels in French', () => {
+    const { header, rows } = paymentsCsv([{
+      id: 'pay-1',
+      created_at: '2026-12-20T10:00:00.000Z',
+      user_id: 'user-1',
+      user_name: 'Awa',
+      user_phone_masked: '+237******01',
+      kind: 'TONTINE_PACT',
+      scope_id: null,
+      duration: 'ONE_TIME',
+      amount: 2000,
+      currency: 'XAF',
+      country_code: 'CM',
+      status: 'SUCCEEDED',
+      provider_ref: 'MP123',
+      voucher_code: null,
+      discount_amount: null,
+      credit_amount: 500,
+    }])
+    expect(header).toHaveLength(rows[0].length)
+    expect(header).toContain('Téléphone (masqué)')
+    expect(rows).toEqual([['2026-12-20T10:00:00.000Z', 'Awa', '+237******01', 'Pass tontine', 2000, 'XAF', 'CM', 'Réussi', 'MP123', null, null, 500, 'user-1', 'pay-1']])
   })
 })
