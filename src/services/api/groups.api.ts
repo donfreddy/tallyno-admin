@@ -167,6 +167,8 @@ export interface GroupExpense {
   currency: string
   status: 'OPEN' | 'LOCKED' | 'CANCELLED'
   created_at: string
+  /** The day the money was spent, chosen in the app; created_at is the entry. */
+  occurred_at: string
   payer_label: string | null
   participants_count: number
   settled_count: number
