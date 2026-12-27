@@ -265,6 +265,20 @@ const errorText = computed(() => {
                     <UiBadge v-if="p.is_mobile_money" variant="outline">{{ p.provider ?? 'Mobile Money' }}</UiBadge>
                   </span>
                 </div>
+                <template v-if="user.login_number_changes?.length">
+                  <p class="mt-2 text-muted-foreground">
+                    Changements de numéro de connexion
+                  </p>
+                  <div v-for="(c, i) in user.login_number_changes" :key="`lnc-${i}`" class="flex items-center justify-between gap-2" data-test="login-number-change">
+                    <span class="font-mono">{{ c.from_masked }} → {{ c.to_masked }}</span>
+                    <span class="flex items-center gap-2">
+                      <span class="text-muted-foreground">{{ formatDateTime(c.status === 'PENDING' ? c.effective_at : c.requested_at) }}</span>
+                      <UiBadge v-if="c.status === 'APPLIED'">Fait</UiBadge>
+                      <UiBadge v-else-if="c.status === 'PENDING'" variant="secondary">En attente</UiBadge>
+                      <UiBadge v-else variant="outline">Annulé</UiBadge>
+                    </span>
+                  </div>
+                </template>
               </UiCardContent>
             </UiCard>
             <UiCard>

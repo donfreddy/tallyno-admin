@@ -68,7 +68,18 @@ export interface AdminUserDetail {
     provider: string | null
     is_default_payment: boolean
   }[]
+  /** Changes of login number, newest first (masked); absent on an older API. */
+  login_number_changes?: LoginNumberChange[]
   counters: { groups_count: number, organized_tontines: number, active_sessions: number }
+}
+
+/** PENDING waits its 48 hours (or was just asked), APPLIED took effect. */
+export interface LoginNumberChange {
+  from_masked: string
+  to_masked: string
+  requested_at: string
+  effective_at: string
+  status: 'PENDING' | 'APPLIED' | 'CANCELLED'
 }
 
 export interface UserGroupMembership {
