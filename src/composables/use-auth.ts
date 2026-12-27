@@ -9,6 +9,7 @@ import { queryClient } from '@/plugins/tanstack-vue-query/setup'
 import { safeRedirect, SIGN_IN_PATH } from '@/router/guard/auth-redirect'
 import { ApiError } from '@/services/api-client'
 import { logout as apiLogout, assertAdmin, requestPhoneCode, verifyFirebase, verifyPhoneCode } from '@/services/api/auth.api'
+import { tabSession } from '@/services/session'
 import { useAuthStore } from '@/stores/auth'
 
 export const NOT_ADMIN_MESSAGE = 'Ce numéro n\'a pas accès à l\'administration.'
@@ -143,6 +144,8 @@ export function useAuth() {
   }
 
   async function logout() {
+    // Every open tab signs out with this one.
+    tabSession().announceLogout()
     await apiLogout().catch(() => {})
     authStore.clear()
     queryClient.clear()

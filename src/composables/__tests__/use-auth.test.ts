@@ -32,6 +32,9 @@ vi.mock('@/services/api/auth.api', () => authApi)
 const queryClient = vi.hoisted(() => ({ clear: vi.fn() }))
 vi.mock('@/plugins/tanstack-vue-query/setup', () => ({ queryClient }))
 
+const tabs = vi.hoisted(() => ({ announceLogout: vi.fn() }))
+vi.mock('@/services/session', () => ({ tabSession: () => tabs }))
+
 const { useAuth, signInErrorMessage, NOT_ADMIN_MESSAGE, CUSTOM_TOKEN_FAILED_MESSAGE } = await import('../use-auth')
 
 const PHONE = '+237671842701'
@@ -113,6 +116,18 @@ describe('useAuth.verifyCode', () => {
     expect(authApi.logout).toHaveBeenCalled()
     expect(useAuthStore().token).toBeNull()
     expect(router.push).toHaveBeenCalledWith({ path: '/auth/sign-in' })
+  })
+
+  it('logout tells the other tabs before the session is revoked', async () => {
+    await signIn()
+    tabs.announceLogout.mockClear()
+    authApi.logout.mockImplementation(async () => {
+      expect(tabs.announceLogout).toHaveBeenCalledTimes(1)
+    })
+
+    await useAuth().logout()
+
+    expect(tabs.announceLogout).toHaveBeenCalledTimes(1)
   })
 
   it('logout still clears the local session when the API is unreachable', async () => {

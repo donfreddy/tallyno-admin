@@ -5,7 +5,8 @@ import type { AdminPermission, AdminRole } from '@/constants/permissions'
 
 /**
  * Admin session. The API issues an opaque bearer token, so it lives in
- * sessionStorage (pinia persisted state), cleared when the tab closes.
+ * sessionStorage (pinia persisted state), cleared when the tab closes. A new tab borrows it from
+ * an open tab over a BroadcastChannel (services/tab-session.ts), never from disk.
  * Trade-off: readable by any script that runs on this origin (XSS). The sign-in page loads
  * Google reCAPTCHA through Firebase. vercel.json ships a Content-Security-Policy in
  * report-only mode: switch it to enforcing once a real sign-in shows no violations.
