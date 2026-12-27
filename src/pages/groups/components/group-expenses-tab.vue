@@ -8,10 +8,15 @@ import ReasonDialog from '@/components/reason-dialog.vue'
 import SimplePagination from '@/components/simple-pagination.vue'
 import { ApiError } from '@/services/api-client'
 import { useExpensesSummaryQuery, useGroupExpensesRead } from '@/services/api/groups.api'
-import { formatAmount, formatDateTime } from '@/utils/format'
+import { formatAmount, formatDate, formatDateTime } from '@/utils/format'
 
 const props = defineProps<{ groupId: string }>()
 const auth = useAuthStore()
+
+/** The spending day and the entry differ (an expense dated afterwards). */
+function enteredLater(e: GroupExpense): boolean {
+  return formatDate(e.occurred_at) !== formatDate(e.created_at)
+}
 
 const STATUS_LABELS = { OPEN: 'Ouvertes', LOCKED: 'Verrouillées', CANCELLED: 'Annulées' } as const
 
@@ -137,7 +142,10 @@ watch(() => props.groupId, () => {
                 </UiTableRow>
                 <UiTableRow v-for="e in rows" :key="e.id">
                   <UiTableCell class="whitespace-nowrap text-muted-foreground">
-                    {{ formatDateTime(e.created_at) }}
+                    <div>{{ formatDate(e.occurred_at) }}</div>
+                    <div v-if="enteredLater(e)" class="text-xs">
+                      Saisie le {{ formatDateTime(e.created_at) }}
+                    </div>
                   </UiTableCell>
                   <UiTableCell>{{ e.description }}</UiTableCell>
                   <UiTableCell>{{ e.payer_label ?? '' }}</UiTableCell>
