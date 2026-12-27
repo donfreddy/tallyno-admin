@@ -148,7 +148,12 @@ watch(() => props.groupId, () => {
                     </div>
                   </UiTableCell>
                   <UiTableCell>{{ e.description }}</UiTableCell>
-                  <UiTableCell>{{ e.payer_label ?? '' }}</UiTableCell>
+                  <UiTableCell>
+                    <div>{{ e.payer_label ?? '' }}</div>
+                    <div v-if="e.created_by_label" class="text-xs text-muted-foreground">
+                      Saisie par {{ e.created_by_label }}
+                    </div>
+                  </UiTableCell>
                   <UiTableCell class="text-right tabular-nums whitespace-nowrap">
                     {{ formatAmount(e.total_amount, e.currency) }}
                   </UiTableCell>

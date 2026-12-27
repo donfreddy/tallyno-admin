@@ -170,6 +170,8 @@ export interface GroupExpense {
   /** The day the money was spent, chosen in the app; created_at is the entry. */
   occurred_at: string
   payer_label: string | null
+  /** Who typed it when not the payer (noted for a member); null otherwise. */
+  created_by_label: string | null
   participants_count: number
   settled_count: number
 }
