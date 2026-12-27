@@ -140,6 +140,7 @@ describe('settlementStatusLabel', () => {
   it('tells a refused payment from a withdrawn one', () => {
     expect(settlementStatusLabel({ status: 'CANCELLED', refused: true }).label).toBe('Pas reçu')
     expect(settlementStatusLabel({ status: 'CANCELLED', refused: false }).label).toBe('Annulé')
+    expect(settlementStatusLabel({ status: 'CANCELLED', refused: false, undone: true }).label).toBe('Saisie annulée')
     // An older API sends no flag.
     expect(settlementStatusLabel({ status: 'CANCELLED' }).label).toBe('Annulé')
     expect(settlementStatusLabel({ status: 'CONFIRMED' }).label).toBe('Confirmé')
