@@ -1,5 +1,5 @@
 import { createPinia } from 'pinia'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useAuthStore } from '@/stores/auth'
 
@@ -19,7 +19,8 @@ const router = vi.hoisted(() => ({
 }))
 vi.mock('@/router', () => ({ default: router }))
 
-const { endSession } = await import('../session')
+const { endSession, tabSession } = await import('../session')
+const { TAB_SESSION_CHANNEL } = await import('../tab-session')
 
 describe('endSession', () => {
   beforeEach(() => {
@@ -48,5 +49,44 @@ describe('endSession', () => {
     await endSession('forbidden')
 
     expect(router.replace).not.toHaveBeenCalled()
+  })
+})
+
+describe('tabSession', () => {
+  const others: BroadcastChannel[] = []
+  const otherTab = () => {
+    const channel = new BroadcastChannel(TAB_SESSION_CHANNEL)
+    others.push(channel)
+    return channel
+  }
+  afterAll(() => {
+    others.forEach(c => c.close())
+    tabSession().close()
+  })
+
+  it('lends this tab\'s session to a tab that asks', async () => {
+    useAuthStore(pinia.instance as never).setSession('tok', '+237671842701')
+    tabSession()
+    const other = otherTab()
+    const answer = new Promise(resolve => other.addEventListener('message', e => resolve(e.data)))
+
+    other.postMessage({ type: 'ask' })
+
+    expect(await answer).toEqual({ type: 'give', session: { token: 'tok', phone: '+237671842701' } })
+  })
+
+  it('a sign-out in another tab ends this one, saying why', async () => {
+    const store = useAuthStore(pinia.instance as never)
+    store.setSession('tok', '+237671842701')
+    router.currentRoute.value.meta = {}
+    tabSession()
+
+    otherTab().postMessage({ type: 'logout' })
+
+    await vi.waitFor(() => expect(router.replace).toHaveBeenCalledWith({
+      path: '/auth/sign-in',
+      query: { redirect: '/payments?page=2', reason: 'signed_out' },
+    }))
+    expect(store.token).toBeNull()
   })
 })

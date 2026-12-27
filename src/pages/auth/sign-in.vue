@@ -16,6 +16,7 @@ const route = useRoute()
 const REASONS: Record<string, string> = {
   expired: 'Votre session a expiré. Reconnectez-vous.',
   forbidden: 'Ce numéro n\'a plus accès à l\'administration.',
+  signed_out: 'Session fermée dans un autre onglet. Reconnectez-vous.',
 }
 const reasonMessage = computed(() => REASONS[String(route.query.reason)] ?? null)
 
