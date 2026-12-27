@@ -83,6 +83,36 @@ export interface DeletionReasons {
   by_reason: { reason: DeletionReason, count: number }[]
 }
 
+/** Where week k of a cohort stands: over, the current week (its count can still grow), or not started. */
+export type RetentionWeekState = 'complete' | 'in_progress' | 'future'
+
+export interface RetentionCohort {
+  /** Monday of the signup week in Douala, `YYYY-MM-DD`. */
+  week_start: string
+  size: number
+  /** Weeks 1 to 7 after signup; `returned` is null for a week not started. */
+  weeks: { week: number, state: RetentionWeekState, returned: number | null }[]
+}
+
+/** Signups seen again in week k, pooled over the cohorts whose week k is over. */
+export interface RetentionRate {
+  returned: number
+  cohort_size: number
+  /** Cohorts counted: zero means no week k has ended yet. */
+  cohorts: number
+}
+
+/** Do people come back? Always the last eight signup weeks, deleted accounts left out. */
+export interface Retention {
+  timezone: string
+  /** Oldest signup week first. */
+  cohorts: RetentionCohort[]
+  next_week: RetentionRate
+  week4: RetentionRate
+  /** Active cycles, and those with a round closed in the last `window_days` days. */
+  live_tontines: { live: number, active: number, window_days: number }
+}
+
 /** Dashboard numbers move slowly, the API caches them 60 s: 1 minute here avoids refetching on every tab switch. */
 const STALE_MS = 60_000
 
@@ -116,4 +146,8 @@ export function useMessagesStatsQuery(params: MaybeRefOrGetter<Pick<StatsParams,
 
 export function useDeletionReasonsQuery(params: MaybeRefOrGetter<Pick<StatsParams, 'period_days'>>) {
   return useStats<DeletionReasons>('deletion-reasons', '/admin/stats/deletion-reasons', params)
+}
+
+export function useRetentionQuery(params: MaybeRefOrGetter<Pick<StatsParams, 'country'>>) {
+  return useStats<Retention>('retention', '/admin/stats/retention', params)
 }

@@ -8,15 +8,18 @@ import {
   useFunnelQuery,
   useMessagesStatsQuery,
   useOverviewQuery,
+  useRetentionQuery,
   useTimeseriesQuery,
   useTontineHealthQuery,
 } from '@/services/api/stats.api'
 import { count, formatAmount, formatDateTime } from '@/utils/format'
 
+import type { CohortCell } from './utils/stats'
+
 import KpiTile from './components/kpi-tile.vue'
 import LineChart from './components/line-chart.vue'
 import StatCard from './components/stat-card.vue'
-import { computeDelta, deletionReasonRows, failureRate, funnelRows, onTimeShare } from './utils/stats'
+import { cohortRows, computeDelta, deletionReasonRows, failureRate, funnelRows, liveTontinesTile, onTimeShare, retentionTile } from './utils/stats'
 
 const PERIODS = ['7', '30', '90'] as const
 const COUNTRIES: { value: '' | CountryCode, label: string }[] = [
@@ -50,6 +53,18 @@ const funnel = useFunnelQuery(params)
 const health = useTontineHealthQuery(params)
 const messages = useMessagesStatsQuery(() => ({ period_days: params.value.period_days }))
 const recap = useRecapStatsQuery()
+const retention = useRetentionQuery(() => ({ country: params.value.country }))
+const nextWeekTile = computed(() => retention.data.value ? retentionTile(retention.data.value.next_week) : null)
+const week4Tile = computed(() => retention.data.value ? retentionTile(retention.data.value.week4) : null)
+const liveTile = computed(() => {
+  const live = retention.data.value?.live_tontines
+  return live ? liveTontinesTile(live.live, live.active, live.window_days) : null
+})
+const cohortTable = computed(() => retention.data.value ? cohortRows(retention.data.value.cohorts) : [])
+/** The greener the cell, the more came back; capped so the text stays readable in both themes. */
+function cellStyle(cell: CohortCell) {
+  return cell.percent === null ? undefined : { backgroundColor: `color-mix(in oklch, oklch(0.696 0.17 162.48) ${Math.round(cell.percent * 0.6)}%, transparent)` }
+}
 const departures = useDeletionReasonsQuery(() => ({ period_days: params.value.period_days }))
 const departureRows = computed(() => departures.data.value ? deletionReasonRows(departures.data.value.by_reason) : [])
 
@@ -134,6 +149,84 @@ function onCountryChange(event: Event) {
         />
       </div>
 
+      <p v-if="retention.error.value" class="text-sm text-destructive" role="alert">
+        Le retour des inscrits ne se charge pas.
+        <UiButton variant="link" class="h-auto p-0 ml-1" @click="retention.refetch()">
+          Réessayer
+        </UiButton>
+      </p>
+
+      <div class="grid gap-4 sm:grid-cols-3">
+        <KpiTile
+          label="Revenus la semaine suivante"
+          :value="nextWeekTile?.value"
+          :hint="nextWeekTile?.hint"
+          :loading="retention.isLoading.value"
+        />
+        <KpiTile
+          label="Revenus la 4e semaine"
+          :value="week4Tile?.value"
+          :hint="week4Tile?.hint"
+          :loading="retention.isLoading.value"
+        />
+        <KpiTile
+          label="Tontines vivantes"
+          :value="liveTile?.value"
+          :hint="liveTile?.hint"
+          :loading="retention.isLoading.value"
+        />
+      </div>
+
+      <StatCard
+        class="min-w-0"
+        title="Cohortes par semaine d'inscription"
+        description="Les huit dernières semaines, quelle que soit la période choisie. Part des inscrits revenus dans l'app chaque semaine (lundi à dimanche, heure de Douala)."
+        :loading="retention.isLoading.value"
+        :error="retention.error.value"
+        @retry="retention.refetch()"
+      >
+        <template v-if="retention.data.value">
+          <UiTable class="tabular-nums">
+            <UiTableHeader>
+              <UiTableRow>
+                <UiTableHead scope="col" class="sticky left-0 bg-card">
+                  Semaine du
+                </UiTableHead>
+                <UiTableHead scope="col" class="text-right">
+                  Inscrits
+                </UiTableHead>
+                <UiTableHead v-for="w in 7" :key="w" scope="col" class="text-center min-w-14">
+                  S{{ w }}
+                </UiTableHead>
+              </UiTableRow>
+            </UiTableHeader>
+            <UiTableBody>
+              <UiTableRow v-for="row in cohortTable" :key="row.weekStart">
+                <UiTableHead scope="row" class="sticky left-0 bg-card font-normal text-foreground">
+                  {{ row.label }}
+                </UiTableHead>
+                <UiTableCell class="text-right">
+                  {{ row.size.toLocaleString('fr-FR') }}
+                </UiTableCell>
+                <UiTableCell v-for="cell in row.cells" :key="cell.week" class="p-1">
+                  <div
+                    class="rounded px-1 py-1.5 text-center"
+                    :class="cell.state === 'in_progress' ? 'outline-1 outline-dashed outline-muted-foreground/60 text-muted-foreground' : ''"
+                    :style="cellStyle(cell)"
+                    :title="cell.title || undefined"
+                  >
+                    {{ cell.text }}<span v-if="cell.title" class="sr-only">, {{ cell.title }}</span>
+                  </div>
+                </UiTableCell>
+              </UiTableRow>
+            </UiTableBody>
+          </UiTable>
+          <p class="mt-3 text-xs text-muted-foreground">
+            S1 est la semaine qui suit l'inscription. Cadre pointillé : semaine en cours, le chiffre peut encore monter. Les comptes supprimés ne sont pas comptés : leur activité part avec eux.
+          </p>
+        </template>
+      </StatCard>
+
       <div class="grid gap-4 lg:grid-cols-3">
         <StatCard
           class="lg:col-span-2"
@@ -173,7 +266,7 @@ function onCountryChange(event: Event) {
             </li>
           </ul>
           <p class="mt-4 text-xs text-muted-foreground">
-            Combien d'inscrits vont jusqu'à un tour soldé.
+            Combien d'inscrits vont jusqu'à deux tours soldés dans un même cycle : le passage d'un essai à une habitude.
           </p>
         </StatCard>
       </div>

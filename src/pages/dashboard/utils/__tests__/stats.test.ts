@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import { chartScale, computeDelta, deletionReasonRows, failureRate, formatDelta, funnelRows, onTimeShare } from '../stats'
+import type { RetentionCohort } from '@/services/api/stats.api'
+
+import { chartScale, cohortRows, computeDelta, deletionReasonRows, failureRate, formatDelta, funnelRows, liveTontinesTile, onTimeShare, retentionTile } from '../stats'
 
 describe('computeDelta', () => {
   it('returns null when there is no previous period', () => {
@@ -103,5 +105,64 @@ describe('deletionReasonRows', () => {
     expect(deletionReasonRows([{ reason: 'OTHER', count: 0 }])).toEqual([
       { reason: 'OTHER', label: 'Autre raison', count: 0, share: 0 },
     ])
+  })
+})
+
+describe('funnelRows, sixth step', () => {
+  it('labels the second settled round', () => {
+    expect(funnelRows([{ key: 'second_round_settled', count: 3 }], 12)[0]).toMatchObject({ label: 'Deuxième tour soldé', percent: 25 })
+  })
+})
+
+describe('retentionTile', () => {
+  it('gives the pooled share and the raw count', () => {
+    expect(retentionTile({ returned: 3, cohort_size: 4, cohorts: 6 })).toEqual({ value: '75 %', hint: '3 sur 4 inscrits' })
+    expect(retentionTile({ returned: 0, cohort_size: 1, cohorts: 1 })).toEqual({ value: '0 %', hint: '0 sur 1 inscrit' })
+  })
+
+  it('shows a dash with the reason when nothing can be divided', () => {
+    expect(retentionTile({ returned: 0, cohort_size: 0, cohorts: 0 })).toEqual({ value: '-', hint: 'Aucune semaine terminée pour l\'instant' })
+    expect(retentionTile({ returned: 0, cohort_size: 0, cohorts: 3 })).toEqual({ value: '-', hint: 'Aucun inscrit dans les semaines terminées' })
+  })
+})
+
+describe('liveTontinesTile', () => {
+  it('gives live cycles out of the active ones', () => {
+    expect(liveTontinesTile(2, 3, 35)).toEqual({ value: '67 %', hint: '2 sur 3 cycles actifs, un tour clos en 35 j' })
+    expect(liveTontinesTile(0, 1, 35)).toEqual({ value: '0 %', hint: '0 sur 1 cycle actif, un tour clos en 35 j' })
+  })
+
+  it('shows a dash without an active cycle', () => {
+    expect(liveTontinesTile(0, 0, 35)).toEqual({ value: '-', hint: 'Aucun cycle actif' })
+  })
+})
+
+describe('cohortRows', () => {
+  const week = (w: number, state: 'complete' | 'in_progress' | 'future', returned: number | null) => ({ week: w, state, returned })
+  const cohorts: RetentionCohort[] = [
+    { week_start: '2026-11-02', size: 4, weeks: [week(1, 'complete', 3), week(2, 'in_progress', 1), week(3, 'future', null)] },
+    { week_start: '2026-11-09', size: 0, weeks: [week(1, 'in_progress', 0), week(2, 'future', null), week(3, 'future', null)] },
+  ]
+
+  it('puts the most recent signup week first, labelled by its Monday', () => {
+    expect(cohortRows(cohorts).map(r => [r.weekStart, r.label])).toEqual([
+      ['2026-11-09', '9 nov.'],
+      ['2026-11-02', '2 nov.'],
+    ])
+  })
+
+  it('shows shares, marks the week in progress and leaves future weeks blank', () => {
+    const [, first] = cohortRows(cohorts)
+    expect(first.cells).toEqual([
+      { week: 1, state: 'complete', text: '75 %', percent: 75, title: '3 sur 4' },
+      { week: 2, state: 'in_progress', text: '25 %', percent: 25, title: '1 sur 4, semaine en cours' },
+      { week: 3, state: 'future', text: '', percent: null, title: '' },
+    ])
+  })
+
+  it('shows a dash for a signup week without anyone', () => {
+    const [empty] = cohortRows(cohorts)
+    expect(empty.cells[0]).toEqual({ week: 1, state: 'in_progress', text: '-', percent: null, title: 'Aucun inscrit cette semaine-là' })
+    expect(empty.cells[1].text).toBe('')
   })
 })
