@@ -1,4 +1,6 @@
-import type { DeletionReason } from '@/services/api/stats.api'
+import type { DeletionReason, RetentionCohort, RetentionRate, RetentionWeekState } from '@/services/api/stats.api'
+
+import { count } from '@/utils/format'
 
 export interface Delta {
   /** Rounded percentage versus the previous period, null when it cannot be expressed (previous was 0). */
@@ -58,6 +60,7 @@ const FUNNEL_LABELS: Record<string, string> = {
   group_with_3_members: 'Groupe de 3 membres ou plus',
   first_round_opened: 'Premier tour ouvert',
   first_round_settled: 'Premier tour soldé',
+  second_round_settled: 'Deuxième tour soldé',
 }
 
 export function funnelRows(steps: { key: string, count: number }[], cohortSize: number): FunnelRow[] {
@@ -111,4 +114,74 @@ export function deletionReasonRows(byReason: { reason: DeletionReason, count: nu
       count,
       share: answered > 0 ? Math.round((count / answered) * 100) : 0,
     }))
+}
+
+/** What a dashboard tile shows: the figure, and the line under it. */
+export interface TileText {
+  value: string
+  hint: string
+}
+
+/** A return rate tile: a share of signups, or a dash with the reason when there is nothing to divide yet. */
+export function retentionTile(rate: RetentionRate): TileText {
+  if (rate.cohorts === 0) {
+    return { value: '-', hint: 'Aucune semaine terminée pour l\'instant' }
+  }
+  if (rate.cohort_size === 0) {
+    return { value: '-', hint: 'Aucun inscrit dans les semaines terminées' }
+  }
+  const percent = Math.round((rate.returned / rate.cohort_size) * 100)
+  return { value: `${percent} %`, hint: `${rate.returned.toLocaleString('fr-FR')} sur ${count(rate.cohort_size, 'inscrit')}` }
+}
+
+/** Live cycles among the active ones. */
+export function liveTontinesTile(live: number, active: number, windowDays: number): TileText {
+  if (active === 0) {
+    return { value: '-', hint: 'Aucun cycle actif' }
+  }
+  const percent = Math.round((live / active) * 100)
+  return {
+    value: `${percent} %`,
+    hint: `${live.toLocaleString('fr-FR')} sur ${count(active, 'cycle actif', 'cycles actifs')}, un tour clos en ${windowDays} j`,
+  }
+}
+
+export interface CohortCell {
+  week: number
+  state: RetentionWeekState
+  /** Empty for a week not started, a dash for an empty cohort. */
+  text: string
+  /** Share of the cohort, 0 to 100, null when there is none to show. */
+  percent: number | null
+  /** The raw count, for the tooltip. */
+  title: string
+}
+
+export interface CohortRow {
+  weekStart: string
+  label: string
+  size: number
+  cells: CohortCell[]
+}
+
+const WEEK_LABEL = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+
+/** Rows of the cohort table, most recent signup week first. */
+export function cohortRows(cohorts: RetentionCohort[]): CohortRow[] {
+  return [...cohorts].reverse().map(cohort => ({
+    weekStart: cohort.week_start,
+    label: WEEK_LABEL.format(new Date(`${cohort.week_start}T00:00:00Z`)),
+    size: cohort.size,
+    cells: cohort.weeks.map((w) => {
+      if (w.state === 'future' || w.returned === null) {
+        return { week: w.week, state: w.state, text: '', percent: null, title: '' }
+      }
+      if (cohort.size === 0) {
+        return { week: w.week, state: w.state, text: '-', percent: null, title: 'Aucun inscrit cette semaine-là' }
+      }
+      const percent = Math.round((w.returned / cohort.size) * 100)
+      const running = w.state === 'in_progress' ? ', semaine en cours' : ''
+      return { week: w.week, state: w.state, text: `${percent} %`, percent, title: `${w.returned} sur ${cohort.size}${running}` }
+    }),
+  }))
 }
