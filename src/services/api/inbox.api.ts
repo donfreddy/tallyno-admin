@@ -8,6 +8,7 @@ export type InboxCategoryKey
     | 'grace_period_subscriptions'
     | 'failed_sms_24h'
     | 'failed_notifications_24h'
+    | 'late_tontines'
 
 export interface InboxItem {
   id: string
@@ -17,6 +18,9 @@ export interface InboxItem {
   grace_period_ends_at?: string
   /** The account to open: a failed SMS has none when its number had no account then. */
   user_id?: string | null
+  /** Late tontine: the group to open, and the due date of its oldest late round. */
+  group_id?: string
+  due_date?: string
 }
 
 export interface InboxCategory {

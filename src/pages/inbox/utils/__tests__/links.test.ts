@@ -30,4 +30,9 @@ describe('inboxItemLink', () => {
     expect(inboxItemLink('failed_notifications_24h', item({ user_id: 'u2' }))).toBe('/users/u2?tab=messages')
     expect(inboxItemLink('failed_notifications_24h', item())).toBe('/sms?tab=notifications&status=FAILED')
   })
+
+  it('opens the cycles of a late tontine', () => {
+    expect(inboxItemLink('late_tontines', item({ group_id: 'g1' }))).toBe('/groups/g1?tab=cycles')
+    expect(inboxItemLink('late_tontines', item())).toBe('/groups?type=TONTINE')
+  })
 })

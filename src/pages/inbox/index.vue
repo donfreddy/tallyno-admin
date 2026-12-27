@@ -3,7 +3,7 @@ import type { InboxCategory, InboxCategoryKey, InboxItem } from '@/services/api/
 
 import { BasicPage } from '@/components/global-layout'
 import { useInboxQuery } from '@/services/api/inbox.api'
-import { count, formatDateTime } from '@/utils/format'
+import { count, formatDate, formatDateTime } from '@/utils/format'
 import { loadErrorText } from '@/utils/load-error'
 
 import { inboxItemLink } from './utils/links'
@@ -11,7 +11,8 @@ import { inboxItemLink } from './utils/links'
 interface CategoryView {
   title: string
   empty: string
-  to: string
+  /** The full list, when one exists. */
+  to?: string
 }
 
 const VIEWS: Record<InboxCategoryKey, CategoryView> = {
@@ -40,6 +41,11 @@ const VIEWS: Record<InboxCategoryKey, CategoryView> = {
     empty: 'Aucune notification en échec.',
     to: '/sms?tab=notifications&status=FAILED',
   },
+  // No page lists them all: the card shows the five oldest and says how many more.
+  late_tontines: {
+    title: 'Tontines à surveiller',
+    empty: 'Aucun tour en retard de plus de 7 jours.',
+  },
 }
 
 const { data, isLoading, error, refetch, isFetching } = useInboxQuery()
@@ -47,6 +53,9 @@ const { data, isLoading, error, refetch, isFetching } = useInboxQuery()
 const categories = computed<InboxCategory[]>(() => data.value?.categories ?? [])
 
 function itemDate(item: InboxItem) {
+  if (item.due_date) {
+    return `Échéance du ${formatDate(item.due_date)}`
+  }
   const iso = item.grace_period_ends_at ?? item.created_at
   return iso ? formatDateTime(iso) : ''
 }
@@ -91,9 +100,9 @@ const errorText = computed(() => {
               {{ c.count }}
             </UiBadge>
           </UiCardTitle>
-          <div v-if="VIEWS[c.key]" class="col-start-2 row-span-2 row-start-1 self-start justify-self-end">
+          <div v-if="VIEWS[c.key]?.to" class="col-start-2 row-span-2 row-start-1 self-start justify-self-end">
             <UiButton variant="link" as-child class="h-auto p-0">
-              <RouterLink :to="VIEWS[c.key].to" :aria-label="`Tout voir : ${VIEWS[c.key].title}`">
+              <RouterLink :to="VIEWS[c.key].to!" :aria-label="`Tout voir : ${VIEWS[c.key].title}`">
                 Tout voir
               </RouterLink>
             </UiButton>
