@@ -1,7 +1,7 @@
 import { h } from 'vue'
 import { toast } from 'vue-sonner'
-import { z } from 'zod'
 
+import { z } from '@/lib/zod'
 import { EnvSchema } from '@/validators/env.validator'
 
 /**

@@ -1,6 +1,6 @@
-import { z } from 'zod'
-
 import type { CreateVoucherBody } from '@/services/api/vouchers.api'
+
+import { z } from '@/lib/zod'
 
 export const COUNTRIES = ['CM', 'CI', 'SN', 'GA', 'GH', 'NG'] as const
 

@@ -1,4 +1,4 @@
-import z from 'zod'
+import { z } from '@/lib/zod'
 
 export const EnvSchema = z.object({
   // Add your environment variables here, for example:
