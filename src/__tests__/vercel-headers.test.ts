@@ -21,6 +21,10 @@ function directives(value: string): Map<string, string[]> {
 describe('content security policy of the deployed admin', () => {
   const policy = directives(csp?.value ?? '')
 
+  it('is enforced, not only reported', () => {
+    expect(csp?.key).toBe('Content-Security-Policy')
+  })
+
   it('lets the admin call the production API and the staging one', () => {
     expect(policy.get('connect-src')).toEqual(expect.arrayContaining(['\'self\'', 'https://api.tallyno.com', 'https://tallyno.meragix.dev']))
   })

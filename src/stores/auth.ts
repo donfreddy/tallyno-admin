@@ -8,8 +8,8 @@ import type { AdminPermission, AdminRole } from '@/constants/permissions'
  * sessionStorage (pinia persisted state), cleared when the tab closes. A new tab borrows it from
  * an open tab over a BroadcastChannel (services/tab-session.ts), never from disk.
  * Trade-off: readable by any script that runs on this origin (XSS). The sign-in page loads
- * Google reCAPTCHA through Firebase. vercel.json ships a Content-Security-Policy in
- * report-only mode: switch it to enforcing once a real sign-in shows no violations.
+ * Google reCAPTCHA through Firebase. vercel.json enforces a Content-Security-Policy: no inline
+ * or evaluated script, and only the API and Google sign-in hosts can be reached.
  */
 export const useAuthStore = defineStore('auth', () => {
   const token = ref<string | null>(null)
