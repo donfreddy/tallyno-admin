@@ -23,6 +23,10 @@ export interface JournalEntry {
   cycle_number: number | null
   count: number | null
   detail: string | null
+  /** The name is null because that person left. Absent from an older API. */
+  actor_gone?: boolean
+  member_gone?: boolean
+  detail_gone?: boolean
 }
 
 export interface JournalPage {

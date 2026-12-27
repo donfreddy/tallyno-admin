@@ -11,14 +11,26 @@ const REFUSAL_REASONS: Record<string, string> = {
   OTHER_NUMBER: 'Autre numéro',
 }
 
+/** Someone who left the group or closed their account: the API sends no name, only the flag. */
+const FORMER_MEMBER = 'un ancien membre'
+
 /**
  * The decision in the members' words (same sentences as the app's journal), so support reads
  * exactly what the group reads. Who acted is never invented: without an author, the sentence
  * names nobody and guesses no gender.
  */
 export function journalSentence(e: JournalEntry, currency = 'XAF', split = false): string {
-  const actor = e.actor_name
-  const member = e.member_name ?? 'un membre'
+  const said = sentence(
+    { ...e, detail: e.detail_gone === true ? FORMER_MEMBER : e.detail },
+    currency,
+    split,
+  )
+  return said.charAt(0).toUpperCase() + said.slice(1)
+}
+
+function sentence(e: JournalEntry, currency: string, split: boolean): string {
+  const actor = e.actor_gone === true ? FORMER_MEMBER : e.actor_name
+  const member = e.member_name ?? (e.member_gone === true ? FORMER_MEMBER : 'un membre')
   const money = e.amount == null ? '' : ` (${formatAmount(e.amount, currency)})`
   const round = e.round_number == null ? '' : ` du tour ${e.round_number}`
   const roundNo = e.round_number == null ? '' : ` ${e.round_number}`
