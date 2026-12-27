@@ -71,6 +71,17 @@ export interface AdminUserDetail {
   /** Changes of login number, newest first (masked); absent on an older API. */
   login_number_changes?: LoginNumberChange[]
   counters: { groups_count: number, organized_tontines: number, active_sessions: number }
+  /** As they apply (defaults filled); null for a deleted account. */
+  notification_settings?: NotificationSettings | null
+}
+
+/** Quiet hours in the phone's zone and the families the user muted. */
+export interface NotificationSettings {
+  quiet_hours: boolean
+  quiet_hours_start: string
+  quiet_hours_end: string
+  time_zone: string
+  muted_families: string[]
 }
 
 /** PENDING waits its 48 hours (or was just asked), APPLIED took effect. */

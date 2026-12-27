@@ -20,7 +20,7 @@ import UserMessagesTab from './components/user-messages-tab.vue'
 import UserPaymentsTab from './components/user-payments-tab.vue'
 import UserRecapTab from './components/user-recap-tab.vue'
 import UserSessionsTab from './components/user-sessions-tab.vue'
-import { deletionBlockersOf, deletionBlockerText, displayName } from './utils/labels'
+import { deletionBlockersOf, deletionBlockerText, displayName, mutedFamiliesLabel, quietHoursLabel } from './utils/labels'
 
 const TABS = ['overview', 'groups', 'devices', 'payments', 'messages', 'recap', 'journal'] as const
 
@@ -312,6 +312,20 @@ const errorText = computed(() => {
                   <dd class="font-mono">
                     {{ user.referral_code ?? 'Aucun' }}
                   </dd>
+                  <template v-if="user.notification_settings">
+                    <dt class="text-muted-foreground">
+                      Heures calmes
+                    </dt>
+                    <dd data-test="quiet-hours">
+                      {{ quietHoursLabel(user.notification_settings) }}
+                    </dd>
+                    <dt class="text-muted-foreground">
+                      Notifications coupées
+                    </dt>
+                    <dd data-test="muted-families">
+                      {{ mutedFamiliesLabel(user.notification_settings) }}
+                    </dd>
+                  </template>
                 </dl>
               </UiCardContent>
             </UiCard>

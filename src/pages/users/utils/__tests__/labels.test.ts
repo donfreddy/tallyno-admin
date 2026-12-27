@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { auditActionLabel, deletionBlockersOf, deletionBlockerText, displayName, normalisePhoneInput, shortId, tontineRoleLabel, tontineStatusLabel } from '../labels'
+import { auditActionLabel, deletionBlockersOf, deletionBlockerText, displayName, mutedFamiliesLabel, normalisePhoneInput, quietHoursLabel, shortId, tontineRoleLabel, tontineStatusLabel } from '../labels'
 
 /**
  * Every action tallyno-api writes to the admin audit log, copied from
@@ -104,5 +104,26 @@ describe('normalisePhoneInput', () => {
     expect(normalisePhoneInput('+2376')).toBeNull()
     expect(normalisePhoneInput('+237abc000001')).toBeNull()
     expect(normalisePhoneInput('')).toBeNull()
+  })
+})
+
+describe('notification settings', () => {
+  const settings = {
+    quiet_hours: true,
+    quiet_hours_start: '22:00',
+    quiet_hours_end: '07:00',
+    time_zone: 'Africa/Douala',
+    muted_families: [] as string[],
+  }
+
+  it('quiet hours with the phone zone, or off', () => {
+    expect(quietHoursLabel(settings)).toBe('22:00 à 07:00 (Africa/Douala)')
+    expect(quietHoursLabel({ ...settings, quiet_hours: false })).toBe('Désactivées')
+  })
+
+  it('the muted families in words, a new one as its code', () => {
+    expect(mutedFamiliesLabel(settings)).toBe('Aucune')
+    expect(mutedFamiliesLabel({ ...settings, muted_families: ['REMINDERS', 'GROUP_LIFE', 'PROMOS'] }))
+      .toBe('Rappels, Vie du groupe, PROMOS')
   })
 })
