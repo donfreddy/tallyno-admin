@@ -92,6 +92,7 @@ export const NOTIFICATION_TYPE_LABELS: Record<string, string> = {
   EXPENSE_DELETED: 'Dépense supprimée',
   TONTINE_ROUND_NUDGE: 'Relance de tour',
   TONTINE_ROUND_NUDGE_TREASURER_SELF: 'Relance de tour (trésorier)',
+  TONTINE_ROUND_NUDGE_DIRECT: 'Relance de tour (sans trésorier)',
   NUDGE: 'Relance de paiement',
   REFERRAL_CREDIT_EARNED: 'Crédit de parrainage gagné',
   REFERRAL_CREDIT_WELCOME: 'Crédit de bienvenue',
