@@ -57,6 +57,12 @@ describe('journalSentence', () => {
       detail: 'REOPENED',
     })))).toBe('Awa a annulé l\'encaissement : l\'amende de Paul (1 000 XAF) est de nouveau due')
     expect(plain(journalSentence(entry({
+      type: 'FINE_DECIDED',
+      member_name: 'Paul',
+      amount: 500,
+      detail: 'LIFTED',
+    })))).toBe('Amende de retard de Paul (500 XAF) annulée : sa cotisation était remise à temps')
+    expect(plain(journalSentence(entry({
       type: 'LATE_FINE_RULE_CHANGED',
       amount: 1000,
       count: 0,
