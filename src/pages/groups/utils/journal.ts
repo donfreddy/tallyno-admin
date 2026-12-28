@@ -173,6 +173,11 @@ function sentence(e: JournalEntry, currency: string, split: boolean): string {
       return actor == null ? `Amende de retard pour ${member}${money}` : `${actor} a mis une amende à ${member}${money}${why}`
     }
     case 'FINE_DECIDED':
+      // Paid in time, written down after the fine fell (TONTINE.md §28.4):
+      // nobody decided it, the hour of the payment did.
+      if (e.detail === 'LIFTED') {
+        return `Amende de retard de ${member}${money} annulée : sa cotisation était remise à temps`
+      }
       if (actor == null) {
         switch (e.detail) {
           case 'WAIVE':
