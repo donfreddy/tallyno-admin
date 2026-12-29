@@ -202,6 +202,12 @@ const errorText = computed(() => {
                   <dd class="tabular-nums">
                     {{ group.counters.sms_sent }}
                   </dd>
+                  <template v-if="group.type === 'TONTINE'">
+                    <dt>Attestations émises</dt>
+                    <dd class="tabular-nums">
+                      {{ group.counters.attestations_issued ?? 0 }}
+                    </dd>
+                  </template>
                 </dl>
               </UiCardContent>
             </UiCard>
