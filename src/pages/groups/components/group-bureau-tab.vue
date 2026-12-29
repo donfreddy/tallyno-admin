@@ -8,7 +8,7 @@ import { ApiError } from '@/services/api-client'
 import { useGroupBureauRead } from '@/services/api/groups.api'
 import { count, formatAmount } from '@/utils/format'
 
-import { collectedPercent, comparedLine, confirmationDelay, handoverLabel, owedSince, pendingWait, problemsLine, punctualityLine, remindersLine, roundDay, summaryLine } from '../utils/bureau'
+import { collectedPercent, comparedLine, confirmationDelay, handoverLabel, owedSince, paidAheadLine, pendingWait, problemsLine, punctualityLine, remindersLine, roundDay, summaryLine } from '../utils/bureau'
 
 const props = defineProps<{ groupId: string, currency: string }>()
 const auth = useAuthStore()
@@ -127,6 +127,16 @@ watch(() => props.groupId, () => {
                     • {{ roundDay(board.next_round.due_date) }}
                   </template>
                 </dd>
+                <template v-if="board.next_round.expected != null">
+                  <dt>Cagnotte attendue</dt>
+                  <dd class="tabular-nums">
+                    {{ formatAmount(board.next_round.expected, props.currency) }}
+                  </dd>
+                </template>
+                <template v-if="paidAheadLine(board.next_round.paid, props.currency)">
+                  <dt>Payé d'avance</dt>
+                  <dd>{{ paidAheadLine(board.next_round.paid, props.currency) }}</dd>
+                </template>
               </template>
               <template v-if="board.pending?.count">
                 <dt>Paiements à confirmer</dt>

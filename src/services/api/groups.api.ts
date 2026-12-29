@@ -87,7 +87,16 @@ export interface BureauDashboard {
   previous?: (BureauSummary & { cycle_number: number }) | null
   members: BureauMember[]
   rounds: BureauRound[]
-  next_round?: { round_id: string, meeting: number, beneficiary_name: string, due_date: string | null } | null
+  next_round?: {
+    round_id: string
+    meeting: number
+    beneficiary_name: string
+    due_date: string | null
+    /** The meeting's pot once its round is open; null before. */
+    expected?: number | null
+    /** Shares said paid ahead of the meeting, names masked. */
+    paid?: { member_id: string, name: string, amount: number }[]
+  } | null
   methods: { mobile_money: PayBucket, cash: PayBucket, other: PayBucket } | null
   avg_confirmation_hours: number | null
   /** With a treasurer only. `fund`: fines paid over every cycle. */

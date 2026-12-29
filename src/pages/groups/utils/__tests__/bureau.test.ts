@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { BureauDashboard, BureauMember, BureauRound, BureauSummary } from '@/services/api/groups.api'
 
-import { collectedPercent, comparedLine, confirmationDelay, handoverLabel, owedDays, owedSince, pendingWait, problemsLine, punctualityLine, remindersLine, roundDay, summaryLine } from '../bureau'
+import { collectedPercent, comparedLine, confirmationDelay, handoverLabel, owedDays, owedSince, paidAheadLine, pendingWait, problemsLine, punctualityLine, remindersLine, roundDay, summaryLine } from '../bureau'
 
 function member(over: Partial<BureauMember>): BureauMember {
   return { member_id: 'm', name: 'Awa', due: 3, on_time: 3, late: 0, missed: 0, follow_up: false, ...over }
@@ -135,5 +135,13 @@ describe('remindersLine', () => {
     expect(remindersLine(8, 5)).toBe('8 • dont 5 suivis d\'un paiement sous 48 h')
     expect(remindersLine(3, 1)).toBe('3 • dont 1 suivi d\'un paiement sous 48 h')
     expect(remindersLine(2, 0)).toBe('2 • aucun n\'a été suivi d\'un paiement sous 48 h')
+  })
+
+  it('says who paid into the next meeting ahead of it, and how much', () => {
+    expect(paidAheadLine(undefined)).toBeNull()
+    expect(paidAheadLine([])).toBeNull()
+    expect(paidAheadLine([{ name: 'A.', amount: 10000 }])).toBe('1 a déjà payé : A. • 10\u202F000 XAF')
+    expect(paidAheadLine([{ name: 'A.', amount: 10000 }, { name: 'B.', amount: 5000 }], 'XOF'))
+      .toBe('2 ont déjà payé : A., B. • 15\u202F000 XOF')
   })
 })

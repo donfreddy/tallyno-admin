@@ -1,5 +1,7 @@
 import type { BureauDashboard, BureauMember, BureauRound, BureauSummary } from '@/services/api/groups.api'
 
+import { formatAmount } from '@/utils/format'
+
 /** "2 en retard • 1 non payé": why a member is on the call list. */
 export function problemsLine(m: BureauMember): string {
   const parts: string[] = []
@@ -109,4 +111,16 @@ export function owedSince(m: BureauMember, now: Date = new Date()): string | nul
   if (days === 0)
     return 'depuis aujourd\'hui'
   return days === 1 ? 'depuis 1 jour' : `depuis ${days} jours`
+}
+
+/** "2 ont déjà payé : A., B. • 15 000 XAF"; null when nobody paid ahead. */
+export function paidAheadLine(
+  paid: { name: string, amount: number }[] | undefined,
+  currency = 'XAF',
+): string | null {
+  if (!paid?.length)
+    return null
+  const total = paid.reduce((sum, p) => sum + p.amount, 0)
+  const who = paid.length > 1 ? `${paid.length} ont déjà payé` : '1 a déjà payé'
+  return `${who} : ${paid.map(p => p.name).join(', ')} • ${formatAmount(total, currency)}`
 }
