@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { BureauDashboard, BureauMember, BureauRound, BureauSummary } from '@/services/api/groups.api'
 
-import { collectedPercent, comparedLine, confirmationDelay, handoverLabel, owedDays, owedSince, pendingWait, problemsLine, punctualityLine, roundDay, summaryLine } from '../bureau'
+import { collectedPercent, comparedLine, confirmationDelay, handoverLabel, owedDays, owedSince, pendingWait, problemsLine, punctualityLine, remindersLine, roundDay, summaryLine } from '../bureau'
 
 function member(over: Partial<BureauMember>): BureauMember {
   return { member_id: 'm', name: 'Awa', due: 3, on_time: 3, late: 0, missed: 0, follow_up: false, ...over }
@@ -127,5 +127,13 @@ describe('pendingWait', () => {
     expect(pendingWait('2026-12-27T11:40:00Z', now)).toBe('moins d\'une heure')
     expect(pendingWait('2026-12-27T07:00:00Z', now)).toBe('5 h')
     expect(pendingWait('2026-12-25T10:00:00Z', now)).toBe('2 j')
+  })
+})
+
+describe('remindersLine', () => {
+  it('counts reminders a payment followed, not payments', () => {
+    expect(remindersLine(8, 5)).toBe('8 • dont 5 suivis d\'un paiement sous 48 h')
+    expect(remindersLine(3, 1)).toBe('3 • dont 1 suivi d\'un paiement sous 48 h')
+    expect(remindersLine(2, 0)).toBe('2 • aucun n\'a été suivi d\'un paiement sous 48 h')
   })
 })

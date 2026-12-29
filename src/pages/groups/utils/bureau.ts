@@ -15,6 +15,17 @@ export function punctualityLine(m: BureauMember): string {
   return [`${m.on_time} sur ${m.due} à l'heure`, problemsLine(m)].filter(Boolean).join(' • ')
 }
 
+/**
+ * "8 • dont 5 suivis d'un paiement sous 48 h": the API counts reminders a
+ * payment followed, not payments (three reminders before one payment are
+ * three), worded as in the app.
+ */
+export function remindersLine(sent: number, followed: number): string {
+  if (followed === 0)
+    return `${sent} • aucun n'a été suivi d'un paiement sous 48 h`
+  return `${sent} • dont ${followed} ${followed > 1 ? 'suivis' : 'suivi'} d'un paiement sous 48 h`
+}
+
 /** A round's day as the group lives it, in Douala, whatever the browser's zone. */
 export function roundDay(iso: string): string {
   return new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeZone: 'Africa/Douala' }).format(new Date(iso))
