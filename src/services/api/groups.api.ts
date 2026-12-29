@@ -181,6 +181,8 @@ export interface AdminGroupDetail {
     cycles_count: number
     active_invite_tokens: number
     sms_sent: number
+    /** Attestations of regularity the group printed, every cycle. */
+    attestations_issued: number
   }
   /** The Pass of a tontine's latest cycle; null for any other group. */
   pass: GroupPass | null
