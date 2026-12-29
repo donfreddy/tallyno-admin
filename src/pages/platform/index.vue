@@ -5,7 +5,7 @@ import { formatAmount, formatDate } from '@/utils/format'
 import { loadErrorText, PAGE_NOT_FOUND } from '@/utils/load-error'
 
 import InstalledVersionsCard from './components/installed-versions-card.vue'
-import { tierLabel } from './utils/pass-grid'
+import { tierLabel, tontineCapLabel } from './utils/pass-grid'
 
 const { data, isLoading, error } = usePlatformQuery()
 
@@ -153,9 +153,9 @@ const errorText = computed(() => {
             <dd class="tabular-nums">
               {{ data.pass.founders_until ? formatDate(data.pass.founders_until) : 'aucune date' }}
             </dd>
-            <dt>Tontines gratuites par organisateur</dt>
+            <dt>Tontines en cours par organisateur</dt>
             <dd class="tabular-nums">
-              {{ data.free_max_tontine_or_collect }}
+              {{ tontineCapLabel(data.free_max_tontine_or_collect, data.free_tontine_cap) }}
             </dd>
           </dl>
         </UiCardContent>

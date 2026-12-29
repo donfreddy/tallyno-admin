@@ -27,6 +27,8 @@ export interface PlatformInfo {
   /** The public size grid, smallest tier first, and the end of the founders offer (tiers absent on an older API). */
   pass: { tiers?: PassTier[], founders_until?: string | null }
   free_max_tontine_or_collect: number
+  /** The cap above is applied (off until the Pro is sold; absent on an older API). */
+  free_tontine_cap?: boolean
   admin_session_ttl_hours: number
   api_version?: string
   /** Version policy of the mobile app (null when not configured): below min the app must update. */
