@@ -204,9 +204,22 @@ export function useUnsuspendUser(userId: MaybeRefOrGetter<string>) {
   })
 }
 
+/**
+ * Undoes the last change of login number (an account taken over): the old number signs in
+ * again, the new one leaves the account and every device is signed out. Audited by the API.
+ */
+export function useRestoreLoginNumber(userId: MaybeRefOrGetter<string>) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ reason }: { reason: string }) =>
+      (await http.post<{ restored: string, revoked: number }>(`/admin/users/${toValue(userId)}/restore-login-number`, undefined, reasonHeaders(reason))).data,
+    onSuccess: () => client.invalidateQueries({ queryKey: USERS_KEY }),
+  })
+}
+
 /** Something that keeps an account from being deleted (409 of DELETE /admin/users/:id, in `details.blockers`). */
 export interface DeletionBlocker {
-  type: 'SPLIT_BALANCE' | 'TONTINE_CYCLE' | 'TONTINE_TREASURER' | 'TONTINE_DEBT' | 'TONTINE_FINE' | 'PAYMENT_TO_CONFIRM'
+  type: 'SPLIT_BALANCE' | 'TONTINE_CYCLE' | 'TONTINE_TREASURER' | 'TONTINE_MONEY_IN_HAND' | 'TONTINE_DEBT' | 'TONTINE_FINE' | 'PAYMENT_TO_CONFIRM'
   group_id?: string
   group_name?: string
   amount?: number

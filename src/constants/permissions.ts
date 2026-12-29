@@ -10,6 +10,7 @@ export const ADMIN_PERMISSIONS = [
   'users.reveal',
   'users.revoke_session',
   'users.suspend',
+  'users.restore_login',
   'users.delete',
   'phones.release',
   'groups.read',
@@ -40,7 +41,7 @@ export const ADMIN_ROLE_LABELS: Record<AdminRole, string> = {
 }
 
 export const ADMIN_ROLE_HINTS: Record<AdminRole, string> = {
-  SUPER_ADMIN: 'Tout, y compris les administrateurs, la suspension et la suppression de comptes, la quarantaine des numéros, le journal et la plateforme.',
+  SUPER_ADMIN: 'Tout, y compris les administrateurs, la suspension et la suppression de comptes, le retour à l\'ancien numéro de connexion, la quarantaine des numéros, le journal et la plateforme.',
   SUPPORT: 'Utilisateurs, groupes (y compris le détail sensible), SMS, affichage du numéro et déconnexion d\'appareils.',
   FINANCE: 'Paiements, codes promo, parrainage, grille de frais et statut fondateur des groupes.',
 }
@@ -52,6 +53,7 @@ export const PERMISSION_LABELS: Record<AdminPermission, string> = {
   'users.reveal': 'Afficher un numéro complet',
   'users.revoke_session': 'Déconnecter un appareil',
   'users.suspend': 'Suspendre un compte',
+  'users.restore_login': 'Rétablir l\'ancien numéro de connexion',
   'users.delete': 'Supprimer un compte à la demande',
   'phones.release': 'Lever la quarantaine d\'un numéro',
   'groups.read': 'Consulter les groupes',

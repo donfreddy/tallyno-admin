@@ -107,6 +107,7 @@ export const NOTIFICATION_TYPE_LABELS: Record<string, string> = {
   TONTINE_DORMANT_REENGAGE: 'Tontine à l\'arrêt',
   LOGIN_NUMBER_CHANGE_PLANNED: 'Changement de numéro prévu',
   LOGIN_NUMBER_CHANGED: 'Numéro de connexion changé',
+  PHONE_LINKED: 'Numéro ajouté au compte',
   NEW_SIGN_IN: 'Nouvelle connexion',
   TONTINE_FINE_ISSUED: 'Amende',
   TONTINE_FINE_ISSUED_TREASURER_SELF: 'Amende (trésorier)',

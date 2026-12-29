@@ -10,7 +10,7 @@ import ReasonDialog from '@/components/reason-dialog.vue'
 import { ADMIN_ROLE_LABELS } from '@/constants/permissions'
 import { ApiError } from '@/services/api-client'
 import { useRevokeAdminRole, useSetAdminRole } from '@/services/api/admins.api'
-import { useDeleteUser, useSuspendUser, useUnsuspendUser, useUserQuery } from '@/services/api/users.api'
+import { useDeleteUser, useRestoreLoginNumber, useSuspendUser, useUnsuspendUser, useUserQuery } from '@/services/api/users.api'
 import { formatAmount, formatDate, formatDateTime } from '@/utils/format'
 
 import RevealPhoneDialog from './components/reveal-phone-dialog.vue'
@@ -53,6 +53,23 @@ const { mutateAsync: setRole, isPending: settingRole } = useSetAdminRole()
 const { mutateAsync: revokeRole, isPending: revokingRole } = useRevokeAdminRole()
 
 const suspendOpen = ref(false)
+
+// Newest first: the last change, when it was applied, can be undone (an account taken over).
+const { mutateAsync: restoreLogin, isPending: restoring } = useRestoreLoginNumber(userId)
+const restoreOpen = ref(false)
+const canRestoreLogin = computed(() =>
+  Boolean(user.value && !user.value.deleted_at && auth.can('users.restore_login')
+    && user.value.login_number_changes?.[0]?.status === 'APPLIED'),
+)
+async function confirmRestoreLogin(reason: string) {
+  try {
+    const { restored, revoked } = await restoreLogin({ reason })
+    toast.success(`Le ${restored} est de nouveau le numéro de connexion. ${revoked} appareil(s) déconnecté(s).`)
+  }
+  catch (e) {
+    toast.error(messageOf(e, 'Retour impossible.'))
+  }
+}
 
 const { mutateAsync: deleteUser, isPending: deleting } = useDeleteUser(userId)
 const deleteOpen = ref(false)
@@ -278,6 +295,16 @@ const errorText = computed(() => {
                       <UiBadge v-else variant="outline">Annulé</UiBadge>
                     </span>
                   </div>
+                  <UiButton
+                    v-if="canRestoreLogin"
+                    class="mt-2"
+                    variant="destructive"
+                    size="sm"
+                    data-test="restore-login-number"
+                    @click="restoreOpen = true"
+                  >
+                    Rétablir l'ancien numéro
+                  </UiButton>
                 </template>
               </UiCardContent>
             </UiCard>
@@ -400,6 +427,14 @@ const errorText = computed(() => {
         confirm-text="Supprimer définitivement"
         :loading="deleting"
         @confirm="confirmDelete"
+      />
+      <ReasonDialog
+        v-model:open="restoreOpen"
+        title="Rétablir l'ancien numéro de connexion ?"
+        description="Seulement si la personne n'a pas fait ce changement (compte pris). L'ancien numéro redevient le numéro de connexion, le nouveau est retiré du compte et tous ses appareils sont déconnectés. Préviens la personne : aucune notification n'est envoyée. Action enregistrée dans le journal d'audit."
+        confirm-text="Rétablir"
+        :loading="restoring"
+        @confirm="confirmRestoreLogin"
       />
       <ReasonDialog
         v-model:open="suspendOpen"
