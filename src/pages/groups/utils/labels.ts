@@ -136,9 +136,10 @@ export function describeCycleRules(
     // How the cycle meets (TONTINE.md §34), said once the API tells it.
     ...(c.meeting_mode ? [MEETING_MODE_LABELS[c.meeting_mode] ?? c.meeting_mode] : []),
     // Said only when set: without an hour the réunion lasts the whole day (TONTINE.md §32).
-    // A remote cycle has no réunion: its hour is the time to pay by.
+    // This page keeps one vocabulary for the staff: the line above says how
+    // the cycle meets, the rules below are worded the same either way.
     ...(validMeetingTime(c.meeting_time)
-      ? [`${c.meeting_mode === 'REMOTE' ? 'Heure limite' : 'Réunion'} à ${meetingHour(c.meeting_time!)}`]
+      ? [`Réunion à ${meetingHour(c.meeting_time!)}`]
       : []),
     c.opens_after_previous_round
       ? 'Ouverture dès le lendemain de la réunion précédente'

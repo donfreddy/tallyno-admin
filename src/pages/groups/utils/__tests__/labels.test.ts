@@ -129,9 +129,9 @@ describe('how a cycle meets (TONTINE.md §34)', () => {
     expect(describeCycleRules({ ...base, meeting_mode: 'REMOTE' }, money)[0]).toBe('Tout se passe à distance')
   })
 
-  it('a remote cycle has a time to pay by, not a réunion', () => {
+  it('the rules below are worded the same either way: the first line says how it meets', () => {
     expect(describeCycleRules({ ...base, meeting_mode: 'REMOTE', meeting_time: '20:00' }, money).slice(0, 2))
-      .toEqual(['Tout se passe à distance', 'Heure limite à 20 h'])
+      .toEqual(['Tout se passe à distance', 'Réunion à 20 h'])
     expect(describeCycleRules({ ...base, meeting_mode: 'IN_PERSON', meeting_time: '20:00' }, money).slice(0, 2))
       .toEqual(['Les membres se retrouvent pour cotiser', 'Réunion à 20 h'])
   })
