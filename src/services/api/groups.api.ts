@@ -182,6 +182,28 @@ export interface AdminGroupDetail {
     active_invite_tokens: number
     sms_sent: number
   }
+  /** The Pass of a tontine's latest cycle; null for any other group. */
+  pass: GroupPass | null
+}
+
+export type PassState = 'FOUNDER' | 'PASS' | 'TRIAL' | 'FREE' | 'NOT_SOLD'
+
+/** Where a cycle stands with its Pass, and the payment that bought it. */
+export interface GroupPass {
+  cycle_number: number
+  state: PassState
+  /** Pricing switched on: FREE really locks the Pass features. */
+  enforced: boolean
+  trial_ends_at: string | null
+  /** What there is to pay now; null when nothing is for sale. */
+  price: number | null
+  list_price: number
+  messages: { used: number, quota: number, level: 'OK' | 'LOW' | 'SPENT' }
+  paid_at: string | null
+  /** 0 when a credit or a voucher covered it. */
+  amount: number | null
+  /** The payment's reference, as the payments page searches it. */
+  reference: string | null
 }
 
 export interface GroupMember {
