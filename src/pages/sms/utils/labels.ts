@@ -57,6 +57,8 @@ export const NOTIFICATION_TYPE_LABELS: Record<string, string> = {
   TONTINE_SEND_WITH_FEES_OFF: 'Envoi avec frais coupé',
   TONTINE_LATE_FINE_SET: 'Amende de retard fixée',
   TONTINE_LATE_FINE_CLEARED: 'Amende de retard retirée',
+  TONTINE_PASS_ACTIVATED: 'Pass du cycle activé',
+  TONTINE_PASS_ACTIVATED_UNNAMED: 'Pass du cycle activé',
   TONTINE_MEETING_TIME_SET: 'Heure de réunion fixée',
   TONTINE_MEETING_TIME_CLEARED: 'Heure de réunion retirée',
   TONTINE_ROUND_SWAP_ASKED: 'Échange de tour proposé',
