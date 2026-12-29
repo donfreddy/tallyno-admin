@@ -12,7 +12,7 @@ export const STATUS_LABELS: Record<PaymentStatus, { label: string, variant: Badg
 
 const KIND_LABELS: Record<PaymentKind, string> = {
   SUBSCRIPTION: 'Abonnement',
-  TONTINE_PACT: 'Pass tontine',
+  TONTINE_PACT: 'Pass du cycle',
   COLLECT_PACT: 'Pass collecte',
 }
 
