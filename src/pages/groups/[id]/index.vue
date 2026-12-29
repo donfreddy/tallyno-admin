@@ -15,6 +15,7 @@ import GroupJournalTab from '../components/group-journal-tab.vue'
 import GroupMembersTab from '../components/group-members-tab.vue'
 import GroupSettlementsTab from '../components/group-settlements-tab.vue'
 import { GROUP_TYPE_LABELS } from '../utils/labels'
+import { passRows } from '../utils/pass'
 
 const route = useRoute('/groups/[id]/')
 const groupId = computed(() => route.params.id)
@@ -201,6 +202,23 @@ const errorText = computed(() => {
                   <dd class="tabular-nums">
                     {{ group.counters.sms_sent }}
                   </dd>
+                </dl>
+              </UiCardContent>
+            </UiCard>
+            <UiCard v-if="group.pass" class="md:col-span-2">
+              <UiCardHeader>
+                <UiCardTitle class="text-base">
+                  Pass du cycle {{ group.pass.cycle_number }}
+                </UiCardTitle>
+              </UiCardHeader>
+              <UiCardContent>
+                <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+                  <template v-for="row in passRows(group.pass)" :key="row.label">
+                    <dt class="text-muted-foreground">
+                      {{ row.label }}
+                    </dt>
+                    <dd>{{ row.value }}</dd>
+                  </template>
                 </dl>
               </UiCardContent>
             </UiCard>
