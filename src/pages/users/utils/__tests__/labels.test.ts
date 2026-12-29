@@ -5,7 +5,7 @@ import { AUDIT_ACTION_OPTIONS, auditActionLabel, auditAdminLabel, auditTargetLab
 /**
  * Every action tallyno-api writes to the admin audit log, copied from
  * AdminAuditAction in src/application/admin/admin-audit.service.ts
- * (26 December 2026). Add the new one here when the API adds an action.
+ * (29 December 2026). Add the new one here when the API adds an action.
  */
 const API_AUDIT_ACTIONS = [
   'ADMIN_SIGN_IN',
@@ -18,6 +18,7 @@ const API_AUDIT_ACTIONS = [
   'VOUCHER_DELETE',
   'SESSION_REVOKE',
   'SESSIONS_REVOKE_ALL',
+  'LOGIN_NUMBER_RESTORE',
   'PHONE_QUARANTINE_RELEASE',
   'USER_DELETE',
   'USER_PHONE_REVEAL',
@@ -81,6 +82,7 @@ describe('deletion blockers', () => {
     expect(deletionBlockerText({ type: 'SPLIT_BALANCE', group_name: 'Coloc', amount: -1500, currency: 'XAF' }, money))
       .toBe('Solde non nul • Coloc • -1500 XAF')
     expect(deletionBlockerText({ type: 'TONTINE_TREASURER', group_name: 'Njangi' }, money)).toBe('Trésorier d\'un cycle en cours • Njangi')
+    expect(deletionBlockerText({ type: 'TONTINE_MONEY_IN_HAND', group_name: 'Njangi' }, money)).toBe('Argent de la tontine encore en main • Njangi')
     expect(deletionBlockerText({ type: 'PAYMENT_TO_CONFIRM' }, money)).toBe('Paiement reçu à confirmer')
   })
 
