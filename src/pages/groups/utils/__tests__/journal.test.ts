@@ -118,6 +118,14 @@ describe('journalSentence', () => {
       .toBe('Awa a fixé l\'amende de retard à 500 XAF si la part n\'est pas là le jour de la réunion')
   })
 
+  it('words a Pass turned on, with its price when one was paid', () => {
+    const pass = { type: 'PASS_ACTIVATED', cycle_number: 2, member_name: null }
+    expect(plain(journalSentence(entry({ ...pass, amount: 10000 })))).toBe('Awa a activé le Pass du cycle 2 (10 000 XAF)')
+    expect(journalSentence(entry({ ...pass, amount: 0 }))).toBe('Awa a activé le Pass du cycle 2')
+    expect(journalSentence(entry({ ...pass, amount: 0, actor_name: null }))).toBe('Le Pass du cycle 2 est activé')
+    expect(journalSentence(entry({ ...pass, amount: 0, actor_name: null, actor_gone: true }))).toBe('Un ancien membre a activé le Pass du cycle 2')
+  })
+
   it('words how the tontine meets, with or without its author', () => {
     expect(journalSentence(entry({ type: 'MEETING_MODE_CHANGED', detail: 'REMOTE' }))).toBe('Awa a indiqué que la tontine se tient à distance')
     expect(journalSentence(entry({ type: 'MEETING_MODE_CHANGED', detail: 'IN_PERSON' }))).toBe('Awa a indiqué que la tontine se retrouve pour cotiser')

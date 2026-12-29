@@ -225,6 +225,13 @@ function sentence(e: JournalEntry, currency: string, split: boolean): string {
       const at = meetingHour(e.detail)
       return actor == null ? `Réunion fixée à ${at}` : `${actor} a fixé la réunion à ${at}`
     }
+    case 'PASS_ACTIVATED': {
+      // A Pass covered by a credit or a voucher cost nothing: no amount is said.
+      const paid = e.amount != null && e.amount > 0 ? ` (${formatAmount(e.amount, currency)})` : ''
+      return actor == null
+        ? `Le Pass du cycle ${e.cycle_number} est activé${paid}`
+        : `${actor} a activé le Pass du cycle ${e.cycle_number}${paid}`
+    }
     case 'MEETING_MODE_CHANGED': {
       // detail is the new mode, IN_PERSON or REMOTE (TONTINE.md §34).
       const remote = e.detail === 'REMOTE'
