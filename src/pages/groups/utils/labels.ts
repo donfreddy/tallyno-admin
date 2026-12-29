@@ -116,19 +116,31 @@ export function lateFineWhenShort(delayDays: number): string {
   return `${days(delayDays)} après la réunion`
 }
 
+/** How a cycle meets, in the app's words. */
+export const MEETING_MODE_LABELS: Record<string, string> = {
+  IN_PERSON: 'Les membres se retrouvent pour cotiser',
+  REMOTE: 'Tout se passe à distance',
+}
+
 /**
  * The rules a cycle runs with, one line each: when a round opens, when it is
  * closed, and the late fine. Amounts go through [money] so the page keeps its
  * currency formatting.
  */
 export function describeCycleRules(
-  c: Pick<CycleDetail, 'grace_period_days' | 'late_fine_amount' | 'late_fine_delay_days' | 'open_days_before' | 'opens_after_previous_round' | 'late_fine_served_amount' | 'send_with_fees' | 'meeting_time'>,
+  c: Pick<CycleDetail, 'grace_period_days' | 'late_fine_amount' | 'late_fine_delay_days' | 'open_days_before' | 'opens_after_previous_round' | 'late_fine_served_amount' | 'send_with_fees' | 'meeting_time' | 'meeting_mode'>,
   money: (amount: number) => string,
 ): string[] {
   const grace = c.grace_period_days > 0 ? c.grace_period_days : DEFAULT_GRACE_DAYS
   return [
+    // How the cycle meets (TONTINE.md §34), said once the API tells it.
+    ...(c.meeting_mode ? [MEETING_MODE_LABELS[c.meeting_mode] ?? c.meeting_mode] : []),
     // Said only when set: without an hour the réunion lasts the whole day (TONTINE.md §32).
-    ...(validMeetingTime(c.meeting_time) ? [`Réunion à ${meetingHour(c.meeting_time!)}`] : []),
+    // This page keeps one vocabulary for the staff: the line above says how
+    // the cycle meets, the rules below are worded the same either way.
+    ...(validMeetingTime(c.meeting_time)
+      ? [`Réunion à ${meetingHour(c.meeting_time!)}`]
+      : []),
     c.opens_after_previous_round
       ? 'Ouverture dès le lendemain de la réunion précédente'
       : c.open_days_before > 0

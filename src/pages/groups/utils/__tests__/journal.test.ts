@@ -118,6 +118,13 @@ describe('journalSentence', () => {
       .toBe('Awa a fixé l\'amende de retard à 500 XAF si la part n\'est pas là le jour de la réunion')
   })
 
+  it('words how the tontine meets, with or without its author', () => {
+    expect(journalSentence(entry({ type: 'MEETING_MODE_CHANGED', detail: 'REMOTE' }))).toBe('Awa a indiqué que la tontine se tient à distance')
+    expect(journalSentence(entry({ type: 'MEETING_MODE_CHANGED', detail: 'IN_PERSON' }))).toBe('Awa a indiqué que la tontine se retrouve pour cotiser')
+    expect(journalSentence(entry({ type: 'MEETING_MODE_CHANGED', detail: 'REMOTE', actor_name: null }))).toBe('La tontine se tient à distance')
+    expect(journalSentence(entry({ type: 'MEETING_MODE_CHANGED', detail: 'IN_PERSON', actor_name: null }))).toBe('La tontine se retrouve pour cotiser')
+  })
+
   it('words the meeting hour, set or taken away, with or without its author', () => {
     expect(journalSentence(entry({ type: 'MEETING_TIME_CHANGED', detail: '20:00' }))).toBe('Awa a fixé la réunion à 20 h')
     expect(journalSentence(entry({ type: 'MEETING_TIME_CHANGED', detail: '08:30', actor_name: null }))).toBe('Réunion fixée à 8 h 30')

@@ -120,6 +120,28 @@ describe('the meeting hour (TONTINE.md §32)', () => {
   })
 })
 
+describe('how a cycle meets (TONTINE.md §34)', () => {
+  const money = (n: number) => `${n} XAF`
+  const base = { grace_period_days: 0, late_fine_amount: null, late_fine_delay_days: 0, open_days_before: 0 }
+
+  it('says it first, in the words of the app', () => {
+    expect(describeCycleRules({ ...base, meeting_mode: 'IN_PERSON' }, money)[0]).toBe('Les membres se retrouvent pour cotiser')
+    expect(describeCycleRules({ ...base, meeting_mode: 'REMOTE' }, money)[0]).toBe('Tout se passe à distance')
+  })
+
+  it('the rules below are worded the same either way: the first line says how it meets', () => {
+    expect(describeCycleRules({ ...base, meeting_mode: 'REMOTE', meeting_time: '20:00' }, money).slice(0, 2))
+      .toEqual(['Tout se passe à distance', 'Réunion à 20 h'])
+    expect(describeCycleRules({ ...base, meeting_mode: 'IN_PERSON', meeting_time: '20:00' }, money).slice(0, 2))
+      .toEqual(['Les membres se retrouvent pour cotiser', 'Réunion à 20 h'])
+  })
+
+  it('an older API says nothing about it', () => {
+    expect(describeCycleRules(base, money)).toHaveLength(3)
+    expect(describeCycleRules({ ...base, meeting_time: '20:00' }, money)[0]).toBe('Réunion à 20 h')
+  })
+})
+
 describe('describeContribution', () => {
   const money = (n: number) => `${n} XAF`
 

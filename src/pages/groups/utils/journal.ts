@@ -225,6 +225,15 @@ function sentence(e: JournalEntry, currency: string, split: boolean): string {
       const at = meetingHour(e.detail)
       return actor == null ? `Réunion fixée à ${at}` : `${actor} a fixé la réunion à ${at}`
     }
+    case 'MEETING_MODE_CHANGED': {
+      // detail is the new mode, IN_PERSON or REMOTE (TONTINE.md §34).
+      const remote = e.detail === 'REMOTE'
+      if (actor == null)
+        return remote ? 'La tontine se tient à distance' : 'La tontine se retrouve pour cotiser'
+      return remote
+        ? `${actor} a indiqué que la tontine se tient à distance`
+        : `${actor} a indiqué que la tontine se retrouve pour cotiser`
+    }
     case 'LATE_FINE_RULE_CHANGED': {
       // The fine of a member already served rides in detail, as digits.
       const served = e.detail != null && /^\d+$/.test(e.detail) ? Number(e.detail) : null

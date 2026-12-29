@@ -76,9 +76,14 @@ export interface BureauSummary {
   missed: number
 }
 
+/** How a cycle meets: a tontine where only some gather counts as IN_PERSON. */
+export type MeetingMode = 'IN_PERSON' | 'REMOTE'
+
 /** GET /admin/groups/:id/bureau: the bureau's dashboard, same as the app's. */
 export interface BureauDashboard {
   cycle_number: number | null
+  /** Null without a cycle. Absent from an older API. */
+  meeting_mode?: MeetingMode | null
   cycle_status?: string | null
   collection_type: string | null
   /** Every cycle of the group: a closed one can be read too. */
@@ -330,6 +335,8 @@ export interface CycleDetail extends Omit<CycleListItem, 'rounds_total' | 'round
   send_with_fees?: boolean
   /** The meeting hour, "HH:mm" in Douala time; the late fine falls at it. Null: all day. Absent from an older API. */
   meeting_time?: string | null
+  /** Members gather, or everything is sent (TONTINE.md §34). Absent from an older API: read as gathering. */
+  meeting_mode?: MeetingMode
   treasurer: PersonRef | null
   rounds: CycleRound[]
   /** Swaps asked or offered in the cycle, latest first. Absent from an older API. */
