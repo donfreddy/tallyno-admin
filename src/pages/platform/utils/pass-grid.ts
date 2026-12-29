@@ -14,3 +14,15 @@ export function tierLabel(tiers: PassTier[], index: number): string {
     return `Jusqu'à ${upTo} tours`
   return `${from} à ${upTo} tours`
 }
+
+/**
+ * The tontines one organizer may run at once, and whether that cap is
+ * applied: it stays off until the Pro is sold. An older API does not say.
+ */
+export function tontineCapLabel(max: number, applied?: boolean): string {
+  if (applied === undefined)
+    return String(max)
+  return applied
+    ? `${max} • appliqué`
+    : `${max} • pas appliqué tant que le Pro n'est pas vendu`
+}

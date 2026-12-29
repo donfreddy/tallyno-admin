@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { PassTier } from '@/services/api/platform.api'
 
-import { tierLabel } from '../pass-grid'
+import { tierLabel, tontineCapLabel } from '../pass-grid'
 
 const GRID: PassTier[] = [
   { up_to: 12, price: 5000, messages: 150 },
@@ -21,5 +21,16 @@ describe('tierLabel', () => {
 
   it('a grid of one open tier covers every size', () => {
     expect(tierLabel([{ up_to: null, price: 5000, messages: 150 }], 0)).toBe('Toutes les tailles')
+  })
+})
+
+describe('tontineCapLabel', () => {
+  it('says whether the cap is applied', () => {
+    expect(tontineCapLabel(2, true)).toBe('2 • appliqué')
+    expect(tontineCapLabel(2, false)).toBe('2 • pas appliqué tant que le Pro n\'est pas vendu')
+  })
+
+  it('an older API gives the number alone', () => {
+    expect(tontineCapLabel(2)).toBe('2')
   })
 })
