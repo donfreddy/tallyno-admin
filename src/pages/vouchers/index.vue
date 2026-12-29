@@ -62,7 +62,7 @@ async function confirmDelete() {
 <template>
   <BasicPage
     title="Codes promo"
-    description="Remises sur les abonnements et les Pass tontine."
+    description="Remises sur les abonnements et les Pass du cycle."
     sticky
   >
     <template #actions>

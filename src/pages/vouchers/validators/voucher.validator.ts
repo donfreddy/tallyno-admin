@@ -12,7 +12,7 @@ export const DISCOUNT_TYPES = [
 
 export const TARGETS = [
   { value: 'subscription', label: 'Abonnement' },
-  { value: 'pact', label: 'Pass tontine' },
+  { value: 'pact', label: 'Pass du cycle' },
   { value: 'total', label: 'Tout paiement' },
 ] as const
 

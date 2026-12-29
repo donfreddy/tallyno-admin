@@ -34,7 +34,7 @@ describe('describeSettleResult', () => {
 describe('describePayment', () => {
   it('shows a subscription with its duration and a Pass without one', () => {
     expect(describePayment({ kind: 'SUBSCRIPTION', duration: 'MONTH_3' })).toBe('Abonnement, 3 mois')
-    expect(describePayment({ kind: 'TONTINE_PACT', duration: 'ONE_TIME' })).toBe('Pass tontine')
+    expect(describePayment({ kind: 'TONTINE_PACT', duration: 'ONE_TIME' })).toBe('Pass du cycle')
   })
 })
 
@@ -60,6 +60,6 @@ describe('paymentsCsv', () => {
     }])
     expect(header).toHaveLength(rows[0].length)
     expect(header).toContain('Téléphone (masqué)')
-    expect(rows).toEqual([['2026-12-20T10:00:00.000Z', 'Awa', '+237******01', 'Pass tontine', 2000, 'XAF', 'CM', 'Réussi', 'MP123', null, null, 500, 'user-1', 'pay-1']])
+    expect(rows).toEqual([['2026-12-20T10:00:00.000Z', 'Awa', '+237******01', 'Pass du cycle', 2000, 'XAF', 'CM', 'Réussi', 'MP123', null, null, 500, 'user-1', 'pay-1']])
   })
 })

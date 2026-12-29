@@ -134,7 +134,7 @@ const errorText = computed(() => {
       <UiCard>
         <UiCardHeader>
           <UiCardTitle class="text-base">
-            Pass Tontine
+            Pass du cycle
           </UiCardTitle>
         </UiCardHeader>
         <UiCardContent>
