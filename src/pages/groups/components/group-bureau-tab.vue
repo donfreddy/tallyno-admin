@@ -8,7 +8,7 @@ import { ApiError } from '@/services/api-client'
 import { useGroupBureauRead } from '@/services/api/groups.api'
 import { count, formatAmount } from '@/utils/format'
 
-import { collectedPercent, comparedLine, confirmationDelay, handoverLabel, owedSince, pendingWait, problemsLine, punctualityLine, roundDay, summaryLine } from '../utils/bureau'
+import { collectedPercent, comparedLine, confirmationDelay, handoverLabel, owedSince, pendingWait, problemsLine, punctualityLine, remindersLine, roundDay, summaryLine } from '../utils/bureau'
 
 const props = defineProps<{ groupId: string, currency: string }>()
 const auth = useAuthStore()
@@ -236,7 +236,7 @@ watch(() => props.groupId, () => {
               <template v-if="board.reminders?.sent">
                 <dt>Rappels envoyés</dt>
                 <dd class="tabular-nums">
-                  {{ board.reminders.sent }} • {{ count(board.reminders.followed, 'paiement') }} dans les 48 h qui ont suivi
+                  {{ remindersLine(board.reminders.sent, board.reminders.followed) }}
                 </dd>
               </template>
               <template v-if="board.contract">
