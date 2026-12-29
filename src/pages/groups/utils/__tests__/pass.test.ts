@@ -58,7 +58,7 @@ describe('passRows', () => {
 
   it('says when the paid messages run low, then out', () => {
     expect(row(pass({ messages: { used: 120, quota: 150, level: 'LOW' } }), 'Messages payants'))
-      .toBe('120 sur 150, bientôt épuisés (le bureau est prévenu)')
+      .toBe('120 sur 150, bientôt épuisés (une alerte part au bureau, une fois par cycle)')
     expect(row(pass({ messages: { used: 150, quota: 150, level: 'SPENT' } }), 'Messages payants'))
       .toBe('150 sur 150, épuisés (les rappels continuent par notification)')
   })
@@ -66,5 +66,19 @@ describe('passRows', () => {
   it('says that nothing is locked while the price is off', () => {
     expect(row(pass({ state: 'FREE', enforced: false, paid_at: null }), 'État'))
       .toBe('Sans Pass (prix pas activé, rien n\'est verrouillé)')
+  })
+
+  it('asks for nothing while the price is off: the price is only planned', () => {
+    const p = pass({ state: 'FREE', enforced: false, price: 5000, paid_at: null, amount: null, reference: null })
+    expect(row(p, 'À payer pour l\'activer')).toBeUndefined()
+    expect(row(p, 'Prix prévu')).toBe('5 000 XAF, pas encore demandé')
+    // Messages still go while nothing is sold: the count stays.
+    expect(row(p, 'Messages payants')).toBe('12 sur 150')
+  })
+
+  it('a cycle without a Pass shows no balance of paid messages', () => {
+    const p = pass({ state: 'FREE', price: 5000, paid_at: null, amount: null, reference: null, messages: { used: 0, quota: 150, level: 'OK' } })
+    expect(row(p, 'Messages payants')).toBe('Aucun, ce cycle n\'a pas de Pass')
+    expect(row(p, 'À payer pour l\'activer')).toBe('5 000 XAF')
   })
 })
