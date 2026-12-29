@@ -68,7 +68,7 @@ watch(() => props.groupId, () => {
         </UiCardTitle>
         <UiCardDescription>
           Ce que voient le président et le trésorier sur un cycle : le cycle en chiffres, qui doit
-          combien, la collecte par tour, les amendes et la caisse. Il nomme et note des membres :
+          combien, la collecte par tour et les amendes. Il nomme et note des membres :
           l'accès demande un motif et est tracé.
         </UiCardDescription>
       </UiCardHeader>
@@ -212,7 +212,7 @@ watch(() => props.groupId, () => {
 
           <section v-if="board.fines" class="grid gap-2">
             <h3 class="text-sm font-medium">
-              Amendes et caisse
+              Amendes
             </h3>
             <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
               <dt>Amendes du cycle</dt>
@@ -231,9 +231,9 @@ watch(() => props.groupId, () => {
               <dd class="tabular-nums">
                 {{ fines(board.fines.waived) }}
               </dd>
-              <dt>Caisse du groupe</dt>
+              <dt>Amendes encaissées</dt>
               <dd class="tabular-nums">
-                {{ formatAmount(board.fines.fund, currency) }} • amendes payées, tous cycles confondus
+                {{ formatAmount(board.fines.fund, currency) }} • tous cycles confondus
               </dd>
             </dl>
           </section>
