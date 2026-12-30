@@ -484,6 +484,22 @@ export function useRestoreGroup(id: MaybeRefOrGetter<string>) {
 }
 
 /**
+ * Deletes a group created by mistake, archived or not, for everyone (reason required,
+ * audited, restorable). 409 once money was recorded in it.
+ */
+export function useDeleteGroup(id: MaybeRefOrGetter<string>) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ reason }: { reason: string }) =>
+      (await http.request<{ id: string, deleted: boolean }>(`/admin/groups/${toValue(id)}`, {
+        method: 'DELETE',
+        headers: reasonHeaders(reason),
+      })).data,
+    onSuccess: () => client.invalidateQueries({ queryKey: GROUPS_KEY }),
+  })
+}
+
+/**
  * Sensitive reads (expense rows, per-member cycle detail): the API needs a reason, audits the
  * consultation before answering, and forbids caching. They are mutations here so nothing is
  * fetched or cached until an admin explicitly asks and gives a reason.

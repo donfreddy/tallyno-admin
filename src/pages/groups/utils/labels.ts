@@ -1,5 +1,7 @@
 import type { CycleDetail, CycleListItem, CycleStatus, CycleSwap, GroupSettlement, GroupType, MemberDetail, RoundStatus, SettlementStatus, SwapKind, SwapStatus } from '@/services/api/groups.api'
 
+import { ApiError } from '@/services/api-client'
+
 export const GROUP_TYPE_LABELS: Record<GroupType, string> = {
   SPLIT_BILL: 'Dépenses',
   TONTINE: 'Tontine',
@@ -261,4 +263,12 @@ export function contractLabel(m: Pick<MemberDetail, 'contract_signed' | 'contrac
   if (!m.contract_signed)
     return 'Non signé'
   return m.contract_language === 'en' ? 'Signé (anglais)' : 'Signé (français)'
+}
+
+/** Why deleting a group failed, said for support rather than for the app's president. */
+export function deleteGroupErrorText(e: unknown): string {
+  if (e instanceof ApiError && e.status === 409) {
+    return 'De l\'argent a été enregistré dans ce groupe : il garde son historique, il ne se supprime pas.'
+  }
+  return e instanceof ApiError ? e.message : 'Suppression impossible.'
 }

@@ -23,6 +23,7 @@ const AUDIT_LABELS: Record<string, string> = {
   ADMIN_ROLE_REVOKE: 'Accès à l\'administration retiré',
   GROUP_FOUNDER_SET: 'Statut fondateur modifié',
   GROUP_RESTORE: 'Groupe restauré',
+  GROUP_DELETE: 'Groupe supprimé (créé par erreur)',
   GROUP_EXPENSES_VIEW: 'Dépenses d\'un groupe consultées',
   GROUP_SETTLEMENTS_VIEW: 'Règlements d\'un groupe consultés',
   GROUP_CYCLE_DETAIL_VIEW: 'Détail par membre d\'un cycle consulté',

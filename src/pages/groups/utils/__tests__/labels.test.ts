@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import { contractLabel, describeContribution, describeCycleRules, describeSchedule, meetingHour, paidShare, potKnown, settlementParties, settlementStatusLabel, swapParties, swapRounds, swapStatus } from '../labels'
+import { ApiError } from '@/services/api-client'
+
+import { contractLabel, deleteGroupErrorText, describeContribution, describeCycleRules, describeSchedule, meetingHour, paidShare, potKnown, settlementParties, settlementStatusLabel, swapParties, swapRounds, swapStatus } from '../labels'
 
 describe('describeSchedule', () => {
   it('describes each recurrence kind', () => {
@@ -212,5 +214,17 @@ describe('swaps', () => {
     expect(swapStatus({ status: 'PENDING', expires_at: '2027-01-08T11:00:00.000Z' }, now)).toBe('PENDING')
     expect(swapStatus({ status: 'PENDING', expires_at: '2027-01-08T10:00:00.000Z' }, now)).toBe('EXPIRED')
     expect(swapStatus({ status: 'DECLINED', expires_at: '2027-01-01T10:00:00.000Z' }, now)).toBe('DECLINED')
+  })
+})
+
+describe('deleteGroupErrorText', () => {
+  it('says a group with money keeps its history, not the app\'s advice to archive', () => {
+    const conflict = new ApiError(409, 'AdminGroupHasMoneyError', 'Ce groupe a déjà un historique : archive-le plutôt, une fois tout réglé.')
+    expect(deleteGroupErrorText(conflict)).toBe('De l\'argent a été enregistré dans ce groupe : il garde son historique, il ne se supprime pas.')
+  })
+
+  it('keeps the API sentence for another refusal, and a fallback otherwise', () => {
+    expect(deleteGroupErrorText(new ApiError(400, 'AdminReasonRequiredError', 'Indique un motif.'))).toBe('Indique un motif.')
+    expect(deleteGroupErrorText(new Error('boom'))).toBe('Suppression impossible.')
   })
 })

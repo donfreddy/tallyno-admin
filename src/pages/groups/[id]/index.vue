@@ -5,7 +5,7 @@ import { toast } from 'vue-sonner'
 import { BasicPage } from '@/components/global-layout'
 import ReasonDialog from '@/components/reason-dialog.vue'
 import { ApiError } from '@/services/api-client'
-import { useGroupQuery, useRestoreGroup, useSetFounder } from '@/services/api/groups.api'
+import { useDeleteGroup, useGroupQuery, useRestoreGroup, useSetFounder } from '@/services/api/groups.api'
 import { formatDate, formatDateTime } from '@/utils/format'
 
 import GroupBureauTab from '../components/group-bureau-tab.vue'
@@ -14,7 +14,7 @@ import GroupExpensesTab from '../components/group-expenses-tab.vue'
 import GroupJournalTab from '../components/group-journal-tab.vue'
 import GroupMembersTab from '../components/group-members-tab.vue'
 import GroupSettlementsTab from '../components/group-settlements-tab.vue'
-import { GROUP_TYPE_LABELS } from '../utils/labels'
+import { deleteGroupErrorText, GROUP_TYPE_LABELS } from '../utils/labels'
 import { passRows } from '../utils/pass'
 
 const route = useRoute('/groups/[id]/')
@@ -37,6 +37,19 @@ async function confirmRestore(reason: string) {
   }
   catch (e) {
     toast.error(e instanceof ApiError ? e.message : 'Restauration impossible.')
+  }
+}
+
+const { mutateAsync: deleteGroup, isPending: deleting } = useDeleteGroup(groupId)
+const deleteOpen = ref(false)
+
+async function confirmDelete(reason: string) {
+  try {
+    await deleteGroup({ reason: reason.trim() })
+    toast.success('Groupe supprimé : il disparaît pour ses membres.')
+  }
+  catch (e) {
+    toast.error(deleteGroupErrorText(e))
   }
 }
 
@@ -76,6 +89,9 @@ const errorText = computed(() => {
       </UiButton>
       <UiButton v-if="group?.deleted_at && auth.can('groups.write')" variant="outline" @click="restoreOpen = true">
         Restaurer le groupe
+      </UiButton>
+      <UiButton v-if="group && !group.deleted_at && auth.can('groups.write')" variant="outline" @click="deleteOpen = true">
+        Supprimer le groupe
       </UiButton>
       <UiButton v-if="group && auth.can('groups.write')" variant="outline" @click="founderOpen = true">
         {{ group.is_founder ? 'Retirer le statut fondateur' : 'Marquer comme fondateur' }}
@@ -257,6 +273,15 @@ const errorText = computed(() => {
         confirm-text="Restaurer"
         :loading="restoring"
         @confirm="confirmRestore"
+      />
+
+      <ReasonDialog
+        v-model:open="deleteOpen"
+        title="Supprimer ce groupe créé par erreur ?"
+        description="Il disparaît pour tous ses membres, avec ses notifications, sans qu'ils soient prévenus, et un cycle de tontine en cours est suspendu. Refusé si de l'argent a été enregistré dans le groupe. Restaurable, tracé dans le journal d'audit."
+        confirm-text="Supprimer"
+        :loading="deleting"
+        @confirm="confirmDelete"
       />
 
       <ReasonDialog
