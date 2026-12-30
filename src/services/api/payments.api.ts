@@ -38,6 +38,12 @@ export interface PaymentsQuery {
   status?: PaymentStatus
   /** Only the payments of this user (user detail page). */
   user_id?: string
+  /** One payment only: the inbox opens the list on the payment it shows. */
+  id?: string
+  /** Upper bound of created_at: an export freezes it so arrivals do not shift its pages. */
+  to?: string
+  /** Page 1 of a CSV export: the API journals the export. */
+  export?: 'true'
   page: number
   page_size: number
 }

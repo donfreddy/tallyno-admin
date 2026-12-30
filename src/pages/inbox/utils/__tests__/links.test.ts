@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest'
 
 import type { InboxItem } from '@/services/api/inbox.api'
 
-import { inboxItemLink } from '../links'
+import { inboxItemLink, inboxItemTitle } from '../links'
 
 const item = (extra: Partial<InboxItem> = {}): InboxItem => ({ id: 'x1', label: 'Awa', detail: null, ...extra })
 
 describe('inboxItemLink', () => {
-  it('opens the payment and refund lists', () => {
-    expect(inboxItemLink('pending_payments', item())).toBe('/payments')
+  it('opens the payments list on the payment itself, the refund list', () => {
+    expect(inboxItemLink('pending_payments', item({ id: 'p1' }))).toBe('/payments?id=p1')
     expect(inboxItemLink('refunds_to_do', item())).toBe('/refunds')
   })
 
@@ -34,5 +34,24 @@ describe('inboxItemLink', () => {
   it('opens the cycles of a late tontine', () => {
     expect(inboxItemLink('late_tontines', item({ group_id: 'g1' }))).toBe('/groups/g1?tab=cycles')
     expect(inboxItemLink('late_tontines', item())).toBe('/groups?type=TONTINE')
+  })
+
+  it('opens the cycles of a group whose bureau is away', () => {
+    expect(inboxItemLink('absent_bureaus', item({ group_id: 'g2' }))).toBe('/groups/g2?tab=cycles')
+    expect(inboxItemLink('absent_bureaus', item())).toBe('/groups?type=TONTINE')
+  })
+})
+
+describe('inboxItemTitle', () => {
+  it('adds what a failed notification was about', () => {
+    expect(
+      inboxItemTitle('failed_notifications_24h', item({ label: 'Push', notification_type: 'TONTINE_ROUND_REMINDER' })),
+    ).toMatch(/^Push • (?!TONTINE_ROUND_REMINDER$)/)
+  })
+
+  it('shows an unknown type by its code, and the label alone otherwise', () => {
+    expect(inboxItemTitle('failed_notifications_24h', item({ label: 'Push', notification_type: 'NEW_THING' }))).toBe('Push • NEW_THING')
+    expect(inboxItemTitle('failed_notifications_24h', item({ label: 'Push', notification_type: null }))).toBe('Push')
+    expect(inboxItemTitle('failed_sms_24h', item({ label: 'Invitation', notification_type: 'X' }))).toBe('Invitation')
   })
 })

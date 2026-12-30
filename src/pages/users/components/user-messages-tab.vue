@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import SimplePagination from '@/components/simple-pagination.vue'
-import { CHANNEL_LABELS, DELIVERY_STATUS_LABELS, notificationTypeLabel, PURPOSE_LABELS, SMS_STATUS_LABELS } from '@/pages/sms/utils/labels'
+import { CHANNEL_LABELS, DELIVERY_STATUS_LABELS, notificationTypeLabel, SMS_STATUS_LABELS, smsObjectLabel } from '@/pages/sms/utils/labels'
 import { useDeliveriesQuery, useSmsQuery } from '@/services/api/comms.api'
 import { formatDateTime } from '@/utils/format'
 import { loadErrorText } from '@/utils/load-error'
@@ -10,7 +10,8 @@ import type { MessagePeriod } from '../utils/messages'
 import { MESSAGE_PERIODS, periodStart } from '../utils/messages'
 
 // Everything Tallyno sent to this person: the SMS to their numbers (each only while it was
-// theirs) and the notifications of their account. Not audited: the profile already is.
+// theirs) and the notifications of their account. Reading them is a sensitive read: the API
+// journals it once per admin, account and Douala day.
 const props = defineProps<{ userId: string }>()
 
 const period = useUrlState<MessagePeriod>('period', '30', MESSAGE_PERIODS)
@@ -98,7 +99,7 @@ function select(event: Event) {
                   <UiTableCell class="font-mono text-xs whitespace-nowrap">
                     {{ m.to_masked }}
                   </UiTableCell>
-                  <UiTableCell>{{ PURPOSE_LABELS[m.purpose] }}</UiTableCell>
+                  <UiTableCell>{{ smsObjectLabel(m) }}</UiTableCell>
                   <UiTableCell>
                     <UiBadge :variant="m.status === 'FAILED' ? 'destructive' : m.status === 'SENT' ? 'default' : 'secondary'">
                       {{ SMS_STATUS_LABELS[m.status] }}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { describePayment, describeSettleResult, paymentsCsv } from '../labels'
+import { describePayment, describeSettleResult, paymentsCsv, paymentsListQuery } from '../labels'
 
 describe('describeSettleResult', () => {
   it('says plainly when the call changed nothing', () => {
@@ -60,6 +60,15 @@ describe('paymentsCsv', () => {
     }])
     expect(header).toHaveLength(rows[0].length)
     expect(header).toContain('Téléphone (masqué)')
-    expect(rows).toEqual([['2026-12-20T10:00:00.000Z', 'Awa', '+237******01', 'Pass du cycle', 2000, 'XAF', 'CM', 'Réussi', 'MP123', null, null, 500, 'user-1', 'pay-1']])
+    expect(header[0]).toBe('Date (heure de Douala)')
+    expect(rows).toEqual([['2026-12-20 11:00', 'Awa', '+237******01', 'Pass du cycle', 2000, 'XAF', 'CM', 'Réussi', 'MP123', null, null, 500, 'user-1', 'pay-1']])
+  })
+})
+
+describe('paymentsListQuery', () => {
+  it('reads the tab, or the one payment opened from the inbox whatever its status', () => {
+    expect(paymentsListQuery('PENDING', undefined)).toEqual({ status: 'PENDING' })
+    expect(paymentsListQuery(undefined, undefined)).toEqual({ status: undefined })
+    expect(paymentsListQuery('PENDING', 'p1')).toEqual({ id: 'p1' })
   })
 })

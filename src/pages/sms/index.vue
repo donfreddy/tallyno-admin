@@ -10,7 +10,7 @@ import { formatDateTime } from '@/utils/format'
 import { loadErrorText } from '@/utils/load-error'
 import { maskPhone, toE164 } from '@/utils/phone'
 
-import { CHANNEL_LABELS, DELIVERY_STATUS_LABELS, notificationTypeLabel, PURPOSE_LABELS, SMS_STATUS_LABELS } from './utils/labels'
+import { CHANNEL_LABELS, DELIVERY_STATUS_LABELS, notificationTypeLabel, PURPOSE_LABELS, SMS_STATUS_LABELS, smsObjectLabel } from './utils/labels'
 
 const TABS = ['sms', 'notifications', 'requesters'] as const
 const tab = useUrlState<(typeof TABS)[number]>('tab', 'sms', TABS)
@@ -201,7 +201,7 @@ function messageOf(e: unknown) {
                     <UiTableCell class="font-mono text-xs whitespace-nowrap">
                       {{ m.to_masked }}
                     </UiTableCell>
-                    <UiTableCell>{{ PURPOSE_LABELS[m.purpose] }}</UiTableCell>
+                    <UiTableCell>{{ smsObjectLabel(m) }}</UiTableCell>
                     <UiTableCell>
                       <UiBadge :variant="m.status === 'FAILED' ? 'destructive' : m.status === 'SENT' ? 'default' : 'secondary'">
                         {{ SMS_STATUS_LABELS[m.status] }}

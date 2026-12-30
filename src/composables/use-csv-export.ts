@@ -12,6 +12,8 @@ export interface CsvExportJob<T> {
   name: string
   fetchPage: (page: number, pageSize: number) => Promise<{ items: T[], pagination: PaginationMeta | undefined }>
   toRows: (items: T[]) => { header: string[], rows: CsvCell[][] }
+  /** Names a row, so a row seen on two pages (the list moved) is written once. */
+  keyOf?: (item: T) => string
 }
 
 /** Exports a paginated admin list as CSV, from the browser, with the list's current filters. */
@@ -24,7 +26,7 @@ export function useCsvExport() {
     }
     exporting.value = true
     try {
-      const { items, truncated } = await collectPages(job.fetchPage)
+      const { items, truncated, shifted } = await collectPages(job.fetchPage, CSV_MAX_ROWS, job.keyOf)
       if (!items.length) {
         toast.info('Rien à exporter.')
         return
@@ -33,6 +35,9 @@ export function useCsvExport() {
       downloadCsv(`${job.name}-${fileDay()}.csv`, toCsv(header, rows))
       if (truncated) {
         toast.warning(`Fichier limité aux ${count(CSV_MAX_ROWS, 'première ligne', 'premières lignes')}. Resserrez la liste pour la suite.`, { duration: 15000 })
+      }
+      else if (shifted) {
+        toast.warning(`${count(items.length, 'ligne')} dans le fichier, mais la liste a changé pendant l'export : une ligne peut manquer. Relancez-le pour un fichier à jour.`, { duration: 15000 })
       }
       else {
         toast.success(`${count(items.length, 'ligne')} dans le fichier.`)

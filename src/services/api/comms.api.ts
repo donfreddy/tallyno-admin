@@ -24,6 +24,8 @@ export interface SmsItem {
   error_message: string | null
   requested_by: { id: string, name: string | null } | null
   group_id: string | null
+  /** What a notification SMS was about (a security SMS too); null for an invite. */
+  notification_type?: string | null
   created_at: string
 }
 

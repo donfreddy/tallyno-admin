@@ -1,5 +1,7 @@
-import type { AdminPayment, PaymentKind, PaymentStatus, SettleResult } from '@/services/api/payments.api'
+import type { AdminPayment, PaymentKind, PaymentsQuery, PaymentStatus, SettleResult } from '@/services/api/payments.api'
 import type { CsvCell } from '@/utils/csv'
+
+import { csvDoualaTime } from '@/utils/csv'
 
 type BadgeVariant = 'default' | 'secondary' | 'destructive' | 'outline'
 
@@ -61,12 +63,20 @@ export function describeSettleResult(result: SettleResult | undefined, outcome: 
   return notices
 }
 
+/**
+ * The list's query: the tab's status, or, opened from « À traiter » on one payment, that payment
+ * alone whatever its status now (it may have been settled meanwhile).
+ */
+export function paymentsListQuery(tabStatus: PaymentStatus | undefined, onlyId: string | undefined): Pick<PaymentsQuery, 'status' | 'id'> {
+  return onlyId ? { id: onlyId } : { status: tabStatus }
+}
+
 /** One CSV line per payment. The phone stays masked: the export shows nothing the list does not. */
 export function paymentsCsv(items: readonly AdminPayment[]): { header: string[], rows: CsvCell[][] } {
   return {
-    header: ['Date', 'Utilisateur', 'Téléphone (masqué)', 'Achat', 'Montant', 'Devise', 'Pays', 'Statut', 'Référence', 'Code promo', 'Remise', 'Crédit utilisé', 'Identifiant utilisateur', 'Identifiant paiement'],
+    header: ['Date (heure de Douala)', 'Utilisateur', 'Téléphone (masqué)', 'Achat', 'Montant', 'Devise', 'Pays', 'Statut', 'Référence', 'Code promo', 'Remise', 'Crédit utilisé', 'Identifiant utilisateur', 'Identifiant paiement'],
     rows: items.map(p => [
-      p.created_at,
+      csvDoualaTime(p.created_at),
       p.user_name,
       p.user_phone_masked,
       describePayment(p),
