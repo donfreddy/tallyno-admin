@@ -8,6 +8,7 @@ import { BasicPage } from '@/components/global-layout'
 import SimplePagination from '@/components/simple-pagination.vue'
 import { ApiError } from '@/services/api-client'
 import { fetchRefunds, useRefundsQuery, useResolveRefund } from '@/services/api/refunds.api'
+import { exportFlag } from '@/utils/csv'
 import { formatAmount, formatDateTime } from '@/utils/format'
 import { loadErrorText } from '@/utils/load-error'
 
@@ -33,8 +34,9 @@ function exportCsv() {
   const current = status.value
   void runExport({
     name: STATUS_FILE[current],
-    fetchPage: (p, pageSize) => fetchRefunds({ status: current, page: p, page_size: pageSize }),
+    fetchPage: (p, pageSize) => fetchRefunds({ status: current, page: p, page_size: pageSize, ...exportFlag(p) }),
     toRows: refundsCsv,
+    keyOf: r => r.id,
   })
 }
 

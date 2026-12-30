@@ -30,6 +30,8 @@ export interface RefundItem {
 
 export interface RefundsQuery {
   status: RefundStatus
+  /** Page 1 of a CSV export: the API journals the export. */
+  export?: 'true'
   page: number
   page_size: number
 }

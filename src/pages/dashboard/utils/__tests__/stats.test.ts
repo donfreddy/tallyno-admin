@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { RetentionCohort } from '@/services/api/stats.api'
 
-import { chartScale, cohortRows, computeDelta, deletionReasonRows, failureRate, formatDelta, funnelRows, liveTontinesTile, onTimeShare, retentionTile } from '../stats'
+import { chartScale, cohortRows, computeDelta, deletionReasonRows, failureRate, formatDelta, funnelRows, liveTontinesTile, onTimeShare, retentionTile, trackedSinceText } from '../stats'
 
 describe('computeDelta', () => {
   it('returns null when there is no previous period', () => {
@@ -164,5 +164,18 @@ describe('cohortRows', () => {
     const [empty] = cohortRows(cohorts)
     expect(empty.cells[0]).toEqual({ week: 1, state: 'in_progress', text: '-', percent: null, title: 'Aucun inscrit cette semaine-là' })
     expect(empty.cells[1].text).toBe('')
+  })
+
+  it('marks a week before tracking as not measured, never 0 %', () => {
+    const [row] = cohortRows([{ week_start: '2026-10-05', size: 6, weeks: [{ week: 1, state: 'untracked', returned: null }] }])
+    expect(row.cells[0]).toMatchObject({ state: 'untracked', text: 'n.m.', percent: null })
+    expect(row.cells[0].title).toMatch(/^Non mesuré/)
+  })
+})
+
+describe('trackedSinceText', () => {
+  it('says since when activity is measured, or that it is not yet', () => {
+    expect(trackedSinceText('2026-12-12')).toMatch(/^Activité mesurée depuis le 12 déc\. 2026 : /)
+    expect(trackedSinceText(null)).toMatch(/pas encore mesurée/)
   })
 })

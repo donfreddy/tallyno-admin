@@ -9,6 +9,7 @@ export type InboxCategoryKey
     | 'failed_sms_24h'
     | 'failed_notifications_24h'
     | 'late_tontines'
+    | 'absent_bureaus'
 
 export interface InboxItem {
   id: string
@@ -18,9 +19,17 @@ export interface InboxItem {
   grace_period_ends_at?: string
   /** The account to open: a failed SMS has none when its number had no account then. */
   user_id?: string | null
-  /** Late tontine: the group to open, and the due date of its oldest late round. */
+  /** Late tontine or absent bureau: the group to open; the due date of the oldest late round. */
   group_id?: string
   due_date?: string
+  /** Absent bureau: the last Douala day one of its members opened the app, null when never seen. */
+  last_seen_day?: string | null
+  /** The codes behind the French label: subscription plan, SMS purpose, delivery channel. */
+  plan_type?: string
+  purpose?: string
+  channel?: string
+  /** Failed delivery: what the notification was about. */
+  notification_type?: string | null
 }
 
 export interface InboxCategory {

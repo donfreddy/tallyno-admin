@@ -166,6 +166,15 @@ export interface CohortRow {
 
 const WEEK_LABEL = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 
+/** « Activité mesurée depuis le 12 déc. 2026 », or that nothing is measured yet. */
+export function trackedSinceText(trackedSince: string | null): string {
+  if (!trackedSince) {
+    return 'L\'activité n\'est pas encore mesurée : aucune semaine ne compte.'
+  }
+  const day = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(`${trackedSince}T00:00:00Z`))
+  return `Activité mesurée depuis le ${day} : une semaine commencée avant est marquée n.m. (non mesuré) et ne compte pas dans les taux.`
+}
+
 /** Rows of the cohort table, most recent signup week first. */
 export function cohortRows(cohorts: RetentionCohort[]): CohortRow[] {
   return [...cohorts].reverse().map(cohort => ({
@@ -173,6 +182,10 @@ export function cohortRows(cohorts: RetentionCohort[]): CohortRow[] {
     label: WEEK_LABEL.format(new Date(`${cohort.week_start}T00:00:00Z`)),
     size: cohort.size,
     cells: cohort.weeks.map((w) => {
+      // Before activity was recorded nobody could be seen: not measured, which is not 0 %.
+      if (w.state === 'untracked') {
+        return { week: w.week, state: w.state, text: 'n.m.', percent: null, title: 'Non mesuré : l\'activité n\'était pas encore enregistrée' }
+      }
       if (w.state === 'future' || w.returned === null) {
         return { week: w.week, state: w.state, text: '', percent: null, title: '' }
       }

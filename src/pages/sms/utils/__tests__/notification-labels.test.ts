@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { NOTIFICATION_TYPE_LABELS, notificationTypeLabel } from '../labels'
+import { NOTIFICATION_TYPE_LABELS, notificationTypeLabel, smsObjectLabel } from '../labels'
 
 /**
  * Every notification type tallyno-api can send, copied from the keys of
@@ -139,5 +139,14 @@ describe('notificationTypeLabel', () => {
   it('reads as plain French', () => {
     expect(notificationTypeLabel('TONTINE_ROUND_SETTLED')).toBe('Pot complet')
     expect(notificationTypeLabel('TONTINE_ROUND_REMINDER_TREASURER_SELF')).toBe('Rappel de tour (trésorier)')
+  })
+})
+
+describe('smsObjectLabel', () => {
+  it('says what a notification SMS carried, an invite by its purpose alone', () => {
+    expect(smsObjectLabel({ purpose: 'NOTIFICATION', notification_type: 'PHONE_LINKED' })).toBe('Notification • Numéro ajouté au compte')
+    expect(smsObjectLabel({ purpose: 'NOTIFICATION', notification_type: 'NEW_TYPE' })).toBe('Notification • NEW_TYPE')
+    expect(smsObjectLabel({ purpose: 'INVITE', notification_type: null })).toBe('Invitation')
+    expect(smsObjectLabel({ purpose: 'NOTIFICATION' })).toBe('Notification')
   })
 })

@@ -5,7 +5,7 @@ import { AUDIT_ACTION_OPTIONS, auditActionLabel, auditAdminLabel, auditTargetLab
 /**
  * Every action tallyno-api writes to the admin audit log, copied from
  * AdminAuditAction in src/application/admin/admin-audit.service.ts
- * (29 December 2026). Add the new one here when the API adds an action.
+ * (30 December 2026). Add the new one here when the API adds an action.
  */
 const API_AUDIT_ACTIONS = [
   'ADMIN_SIGN_IN',
@@ -36,6 +36,8 @@ const API_AUDIT_ACTIONS = [
   'GROUP_JOURNAL_VIEW',
   'GROUP_BUREAU_VIEW',
   'USER_RECAP_VIEW',
+  'USER_MESSAGES_VIEW',
+  'DATA_EXPORT',
   'YEAR_RECAP_RESEND',
   'FEE_GRID_PUBLISH',
   'REFUND_RESOLVE',
@@ -140,6 +142,8 @@ describe('audit filters', () => {
   it('names target types in French and keeps an unknown one', () => {
     expect(auditTargetLabel('TransactionPayment')).toBe('Paiement')
     expect(auditTargetLabel('Voucher')).toBe('Code promo')
+    expect(auditTargetLabel('RefundTask')).toBe('Remboursement')
+    expect(auditTargetLabel('SmsMessage')).toBe('SMS')
     expect(auditTargetLabel('Other')).toBe('Other')
   })
 

@@ -148,3 +148,9 @@ export const NOTIFICATION_TYPE_LABELS: Record<string, string> = {
 export function notificationTypeLabel(type: string): string {
   return NOTIFICATION_TYPE_LABELS[type] ?? type
 }
+
+/** What an SMS carried: « Notification • Rappel de tour », or its purpose alone (an invite). */
+export function smsObjectLabel(sms: { purpose: SmsPurpose, notification_type?: string | null }): string {
+  const purpose = PURPOSE_LABELS[sms.purpose] ?? sms.purpose
+  return sms.notification_type ? `${purpose} • ${notificationTypeLabel(sms.notification_type)}` : purpose
+}

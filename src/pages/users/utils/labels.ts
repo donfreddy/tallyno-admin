@@ -29,6 +29,8 @@ const AUDIT_LABELS: Record<string, string> = {
   GROUP_JOURNAL_VIEW: 'Journal d\'un groupe consulté',
   GROUP_BUREAU_VIEW: 'Tableau de bord du bureau consulté',
   USER_RECAP_VIEW: 'Bilan de l\'année d\'un membre consulté',
+  USER_MESSAGES_VIEW: 'Messages d\'un compte consultés',
+  DATA_EXPORT: 'Export CSV',
   YEAR_RECAP_RESEND: 'Bilan de l\'année renvoyé',
   FEE_GRID_PUBLISH: 'Grille de frais publiée',
   REFUND_RESOLVE: 'Remboursement traité',
@@ -51,6 +53,8 @@ export const AUDIT_TARGET_LABELS: Record<string, string> = {
   TransactionPayment: 'Paiement',
   Voucher: 'Code promo',
   FeeGrid: 'Grille de frais',
+  RefundTask: 'Remboursement',
+  SmsMessage: 'SMS',
 }
 
 export function auditTargetLabel(type: string): string {

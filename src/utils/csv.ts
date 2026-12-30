@@ -39,24 +39,72 @@ export interface CollectedRows<T> {
   items: T[]
   /** True when the list held more than CSV_MAX_ROWS rows: the file stops there. */
   truncated: boolean
+  /**
+   * True when the list's total changed between two pages (a row arrived or left meanwhile): a row
+   * may be missing from the file. The rows seen twice are already kept once.
+   */
+  shifted: boolean
 }
 
-/** Walks a paginated admin list, 100 rows at a time, up to CSV_MAX_ROWS. */
+/**
+ * Walks a paginated admin list, 100 rows at a time, up to CSV_MAX_ROWS. [keyOf] names a row: a
+ * row pushed onto the next page by an arrival is kept once. The caller freezes what it can (an
+ * upper date bound); a total that moves anyway is reported, never hidden.
+ */
 export async function collectPages<T>(
   fetchPage: (page: number, pageSize: number) => Promise<{ items: T[], pagination: PaginationMeta | undefined }>,
   maxRows = CSV_MAX_ROWS,
+  keyOf?: (item: T) => string,
 ): Promise<CollectedRows<T>> {
   const items: T[] = []
+  const seen = new Set<string>()
+  let firstTotal: number | undefined
+  let shifted = false
   for (let page = 1; ; page += 1) {
     const { items: batch, pagination } = await fetchPage(page, CSV_PAGE_SIZE)
-    items.push(...batch)
+    if (pagination) {
+      firstTotal ??= pagination.total_items
+      shifted ||= pagination.total_items !== firstTotal
+    }
+    for (const item of batch) {
+      const key = keyOf?.(item)
+      if (key !== undefined) {
+        if (seen.has(key)) {
+          shifted = true
+          continue
+        }
+        seen.add(key)
+      }
+      items.push(item)
+    }
     if (items.length >= maxRows) {
-      return { items: items.slice(0, maxRows), truncated: items.length > maxRows || Boolean(pagination?.has_next) }
+      return { items: items.slice(0, maxRows), truncated: items.length > maxRows || Boolean(pagination?.has_next), shifted }
     }
     if (!pagination?.has_next || batch.length === 0) {
-      return { items, truncated: false }
+      return { items, truncated: false, shifted }
     }
   }
+}
+
+/**
+ * An instant as Douala reads it, for a CSV cell: `2026-12-30 00:30`. Douala is UTC+1 all year (no
+ * summer time), so the shift is fixed. The admin works on Douala days: a UTC stamp would put an
+ * action between midnight and 1 am on the day before.
+ */
+export function csvDoualaTime(iso: string | null | undefined): string | null {
+  if (!iso) {
+    return null
+  }
+  const ms = Date.parse(iso)
+  if (Number.isNaN(ms)) {
+    return iso
+  }
+  return new Date(ms + 3_600_000).toISOString().slice(0, 16).replace('T', ' ')
+}
+
+/** Sent with page 1 of an export only: the API journals the export once, not once per page. */
+export function exportFlag(page: number): { export?: 'true' } {
+  return page === 1 ? { export: 'true' } : {}
 }
 
 /** Day stamp for a file name, in the admin's time zone: 2026-12-27. */

@@ -19,7 +19,9 @@ import type { CohortCell } from './utils/stats'
 import KpiTile from './components/kpi-tile.vue'
 import LineChart from './components/line-chart.vue'
 import StatCard from './components/stat-card.vue'
-import { cohortRows, computeDelta, deletionReasonRows, failureRate, funnelRows, liveTontinesTile, onTimeShare, retentionTile } from './utils/stats'
+import { cohortRows, computeDelta, deletionReasonRows, failureRate, funnelRows, liveTontinesTile, onTimeShare, retentionTile, trackedSinceText } from './utils/stats'
+
+const auth = useAuthStore()
 
 const PERIODS = ['7', '30', '90'] as const
 const COUNTRIES: { value: '' | CountryCode, label: string }[] = [
@@ -140,7 +142,9 @@ function onCountryChange(event: Event) {
           hint="En cours maintenant"
           :loading="overview.isLoading.value"
         />
+        <!-- The queue it opens needs payments.read: a role without it would land on a refusal. -->
         <KpiTile
+          v-if="auth.can('payments.read')"
           label="Paiements à confirmer"
           :value="overview.data.value?.pending_payments"
           hint="Ouvrir la file"
@@ -211,7 +215,7 @@ function onCountryChange(event: Event) {
                 <UiTableCell v-for="cell in row.cells" :key="cell.week" class="p-1">
                   <div
                     class="rounded px-1 py-1.5 text-center"
-                    :class="cell.state === 'in_progress' ? 'outline-1 outline-dashed outline-muted-foreground/60 text-muted-foreground' : ''"
+                    :class="cell.state === 'in_progress' ? 'outline-1 outline-dashed outline-muted-foreground/60 text-muted-foreground' : cell.state === 'untracked' ? 'italic text-muted-foreground' : ''"
                     :style="cellStyle(cell)"
                     :title="cell.title || undefined"
                   >
@@ -223,6 +227,9 @@ function onCountryChange(event: Event) {
           </UiTable>
           <p class="mt-3 text-xs text-muted-foreground">
             S1 est la semaine qui suit l'inscription. Cadre pointillé : semaine en cours, le chiffre peut encore monter. Les comptes supprimés ne sont pas comptés : leur activité part avec eux.
+          </p>
+          <p class="mt-1 text-xs text-muted-foreground">
+            {{ trackedSinceText(retention.data.value.tracked_since ?? null) }}
           </p>
         </template>
       </StatCard>

@@ -6,7 +6,7 @@ import { useInboxQuery } from '@/services/api/inbox.api'
 import { count, formatDate, formatDateTime } from '@/utils/format'
 import { loadErrorText } from '@/utils/load-error'
 
-import { inboxItemLink } from './utils/links'
+import { inboxItemLink, inboxItemTitle } from './utils/links'
 
 interface CategoryView {
   title: string
@@ -46,6 +46,10 @@ const VIEWS: Record<InboxCategoryKey, CategoryView> = {
     title: 'Tontines à surveiller',
     empty: 'Aucun tour en retard de plus de 7 jours.',
   },
+  absent_bureaus: {
+    title: 'Bureaux absents',
+    empty: 'Aucun bureau absent de l\'appli depuis 14 jours.',
+  },
 }
 
 const { data, isLoading, error, refetch, isFetching } = useInboxQuery()
@@ -55,6 +59,9 @@ const categories = computed<InboxCategory[]>(() => data.value?.categories ?? [])
 function itemDate(item: InboxItem) {
   if (item.due_date) {
     return `Échéance du ${formatDate(item.due_date)}`
+  }
+  if (item.last_seen_day) {
+    return `Vu le ${formatDate(item.last_seen_day)}`
   }
   const iso = item.grace_period_ends_at ?? item.created_at
   return iso ? formatDateTime(iso) : ''
@@ -116,7 +123,7 @@ const errorText = computed(() => {
             <li v-for="item in c.items" :key="item.id" class="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
               <div class="min-w-0">
                 <RouterLink :to="inboxItemLink(c.key, item)" class="font-medium hover:underline">
-                  {{ item.label }}
+                  {{ inboxItemTitle(c.key, item) }}
                 </RouterLink>
                 <div v-if="item.detail" class="text-muted-foreground break-words">
                   {{ item.detail }}

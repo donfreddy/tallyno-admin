@@ -9,14 +9,18 @@ import { BasicPage } from '@/components/global-layout'
 import { ApiError } from '@/services/api-client'
 import { fetchPayments, usePaymentsQuery, useResolvePayment } from '@/services/api/payments.api'
 import { isValidReason } from '@/utils/admin-reason'
+import { exportFlag } from '@/utils/csv'
 import { formatAmount, formatDateTime } from '@/utils/format'
 import { loadErrorText } from '@/utils/load-error'
 
-import { describePayment, describeSettleResult, paymentsCsv, STATUS_LABELS } from './utils/labels'
+import { describePayment, describeSettleResult, paymentsCsv, paymentsListQuery, STATUS_LABELS } from './utils/labels'
 
 const PAGE_SIZE = 20
 
 const auth = useAuthStore()
+
+const route = useRoute()
+const router = useRouter()
 
 const tab = ref<'pending' | 'failed' | 'all'>('pending')
 const page = ref(1)
@@ -24,10 +28,17 @@ watch(tab, () => {
   page.value = 1
 })
 
+// Opened from « À traiter » on one payment: that payment alone, whatever its status now (it may have
+// been settled meanwhile). The list comes back with one click.
+const onlyId = computed(() => (typeof route.query.id === 'string' && route.query.id ? route.query.id : undefined))
+function showAll() {
+  void router.replace({ query: { ...route.query, id: undefined } })
+}
+
 const TAB_STATUS: Record<typeof tab.value, PaymentStatus | undefined> = { pending: 'PENDING', failed: 'FAILED', all: undefined }
-const status = computed(() => TAB_STATUS[tab.value])
+const listQuery = computed(() => paymentsListQuery(TAB_STATUS[tab.value], onlyId.value))
 const { data, isLoading, isFetching, error, refetch } = usePaymentsQuery(() => ({
-  status: status.value,
+  ...listQuery.value,
   page: page.value,
   page_size: PAGE_SIZE,
 }))
@@ -36,11 +47,15 @@ const { mutateAsync: resolve, isPending: isResolving } = useResolvePayment()
 const TAB_FILE: Record<typeof tab.value, string> = { pending: 'paiements-a-confirmer', failed: 'paiements-en-echec', all: 'paiements' }
 const { exporting, run: runExport } = useCsvExport()
 function exportCsv() {
-  const current = status.value
+  const current = listQuery.value
+  // Newest first: a payment arriving during the export would push every row one page down. The
+  // upper bound freezes the list at the click; rows that leave it (settled meanwhile) are reported.
+  const to = new Date().toISOString()
   void runExport({
     name: TAB_FILE[tab.value],
-    fetchPage: (p, pageSize) => fetchPayments({ status: current, page: p, page_size: pageSize }),
+    fetchPage: (p, pageSize) => fetchPayments({ ...current, to, page: p, page_size: pageSize, ...exportFlag(p) }),
     toRows: paymentsCsv,
+    keyOf: payment => payment.id,
   })
 }
 
@@ -115,7 +130,14 @@ async function run() {
       </UiButton>
     </template>
 
-    <UiTabs v-model="tab" class="w-full">
+    <div v-if="onlyId" class="mb-4 flex flex-wrap items-center gap-2 rounded-md border bg-muted/40 px-3 py-2 text-sm">
+      <span>Un seul paiement affiché, celui ouvert depuis « À traiter ».</span>
+      <UiButton variant="link" class="h-auto p-0" @click="showAll">
+        Voir tous les paiements
+      </UiButton>
+    </div>
+
+    <UiTabs v-if="!onlyId" v-model="tab" class="w-full">
       <UiTabsList>
         <UiTabsTrigger value="pending">
           À confirmer
@@ -161,7 +183,7 @@ async function run() {
             </UiTableRow>
             <UiTableRow v-else-if="!items.length">
               <UiTableCell colspan="7" class="text-center text-muted-foreground">
-                {{ tab === 'pending' ? 'Aucun paiement à confirmer.' : 'Aucun paiement.' }}
+                {{ onlyId ? 'Paiement introuvable.' : tab === 'pending' ? 'Aucun paiement à confirmer.' : 'Aucun paiement.' }}
               </UiTableCell>
             </UiTableRow>
             <UiTableRow v-for="p in items" :key="p.id">

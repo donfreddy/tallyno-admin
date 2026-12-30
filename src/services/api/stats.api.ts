@@ -84,7 +84,8 @@ export interface DeletionReasons {
 }
 
 /** Where week k of a cohort stands: over, the current week (its count can still grow), or not started. */
-export type RetentionWeekState = 'complete' | 'in_progress' | 'future'
+/** `untracked`: the week began before app activity was first recorded, nothing was measured. */
+export type RetentionWeekState = 'complete' | 'in_progress' | 'future' | 'untracked'
 
 export interface RetentionCohort {
   /** Monday of the signup week in Douala, `YYYY-MM-DD`. */
@@ -107,6 +108,8 @@ export interface Retention {
   timezone: string
   /** Oldest signup week first. */
   cohorts: RetentionCohort[]
+  /** First Douala day of recorded activity, `YYYY-MM-DD`; null while nothing is recorded. */
+  tracked_since: string | null
   next_week: RetentionRate
   week4: RetentionRate
   /** Active cycles, and those with a round closed in the last `window_days` days. */
